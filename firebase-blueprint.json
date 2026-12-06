@@ -1,0 +1,354 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account and clinical training progress for TENS in Pharmacy",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique user identifier matching auth UID"
+        },
+        "email": {
+          "type": "string",
+          "description": "User Google email address"
+        },
+        "name": {
+          "type": "string",
+          "description": "User full display name"
+        },
+        "role": {
+          "type": "string",
+          "description": "User professional role in pharmacy"
+        },
+        "institution": {
+          "type": "string",
+          "description": "Healthcare center, pharmacy or academic institute"
+        },
+        "studyMinutes": {
+          "type": "number",
+          "description": "Accumulated continuous study minutes"
+        },
+        "completedCases": {
+          "type": "array",
+          "description": "Array of completed case IDs"
+        },
+        "completedLessons": {
+          "type": "array",
+          "description": "Array of completed lesson module IDs"
+        },
+        "examScore": {
+          "type": "number",
+          "description": "Grade obtained in Chilean scale 1.0 to 7.0"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Account registration ISO timestamp"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "description": "Last authenticated access ISO timestamp"
+        }
+      },
+      "required": ["id", "email", "name"]
+    },
+    "Evaluation": {
+      "title": "Evaluation Result",
+      "description": "Clinical simulation case and exam evaluations",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Evaluation document identifier"
+        },
+        "userId": {
+          "type": "string",
+          "description": "User ID who took the evaluation"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of evaluation: case, exam or decision"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the case or evaluation module"
+        },
+        "score": {
+          "type": "number",
+          "description": "Numeric score percentage or grade"
+        },
+        "verdict": {
+          "type": "string",
+          "description": "AI feedback summary verdict"
+        },
+        "feedback": {
+          "type": "string",
+          "description": "Detailed clinical feedback"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp of evaluation completion"
+        }
+      },
+      "required": ["id", "userId", "type", "score"]
+    },
+    "Consultation": {
+      "title": "AI Clinical Consultation",
+      "description": "AI Preceptor, Drug Interaction, and Prescription audit logs",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Consultation entry identifier"
+        },
+        "userId": {
+          "type": "string",
+          "description": "User ID requesting the AI consultation"
+        },
+        "queryType": {
+          "type": "string",
+          "description": "Type of AI query: preceptor, interaction, prescription_audit"
+        },
+        "query": {
+          "type": "string",
+          "description": "User clinical prompt or query parameters"
+        },
+        "response": {
+          "type": "string",
+          "description": "AI generated pedagogical clinical response"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp of consultation"
+        }
+      },
+      "required": ["id", "userId", "queryType", "query", "response"]
+    },
+    "SiteTrafficSummary": {
+      "title": "Site Traffic Summary",
+      "description": "Global website visits counters and device aggregation for founder dashboard",
+      "type": "object",
+      "properties": {
+        "totalVisits": {
+          "type": "number",
+          "description": "Total visits and page views recorded"
+        },
+        "uniqueVisitorsCount": {
+          "type": "number",
+          "description": "Count of distinct visitors"
+        },
+        "dailyVisits": {
+          "type": "object",
+          "description": "Map of date YYYY-MM-DD to visits count"
+        },
+        "deviceVisits": {
+          "type": "object",
+          "description": "Map of device category to count"
+        },
+        "sectionVisits": {
+          "type": "object",
+          "description": "Map of module section to count"
+        },
+        "lastVisitAt": {
+          "type": "string",
+          "description": "ISO timestamp of most recent access"
+        }
+      }
+    },
+    "SiteVisitLog": {
+      "title": "Site Visit Log",
+      "description": "Individual access events logged in real-time",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "visitorId": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "device": { "type": "string" },
+        "browser": { "type": "string" },
+        "os": { "type": "string" },
+        "section": { "type": "string" },
+        "screen": { "type": "string" },
+        "source": { "type": "string" }
+      },
+      "required": ["visitorId", "timestamp", "device"]
+    },
+    "Subscription": {
+      "title": "User Subscription",
+      "description": "User subscription record and validation status",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userName": { "type": "string" },
+        "tier": { "type": "string" },
+        "active": { "type": "boolean" },
+        "status": { "type": "string" },
+        "transferProofNumber": { "type": "string" },
+        "hasReceiptAttached": { "type": "boolean" },
+        "receiptFileName": { "type": "string" },
+        "receiptFileSize": { "type": "number" },
+        "receiptDocId": { "type": "string" },
+        "verifiedByFounder": { "type": "boolean" },
+        "startedAt": { "type": "string" },
+        "expiresAt": { "type": "string" }
+      },
+      "required": ["userId", "tier", "active"]
+    },
+    "PaymentReceipt": {
+      "title": "Payment Voucher Receipt",
+      "description": "Uploaded bank transfer receipt proof for founder auditing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userName": { "type": "string" },
+        "amountClp": { "type": "number" },
+        "proofNumber": { "type": "string" },
+        "receiptDataUrl": { "type": "string" },
+        "receiptFileName": { "type": "string" },
+        "receiptFileSize": { "type": "number" },
+        "gateway": { "type": "string" },
+        "status": { "type": "string" },
+        "verifiedByFounder": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "proofNumber"]
+    },
+    "UserSuggestion": {
+      "title": "User Suggestion",
+      "description": "User suggestions to improve the application",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "suggestion": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "suggestion", "createdAt"]
+    },
+    "UserSurveyResponse": {
+      "title": "User Survey Response",
+      "description": "User feedback survey responses and platform suggestions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "mainUsage": { "type": "string", "description": "Principal use of PharmaTech" },
+        "desiredFeatures": { "type": "array", "description": "Features user wants to add" },
+        "topicsOfInterest": { "type": "array", "description": "Clinical topics of interest" },
+        "rating": { "type": "number", "description": "Overall rating 1 to 5" },
+        "improveFirst": { "type": "string", "description": "Priority area to improve" },
+        "recommendScore": { "type": "number", "description": "NPS recommendation score 1 to 10" },
+        "freeSuggestions": { "type": "string", "description": "Free text comments" },
+        "isAnonymous": { "type": "boolean", "description": "Anonymous submission flag" },
+        "createdAt": { "type": "string", "description": "ISO timestamp" }
+      },
+      "required": ["id", "rating", "createdAt"]
+    },
+    "SuggestionVideo": {
+      "title": "Suggestion Video",
+      "description": "Educational videos created from student suggestions (publicly visible)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "topic": { "type": "string" },
+        "publicSuggestionContext": { "type": "string", "description": "Anonymous editable synthesis of the student suggestion that inspired this video" },
+        "originSuggestionText": { "type": "string", "description": "Legacy anonymous suggestion text (if any)" },
+        "founderComment": { "type": "string", "description": "Editorial comment from the founder for the community (required when published)" },
+        "status": { "type": "string", "enum": ["draft", "in_preparation", "published", "archived"] },
+        "videoUrl": { "type": "string" },
+        "externalPlatform": { "type": "string", "enum": ["youtube", "facebook", "instagram", "other"] },
+        "embedUrl": { "type": "string" },
+        "publishedAt": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "videoUrl", "status", "createdAt"]
+    },
+    "SuggestionVideoAdmin": {
+      "title": "Suggestion Video Admin Metadata",
+      "description": "Private administrative metadata for founder only: original suggestion ID, author email, and raw text",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "originSuggestionId": { "type": "string" },
+        "originSuggestionRawText": { "type": "string" },
+        "createdByUserEmail": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["videoId"]
+    },
+    "CommunityInPreparationSummary": {
+      "title": "Community In-Preparation Topics Summary",
+      "description": "Public aggregated list of topic titles currently in preparation for transparent community tracking",
+      "type": "object",
+      "properties": {
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "topic": { "type": "string" },
+              "updatedAt": { "type": "string" }
+            }
+          }
+        },
+        "updatedAt": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles storing progression and credentials"
+    },
+    "/evaluations/{evaluationId}": {
+      "schema": "Evaluation",
+      "description": "Clinical simulation and examination records"
+    },
+    "/aiConsultations/{consultationId}": {
+      "schema": "Consultation",
+      "description": "Clinical AI Preceptor inquiry history"
+    },
+    "/siteAnalytics/{docId}": {
+      "schema": "SiteTrafficSummary",
+      "description": "Aggregated website traffic metrics for founder"
+    },
+    "/siteVisits/{visitId}": {
+      "schema": "SiteVisitLog",
+      "description": "Real-time access events log for founder"
+    },
+    "/subscriptions/{subId}": {
+      "schema": "Subscription",
+      "description": "User subscription status and validity"
+    },
+    "/paymentReceipts/{receiptId}": {
+      "schema": "PaymentReceipt",
+      "description": "Bank transfer vouchers uploaded for audit"
+    },
+    "/userSuggestions/{suggestionId}": {
+      "schema": "UserSuggestion",
+      "description": "User feedback and improvement suggestions"
+    },
+    "/userSurveyResponses/{surveyId}": {
+      "schema": "UserSurveyResponse",
+      "description": "User survey responses"
+    },
+    "/suggestionVideos/{videoId}": {
+      "schema": "SuggestionVideo",
+      "description": "Videos born from student suggestions published by the founder"
+    },
+    "/suggestionVideosAdmin/{videoId}": {
+      "schema": "SuggestionVideoAdmin",
+      "description": "Private administrative metadata for community suggestion videos, accessible only by founder"
+    },
+    "/communityPublicSummaries/{summaryId}": {
+      "schema": "CommunityInPreparationSummary",
+      "description": "Public aggregated metadata summaries for community tracking"
+    }
+  }
+}

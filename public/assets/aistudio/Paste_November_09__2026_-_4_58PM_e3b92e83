@@ -1,0 +1,819 @@
+# PHARMATECH PRO — COMANDO DE RECTIFICACIÓN DOCUMENTAL R07
+## SRS DE LA CALCULADORA TC-A6
+### EXPEDIENTE PF-PLAYSTORE-07
+### SUBEXPEDIENTE PF-PLAYSTORE-07-01 — HERRAMIENTAS FARMACÉUTICAS
+
+**IDENTIFICADOR:** REG-SRS-PF-PLAYSTORE-07-01-TC-A6-R07  
+**VERSIÓN OBJETIVO:** 7.0  
+**RÉGIMEN OBLIGATORIO:** STRICT DOCUMENTAL — READ-ONLY  
+**DOCUMENTO DE ORIGEN:** R06  
+**FECHA:** 09-11-2026  
+**ESTADO INICIAL:** NO APROBADO DOCUMENTALMENTE — REQUIERE R07
+
+---
+
+## 1. INSTRUCCIÓN PRINCIPAL
+
+Realiza una rectificación documental integral del documento:
+
+`REG-SRS-PF-PLAYSTORE-07-01-TC-A6-R06`
+
+Genera una nueva versión:
+
+`REG-SRS-PF-PLAYSTORE-07-01-TC-A6-R07`
+
+La finalidad es resolver, corregir o delimitar explícitamente todos los hallazgos pendientes identificados en la evaluación independiente de R06:
+
+- H01 a H08.
+- AD-02, AD-03 y AD-04.
+- OBS-R06-01 a OBS-R06-05.
+
+AD-01 se considera resuelto en R06 y debe conservarse como antecedente cerrado, sin reabrirlo artificialmente.
+
+**No declares aprobado el documento por el solo hecho de generar R07.** Su estado final obligatorio será:
+
+`PENDIENTE DE EVALUACIÓN DOCUMENTAL INDEPENDIENTE`.
+
+No puedes autoaprobar R07, declarar neutralizados los hallazgos sin evidencia ni presentar requisitos redactados como controles técnicos ya implementados.
+
+## 2. RESTRICCIÓN ABSOLUTA DE ALCANCE
+
+Esta actividad es exclusivamente documental.
+
+Está expresamente prohibido:
+
+1. Modificar código fuente.
+2. Modificar `ClinicalToolkit.tsx`.
+3. Modificar componentes, funciones, fórmulas o validaciones de la aplicación.
+4. Crear, modificar o eliminar archivos del repositorio.
+5. Modificar Firebase, Firestore, reglas, autenticación o infraestructura.
+6. Ejecutar pruebas técnicas, matemáticas automatizadas o clínicas.
+7. Ejecutar compilaciones o procesos de construcción.
+8. Realizar despliegues, publicaciones o actualizaciones de producción.
+9. Activar cobros, suscripciones, pagos o monetización.
+10. Declarar que alguna función ya está implementada, probada, validada o protegida si no existe evidencia técnica verificable.
+
+No accedas a archivos para modificarlos. No ejecutes comandos de terminal. No realices cambios en el proyecto.
+
+Si para resolver un hallazgo se necesita evidencia primaria o técnica que no está disponible, registra el dato como pendiente y conserva el bloqueo correspondiente. No lo sustituyas por una inferencia.
+
+## 3. REGLAS DOCUMENTALES OBLIGATORIAS
+
+### 3.1. Separación de hechos, cálculos y supuestos
+
+Cada afirmación debe clasificarse según corresponda como:
+
+- DATO TEXTUAL DE FUENTE PRIMARIA.
+- DATO DOCUMENTAL IDENTIFICADO, PERO NO VERIFICADO ÍNTEGRAMENTE.
+- CÁLCULO MATEMÁTICO DERIVADO.
+- SUPUESTO HIPOTÉTICO.
+- DATO NO VERIFICABLE.
+- PENDIENTE DE DOCUMENTACIÓN.
+
+No transformes un cálculo matemático en un dato farmacotécnico oficial.
+
+No transformes un volumen nominal en volumen final medido.
+
+No transformes una instrucción de dilución en una autorización de extracción de alícuotas.
+
+No presentes una referencia externa como si fuera una instrucción del folleto ISP correspondiente.
+
+### 3.2. Evidencia primaria
+
+Para cada presentación y vía de administración, identifica individualmente:
+
+- Principio activo.
+- Marca o denominación comercial.
+- Concentración y presentación.
+- Vía documentada.
+- Número de registro sanitario ISP.
+- Identificador inequívoco del documento.
+- Nombre exacto del archivo, si está disponible.
+- URL directa al documento, si está disponible.
+- Versión o fecha del documento, cuando exista.
+- Página, sección o apartado.
+- Extracto textual que respalda el parámetro.
+- Parámetro obtenido.
+- Unidad.
+- Estado de verificación.
+- Observaciones y limitaciones.
+
+No aceptes como localizador suficiente expresiones como «Archivo R6», «documento anterior», «registro ISP» o «fuente revisada».
+
+Si no dispones del archivo, URL directa, página o extracto, registra el campo como `NO DISPONIBLE` o `PENDIENTE DE DOCUMENTACIÓN`.
+
+No inventes URLs, nombres de archivos, páginas, fechas ni extractos.
+
+### 3.3. Prohibición de generalizaciones regulatorias
+
+Las conclusiones sobre documentación ISP deben limitarse a las presentaciones, vías y documentos efectivamente identificados y examinados.
+
+No afirmes que se revisó la totalidad de los registros, presentaciones o folletos existentes.
+
+No atribuyas carácter universal a una observación documental limitada.
+
+---
+
+## 4. RECTIFICACIÓN H01 — INVENTARIO, DENOMINADOR Y CLASIFICACIÓN
+
+Reconstruye el inventario completo de presentaciones y vías incluidas en R06.
+
+No presupongas que el inventario tiene 19 filas ni que esa cantidad está correctamente conciliada.
+
+El resultado debe incluir una matriz que permita reproducir el recuento desde las filas individuales.
+
+Para cada fila, indica:
+
+1. Identificador único.
+2. Principio activo.
+3. Marca.
+4. Concentración.
+5. Presentación.
+6. Vía.
+7. Registro ISP.
+8. Documento de respaldo.
+9. Estado de recuperación documental.
+10. Clasificación provisional.
+11. Fundamento de clasificación.
+12. Discrepancias abiertas.
+
+Conserva las categorías:
+
+- **A:** desplazamiento volumétrico explícitamente documentado.
+- **B:** volumen final declarado documentalmente, sin desplazamiento explícito.
+- **C:** únicamente volumen de diluyente añadido documentado.
+- **D:** información insuficiente o procedimiento no aplicable al modelo de reconstitución previsto.
+- **NC:** no clasificable por discrepancia, ausencia documental o falta de respaldo suficiente.
+
+La categoría debe asignarse por presentación y vía, no por principio activo de forma general.
+
+Si la evidencia es insuficiente, no fuerces una clasificación definitiva.
+
+### Requisitos de cierre H01
+
+- Mostrar el denominador exacto.
+- Enumerar todas las filas que lo componen.
+- Mostrar el recuento por categoría.
+- Explicar cualquier fila excluida, duplicada o pendiente.
+- No presentar porcentajes si no existe un denominador íntegramente reproducible.
+- No concluir que no existen productos de categoría A sin demostrarlo mediante la matriz completa.
+- No asignar automáticamente categoría A al catálogo completo.
+- No convertir una categoría provisional en una condición farmacotécnica verificada.
+
+---
+
+## 5. RECTIFICACIÓN H02 — RESTITUCIÓN COMPLETA DE FÓRMULAS
+
+Todas las expresiones matemáticas, variables, unidades y condiciones deben aparecer escritas de manera íntegra y legible.
+
+Queda prohibido conservar fórmulas vacías, marcadores sin contenido, variables sin definición o expresiones sustituidas por descripciones genéricas.
+
+Desarrolla individualmente las siguientes expresiones:
+
+### FORM-01 — Concentración nominal
+
+Define la relación entre cantidad de principio activo y volumen de referencia.
+
+Debe distinguirse expresamente entre:
+
+- Concentración nominal calculada.
+- Concentración final documentalmente declarada.
+- Concentración analíticamente medida.
+
+No son conceptos intercambiables.
+
+### FORM-02 — Volumen de referencia
+
+Define qué volumen se utiliza en cada operación y de dónde procede.
+
+Debe diferenciar:
+
+- Volumen de diluyente añadido.
+- Volumen final declarado.
+- Volumen nominal de recipiente o bolsa.
+- Volumen efectivo medido.
+- Volumen recuperable.
+- Volumen desplazado.
+
+No uses estos términos como sinónimos.
+
+### FORM-03 — Cantidad de principio activo
+
+Expresa la relación matemática entre concentración, volumen y cantidad, con unidades dimensionalmente coherentes.
+
+### FORM-04 — Volumen matemático de alícuota
+
+Define la relación matemática entre cantidad objetivo y concentración de referencia.
+
+Incluye una condición explícita: una solución matemáticamente calculable no constituye necesariamente una solución farmacotécnicamente extraíble ni clínicamente utilizable.
+
+### FORM-05 — Conversión y presentación numérica
+
+Define las conversiones de unidades y la presentación de resultados.
+
+Toda fórmula debe incorporar:
+
+- Variables definidas.
+- Unidades.
+- Dominio válido.
+- Condiciones de aplicación.
+- Condiciones de exclusión.
+- Limitaciones documentales.
+- Ejemplo matemático únicamente cuando los datos de entrada estén respaldados o se identifiquen expresamente como hipotéticos.
+
+Revisa también todas las fórmulas, variables y expresiones de las secciones funcionales, requisitos RF, criterios de aceptación y casos de prueba.
+
+**Criterio de cierre H02:** ninguna fórmula puede permanecer vacía, incompleta o ambigua.
+
+---
+
+## 6. RECTIFICACIÓN H03 — BLOQUEOS POR EVIDENCIA Y SEPARACIÓN DE LOS TRES PLANOS
+
+Conserva y desarrolla los tres planos:
+
+1. Cálculo matemático puro.
+2. Función educativa no asistencial.
+3. Función clínica asistencial.
+
+Define sus límites de manera inequívoca.
+
+### 6.1. Cálculo matemático puro
+
+Puede mostrar operaciones matemáticas abstractas, siempre que los datos se identifiquen como hipotéticos cuando no estén respaldados documentalmente.
+
+No debe presentar un resultado como volumen real de extracción, concentración final verificada o dosis administrable.
+
+### 6.2. Función educativa no asistencial
+
+Puede explicar conceptos, fórmulas y diferencias farmacotécnicas.
+
+No puede transformar un procedimiento hipotético en una instrucción operativa de preparación, extracción o administración.
+
+Toda simulación sin evidencia primaria suficiente debe estar identificada como hipotética y no debe producir una indicación de volumen clínicamente extraíble.
+
+### 6.3. Función clínica asistencial
+
+Debe bloquear el cálculo de alícuotas y cualquier indicación de extracción o administración cuando falte respaldo documental suficiente.
+
+Reglas obligatorias:
+
+- Categoría C: bloqueo de alícuotas clínicas.
+- Categoría D: bloqueo de alícuotas clínicas.
+- Categoría NC: bloqueo de alícuotas clínicas.
+- Categoría B: no habilitar alícuotas clínicas únicamente por disponer de un volumen final declarado. Se requiere validación analítica, farmacotécnica e institucional documentada.
+- Categoría A: tampoco debe habilitar automáticamente una función clínica. Requiere respaldo documental íntegro y validaciones pertinentes.
+
+No se permite eludir estos bloqueos ingresando manualmente un volumen.
+
+No se permite que una advertencia visual, marca de agua, etiqueta educativa o confirmación del usuario sustituya un bloqueo funcional.
+
+No afirmes que estos controles están implementados: descríbelos como requisitos del SRS pendientes de implementación y verificación.
+
+### 6.4. RF-004
+
+Revisa especialmente RF-004.
+
+No debe imponer categoría A a todo el catálogo ni permitir que la falta de evidencia se interprete como un dato confirmado.
+
+Debe especificar una clasificación individual, trazable y provisional cuando corresponda.
+
+### 6.5. Pipetazo
+
+No mantengas como escenario farmacotécnico respaldado la simulación que utiliza 20mL para obtener 200mg/mL de piperacilina y 25mg/mL de tazobactam si no existe una fuente primaria íntegra que respalde los parámetros y el volumen de referencia utilizado.
+
+Puedes conservar las relaciones matemáticas abstractas, pero los valores concretos deben quedar bloqueados o expresamente identificados como hipotéticos, sin habilitar una alícuota extraíble ni una indicación asistencial.
+
+### 6.6. Tienam
+
+No modeles el doble lavado como procedimiento oficialmente verificado mientras no se disponga de una fuente primaria identificada y localizada.
+
+No conviertas la capacidad nominal de 100mL de una bolsa en volumen final efectivo.
+
+No presentes 5mg/mL por componente ni 10mg/mL como concentración final medida o confirmada.
+
+Si se conserva el cálculo aritmético nominal, debe identificarse como tal y quedar separado de cualquier instrucción de extracción o administración.
+
+**Criterio de cierre H03:** ninguna simulación sin respaldo suficiente debe producir un resultado que pueda confundirse con una instrucción clínica utilizable.
+
+---
+
+## 7. RECTIFICACIÓN H04 — MATRIZ DE TRAZABILIDAD
+
+Reconstruye la matriz de trazabilidad de forma individual para cada fila del inventario.
+
+La matriz debe contener, como mínimo:
+
+- ID de fila.
+- Principio activo.
+- Marca.
+- Concentración.
+- Presentación.
+- Vía.
+- Registro ISP.
+- Identificador documental.
+- Nombre de archivo.
+- URL directa.
+- Fecha o versión.
+- Página o apartado.
+- Extracto textual.
+- Parámetro obtenido.
+- Unidad.
+- Tipo de parámetro.
+- Estado de recuperación.
+- Estado de verificación.
+- Clasificación.
+- Limitaciones.
+- Discrepancias.
+- Acción documental pendiente.
+
+No declares recuperado un documento cuando solo exista una referencia indirecta.
+
+### Casos que requieren tratamiento individual
+
+**Vancomicina 1g — F-11448/21**
+
+La expresión «Archivo R6» no es evidencia primaria ni localizador documental.
+
+Mantén el estado como pendiente de trazabilidad reproducible mientras no exista identificación inequívoca del documento, página y extracto.
+
+El dato de 20mL de agua debe describirse como volumen de diluyente añadido, si ese es el único dato documental respaldado.
+
+El cálculo de 50mg/mL debe identificarse como relación nominal de 1.000mg respecto de 20mL de diluyente añadido, no como concentración final verificada.
+
+La instrucción de dilución en al menos 200mL debe conservar su condición documental y no debe transformarse en volumen final total confirmado.
+
+Los ejemplos de 220mL o 270mL, si se conservan, deben identificarse como hipótesis aritméticas, no como instrucciones oficiales.
+
+La referencia IDSA/ASHP/SIDP 2020 debe mantenerse separada del folleto ISP. No atribuyas al folleto los parámetros externos de velocidad o concentración.
+
+**Zerbaxa 1,5g — F-22709/16**
+
+El volumen final de aproximadamente 11,4mL requiere localizador y extracto primario. Si no están disponibles, conservarlo como dato pendiente de verificación.
+
+**Acantex**
+
+Conciliar individualmente los registros IM e IV. No mezclar presentaciones ni vías.
+
+**Meprizina**
+
+Mantener separadas las presentaciones de 500mg y 1g. No declarar recuperación documental íntegra si no se dispone de evidencia verificable.
+
+**Meronem**
+
+Resolver documentalmente la discrepancia entre registros de 500mg y 1g. No elegir un registro por conveniencia ni intercambiar parámetros entre presentaciones.
+
+**Medocep**
+
+Separar la vía IM de la IV. No trasladar instrucciones de Maxipime FDA a Medocep ISP como si fueran equivalentes documentales.
+
+**Cefazolina**
+
+Mantener claramente diferenciada la referencia USP externa del folleto ISP que no haya sido recuperado íntegramente.
+
+**Criterio de cierre H04:** todos los datos críticos deben tener localizadores reproducibles o quedar expresamente pendientes. No se permite completar trazabilidad mediante inferencias.
+
+---
+
+## 8. RECTIFICACIÓN H05 — MODELO NUMÉRICO Y REDONDEO
+
+Selecciona un único modelo numérico para el SRS.
+
+No mantengas alternativas abiertas como «IEEE 754 binary64 o Decimal.js».
+
+Debes escoger una estrategia principal, justificarla y describir sus limitaciones.
+
+La especificación debe definir:
+
+1. Representación de entradas.
+2. Conversión de unidades.
+3. Operaciones intermedias.
+4. Precisión.
+5. Tratamiento de errores de representación.
+6. Redondeo de presentación.
+7. Comparación con límites.
+8. Tratamiento de valores extremos.
+9. Prevención de división por cero.
+10. Comportamiento ante valores no finitos.
+11. Conservación de precisión durante las operaciones.
+12. Separación entre precisión matemática y formato visual.
+
+Si se selecciona aritmética decimal de precisión controlada, especifica la biblioteca o estrategia conceptual y sus parámetros.
+
+Si se selecciona binary64, documenta sus limitaciones y los mecanismos requeridos para evitar comparaciones inseguras y errores de precisión.
+
+No afirmes que una estrategia ha sido implementada o validada.
+
+### Redondeo
+
+Define el método sin ambigüedad:
+
+- Regla exacta de desempate.
+- Tratamiento de valores negativos.
+- Número de decimales por tipo de dato.
+- Momento en que se aplica.
+- Prohibición de redondeo intermedio cuando pueda alterar el resultado.
+- Diferencia entre valor interno y valor presentado.
+
+No uses expresiones vagas como «redondeo estándar» o «half-up» sin definición operacional suficiente.
+
+Los formatos de cuatro decimales deben justificarse por tipo de dato y finalidad. No imponer cuatro decimales universalmente.
+
+---
+
+## 9. RECTIFICACIÓN H06 — CASOS DE PRUEBA Y COBERTURA
+
+Revisa los 35 casos de prueba documentales de R06.
+
+No declares que el número de casos garantiza cobertura suficiente.
+
+Cada caso debe incluir:
+
+- ID único.
+- Requisito asociado.
+- Objetivo.
+- Precondiciones.
+- Datos de entrada.
+- Fuente o justificación de los datos.
+- Operación esperada.
+- Resultado esperado.
+- Unidad.
+- Tolerancia, cuando proceda.
+- Condición de bloqueo.
+- Resultado documental esperado.
+- Estado de evidencia.
+
+Los resultados esperados pueden ser especificaciones matemáticas documentales; no deben presentarse como resultados de ejecución real.
+
+### Casos que deben corregirse o ampliarse
+
+**CP-06 — Pipetazo**
+
+No utilizar valores concretos sin evidencia primaria suficiente. Si se conserva un ejemplo abstracto, marcarlo como hipotético y no clínico.
+
+**CP-08 — Tienam**
+
+No utilizar 100mL como volumen final efectivo. Distinguir capacidad nominal, volumen de diluyente, volumen manipulado y volumen final, y bloquear cualquier conclusión no respaldada.
+
+**CP-14 — Vancomicina**
+
+La ausencia de una regla de 60 minutos no demuestra que un tiempo inferior sea seguro. No inferir seguridad a partir de la ausencia de una restricción documental.
+
+**CP-28 — Límites**
+
+No utilizar rangos «plausibles» sin fuente. Cada límite debe tener una justificación documental o permanecer pendiente.
+
+**CP-30 — Actualización**
+
+Definir el procedimiento documental de control de versiones, revisión, aprobación y retiro de parámetros obsoletos. No afirmar que existe una actualización automática implementada.
+
+**CP-34 — Aislamiento educativo**
+
+Una marca de agua no demuestra aislamiento técnico. Reformular el caso para exigir, como requisito futuro, la separación efectiva de la salida educativa y la salida asistencial. No declarar que ya existe.
+
+### Cobertura
+
+Construye una matriz:
+
+`Requisito → Caso(s) de prueba → Criterio de aceptación → Evidencia requerida`
+
+Incluye todos los RF y RNF.
+
+No asignes cobertura a un requisito si el caso asociado no lo evalúa realmente.
+
+Revisa especialmente RNF-002: no debe considerarse cubierto únicamente por CP-34 si este solo comprueba una marca de agua.
+
+Desarrolla individualmente R-VAL-01 a R-VAL-09. No los agrupes como una sola validación sin definición, entradas, condiciones y resultado esperado.
+
+Incluye pruebas documentales para:
+
+- Datos faltantes.
+- Fuente contradictoria.
+- Vía no respaldada.
+- Presentación no identificada.
+- Cambio de estado documental.
+- Volumen nominal frente a volumen efectivo.
+- Diluyente añadido frente a volumen final.
+- Precisión y redondeo.
+- Valores negativos.
+- Cero.
+- Límites superiores e inferiores documentados.
+- Unidades incompatibles.
+- Intento de cálculo con categoría C, D o NC.
+- Intento de cálculo con categoría B sin validación analítica e institucional.
+- Intento de habilitación automática de categoría A.
+
+No inventes tolerancias clínicas ni límites farmacológicos.
+
+**Criterio de cierre H06:** todos los requisitos deben tener cobertura documental correcta o declararse pendientes de cobertura.
+
+---
+
+## 10. RECTIFICACIÓN H07 — CONCILIACIÓN DEL INVENTARIO
+
+Presenta una conciliación explícita entre:
+
+1. Inventario de R05.
+2. Inventario de R06.
+3. Inventario rectificado de R07.
+
+Para cada diferencia indica:
+
+- Fila afectada.
+- Estado anterior.
+- Estado nuevo.
+- Motivo.
+- Evidencia que justifica el cambio.
+- Si la discrepancia permanece abierta.
+
+Revisa individualmente:
+
+- Acantex IM e IV.
+- Meprizina 500mg y 1g.
+- Meronem 500mg y 1g.
+- Medocep IM e IV.
+- Cefazolina.
+- Pipetazo.
+- Zerbaxa.
+- Tienam.
+- Vancomicina.
+- Unasyn.
+
+No mezcles registros, concentraciones, vías ni presentaciones.
+
+No elimines filas para hacer coincidir el denominador.
+
+No dupliques filas para inflar el inventario.
+
+No declares conciliada una discrepancia si la fuente primaria continúa ausente.
+
+---
+
+## 11. RECTIFICACIÓN H08 — DEFINICIONES FARMACOTÉCNICAS
+
+Reformula el glosario y las reglas funcionales para distinguir claramente:
+
+- Cantidad declarada de principio activo.
+- Cantidad nominal.
+- Volumen de diluyente añadido.
+- Volumen final declarado.
+- Volumen nominal de recipiente.
+- Volumen efectivo.
+- Volumen medido.
+- Volumen desplazado.
+- Volumen recuperable.
+- Concentración nominal.
+- Concentración final documentada.
+- Concentración analíticamente medida.
+- Solución reconstituida.
+- Solución diluida.
+- Alícuota matemática.
+- Alícuota farmacotécnicamente extraíble.
+- Dosis calculada.
+- Dosis clínicamente validada.
+
+La definición de volumen efectivo debe especificar qué evidencia permite conocerlo y qué condiciones impiden asumirlo.
+
+No infieras desplazamientos volumétricos.
+
+No supongas recuperación completa del contenido de un vial.
+
+No equipares capacidad nominal de una bolsa con volumen real.
+
+No presentes una operación aritmética como validación farmacotécnica.
+
+No atribuyas seguridad clínica a una concentración o volumen que no haya sido validado mediante el procedimiento correspondiente.
+
+---
+
+## 12. RECTIFICACIÓN AD-02 — AFIRMACIONES DE NEUTRALIZACIÓN
+
+Revisa todas las frases que indiquen que un riesgo está:
+
+- Neutralizado.
+- Eliminado.
+- Blindado.
+- Resuelto en software.
+- Controlado automáticamente.
+- Impedido de forma efectiva.
+
+Cuando no exista prueba técnica, sustituye esas afirmaciones por formulaciones documentales precisas.
+
+Ejemplo de redacción válida:
+
+«El requisito especifica que la futura implementación deberá bloquear esta operación. La existencia y eficacia del control permanecen pendientes de verificación técnica».
+
+No declares resuelto un riesgo por el solo hecho de haber redactado un requisito.
+
+---
+
+## 13. RECTIFICACIÓN AD-03 — ELIMINACIÓN DE GARANTÍAS ABSOLUTAS
+
+Busca y elimina o reformula expresiones como:
+
+- «Bloqueo inmutable».
+- «Blindaje absoluto».
+- «Garantía total».
+- «Imposible de vulnerar».
+- «Protección irreversible».
+- «Aislamiento garantizado».
+
+No describas como inmutable una condición que depende de una futura implementación.
+
+Usa lenguaje verificable, condicionado y proporcional a la evidencia.
+
+Distingue entre:
+
+- Requisito especificado.
+- Control implementado.
+- Control probado.
+- Control validado.
+- Riesgo residual.
+
+No mezcles estos estados.
+
+---
+
+## 14. RECTIFICACIÓN AD-04 — TRAZABILIDAD REPRODUCIBLE
+
+Revisa todas las referencias que carezcan de localizador verificable.
+
+En particular, Vancomicina F-11448/21 no puede permanecer con «Archivo R6» como identificador documental suficiente.
+
+Si no puedes completar la trazabilidad, conserva el dato como pendiente.
+
+La ausencia de evidencia no autoriza a inventar referencias ni a cerrar el hallazgo.
+
+---
+
+## 15. RECTIFICACIÓN OBS-R06-01 A OBS-R06-05
+
+Incluye una tabla de respuesta individual:
+
+| Observación | Corrección exigida |
+|---|---|
+| OBS-R06-01 | Revisar categorías provisionales y evitar asignaciones no respaldadas. |
+| OBS-R06-02 | Corregir RF-004 para impedir clasificación A automática del catálogo. |
+| OBS-R06-03 | Completar la definición de volumen efectivo y sus condiciones de verificación. |
+| OBS-R06-04 | No declarar aislamiento educativo por una marca de agua; especificar el requisito técnico pendiente. |
+| OBS-R06-05 | Distinguir advertencia visual de bloqueo funcional efectivo. |
+
+Para cada observación, indica:
+
+- Estado: RESUELTA DOCUMENTALMENTE, PARCIALMENTE RESUELTA o ABIERTA.
+- Sección modificada.
+- Evidencia documental.
+- Justificación.
+- Limitaciones pendientes.
+
+Una observación solo puede declararse resuelta documentalmente cuando el texto corregido elimina la inconsistencia. Esto no equivale a implementación ni validación técnica.
+
+---
+
+## 16. REQUISITOS FUNCIONALES Y NO FUNCIONALES
+
+Revisa todos los RF y RNF del R06.
+
+Para cada requisito conserva:
+
+- Identificador.
+- Nombre.
+- Descripción.
+- Fundamento.
+- Entradas.
+- Salidas.
+- Condiciones previas.
+- Restricciones.
+- Condiciones de error.
+- Criterios de aceptación.
+- Casos de prueba asociados.
+- Evidencia documental.
+- Estado de implementación: NO EVALUADO / NO VERIFICADO.
+
+No declares requisitos implementados.
+
+Revisa especialmente:
+
+- RF-004: clasificación documental.
+- RF-005 a RF-009: cálculos y restricciones.
+- RNF-002: separación de planos y aislamiento.
+- Requisitos de validación.
+- Requisitos de trazabilidad.
+- Requisitos de precisión.
+- Requisitos de control de versiones.
+- Requisitos de bloqueo.
+
+Si algún requisito depende de evidencia inexistente, debe quedar condicionado o pendiente.
+
+---
+
+## 17. CONTROL DE VERSIONES Y CAMBIOS
+
+Incluye una tabla de cambios R06 → R07.
+
+Cada cambio debe indicar:
+
+- ID.
+- Sección.
+- Hallazgo relacionado.
+- Texto o requisito rectificado.
+- Justificación.
+- Evidencia.
+- Estado.
+
+No inventes cambios de código ni modificaciones del repositorio.
+
+La trazabilidad de esta rectificación es documental.
+
+---
+
+## 18. DICTAMEN DOCUMENTAL DE R07
+
+Al finalizar, realiza una autoevaluación de integridad documental, sin autoaprobar el documento.
+
+La tabla debe incluir:
+
+| Hallazgo | Estado en R06 | Tratamiento en R07 | Estado propuesto | Evidencia o limitación |
+|---|---|---|---|---|
+| H01 | Parcial | | | |
+| H02 | No resuelto | | | |
+| H03 | No resuelto | | | |
+| H04 | No resuelto | | | |
+| H05 | Parcial | | | |
+| H06 | No resuelto | | | |
+| H07 | Parcial | | | |
+| H08 | Parcial | | | |
+| AD-01 | Resuelto | Conservar cerrado | | |
+| AD-02 | Parcial | | | |
+| AD-03 | No resuelto | | | |
+| AD-04 | No resuelto | | | |
+| OBS-R06-01 | Abierta | | | |
+| OBS-R06-02 | Abierta | | | |
+| OBS-R06-03 | Abierta | | | |
+| OBS-R06-04 | Abierta | | | |
+| OBS-R06-05 | Abierta | | | |
+
+No marques como resuelto un hallazgo si solo fue trasladado a otra sección.
+
+No utilices frases como «todos los hallazgos neutralizados» sin demostrarlo individualmente.
+
+### Estados permitidos
+
+- RESUELTO DOCUMENTALMENTE.
+- PARCIALMENTE RESUELTO.
+- ABIERTO.
+- PENDIENTE DE EVIDENCIA PRIMARIA.
+- PENDIENTE DE VERIFICACIÓN TÉCNICA.
+- NO APLICA, con justificación.
+
+### Dictamen final obligatorio
+
+El documento debe finalizar con:
+
+**ESTADO DE R07: PENDIENTE DE EVALUACIÓN DOCUMENTAL INDEPENDIENTE.**
+
+No declares R07 aprobado, aprobado con observaciones, validado clínicamente ni listo para implementación.
+
+---
+
+## 19. FORMATO DE ENTREGA
+
+Entrega el documento completo, no un resumen.
+
+Debe contener:
+
+1. Portada e identificación.
+2. Control de versiones.
+3. Objetivo y alcance.
+4. Restricciones.
+5. Inventario completo.
+6. Matriz de trazabilidad.
+7. Clasificación documental.
+8. Glosario farmacotécnico.
+9. Fórmulas completas.
+10. Requisitos funcionales.
+11. Requisitos no funcionales.
+12. Reglas de bloqueo.
+13. Tratamiento de Pipetazo.
+14. Tratamiento de Tienam.
+15. Tratamiento de Vancomicina.
+16. Tratamiento de las demás presentaciones.
+17. Modelo numérico.
+18. Casos de prueba.
+19. Matriz de cobertura.
+20. Conciliación R05–R06–R07.
+21. Rectificación de H01–H08.
+22. Rectificación de AD-02–AD-04.
+23. Tratamiento de OBS-R06-01 a OBS-R06-05.
+24. Riesgos y limitaciones pendientes.
+25. Dictamen documental.
+26. Declaración de no intervención técnica.
+
+No omitas secciones por extensión. Si el documento no cabe en una única respuesta, divídelo en partes numeradas y continúa hasta completar todas las secciones, conservando la coherencia y sin resumir las matrices.
+
+## 20. DECLARACIÓN FINAL OBLIGATORIA
+
+Incluye al final la siguiente declaración, ajustando únicamente los datos de identificación:
+
+«La elaboración de R07 corresponde exclusivamente a una rectificación documental bajo régimen STRICT DOCUMENTAL — READ-ONLY. No se realizaron modificaciones de código fuente, ClinicalToolkit.tsx, archivos del repositorio, Firebase, infraestructura ni entorno de producción. No se ejecutaron pruebas técnicas, matemáticas automatizadas o clínicas, compilaciones, despliegues ni publicaciones. La elaboración de este documento no constituye validación farmacotécnica, validación clínica ni autorización de uso asistencial. El documento permanece pendiente de evaluación documental independiente».
+
+**INSTRUCCIÓN FINAL:** genera R07 con rigor documental, sin inventar evidencia, sin rellenar vacíos mediante supuestos y sin declarar resueltos los hallazgos que dependan de documentación o verificaciones todavía inexistentes.

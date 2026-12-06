@@ -1,0 +1,394 @@
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useAuth } from './AuthContext';
+import { doc, setDoc, getDoc, onSnapshot } from 'firebase/firestore';
+import { db } from '../firebase/config';
+
+export const MASTER_ADMIN_EMAIL = 'dgonzalezcampos03@gmail.com';
+export const MONTHLY_PRICE_CLP = 9990;
+export const MONTHLY_PRICE_USD = 11.99;
+
+export type SubscriptionTier = 'free' | 'student_free' | 'pro_monthly' | 'founder_master';
+
+export interface SubscriptionContextType {
+  isSubscribed: boolean;
+  isMasterAdmin: boolean;
+  isStudentPlan: boolean;
+  tier: SubscriptionTier;
+  planName: string;
+  expiresAt: string | null;
+  daysRemaining: number;
+  revocationNotice: string | null;
+  clearRevocationNotice: () => void;
+  isSubscriptionModalOpen: boolean;
+  modalReason: string | null;
+  openSubscriptionModal: (reason?: string) => void;
+  closeSubscriptionModal: () => void;
+  activateStudentPlan: () => Promise<boolean>;
+  subscribeMonthly: (
+    method?: string,
+    details?: {
+      proofNumber?: string;
+      senderNotes?: string;
+      gateway?: string;
+      receiptDataUrl?: string;
+      receiptFileName?: string;
+      receiptFileSize?: number;
+    }
+  ) => Promise<boolean>;
+  cancelSubscription: () => void;
+  activateMasterFounderAccount: () => void;
+  checkFeatureAccess: (feature: 'cases' | 'lessons' | 'evaluations' | 'ai_tools' | 'students' | 'tools') => boolean;
+}
+
+const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
+
+const STORAGE_SUB_KEY = 'pharmatech_subscription_active';
+const STORAGE_EXPIRES_KEY = 'pharmatech_subscription_expires';
+const STORAGE_PLAN_KEY = 'pharmatech_subscription_plan';
+
+export const SubscriptionProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { user, loginWithGoogle } = useAuth();
+
+  // Check if current authenticated user is Master Admin Founder
+  const isMasterAdmin = Boolean(
+    user?.email && user.email.toLowerCase().trim() === MASTER_ADMIN_EMAIL.toLowerCase().trim()
+  );
+
+  const [storedSubscribed, setStoredSubscribed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(STORAGE_SUB_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const [storedExpiresAt, setStoredExpiresAt] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(STORAGE_EXPIRES_KEY) || null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [storedPlan, setStoredPlan] = useState<SubscriptionTier>(() => {
+    try {
+      const p = localStorage.getItem(STORAGE_PLAN_KEY);
+      if (p === 'pro_monthly' || p === 'founder_master') return p;
+      return 'free';
+    } catch {
+      return 'free';
+    }
+  });
+
+  const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
+  const [modalReason, setModalReason] = useState<string | null>(null);
+  const [revocationNotice, setRevocationNotice] = useState<string | null>(null);
+
+  const clearRevocationNotice = () => setRevocationNotice(null);
+
+  // Sync with Firestore for logged-in user in real time
+  useEffect(() => {
+    if (!user) return;
+
+    if (isMasterAdmin) {
+      // Always master founder for dgonzalezcampos03@gmail.com
+      setStoredPlan('founder_master');
+      setStoredSubscribed(true);
+      try {
+        localStorage.setItem(STORAGE_SUB_KEY, 'true');
+        localStorage.setItem(STORAGE_PLAN_KEY, 'founder_master');
+      } catch (e) {
+        console.warn(e);
+      }
+      return;
+    }
+
+    // Real-time listener: detects instant revocation or approval from founder dashboard
+    let unsubscribe: (() => void) | undefined;
+    try {
+      unsubscribe = onSnapshot(
+        doc(db, 'subscriptions', user.id),
+        (subDoc) => {
+          if (subDoc.exists()) {
+            const data = subDoc.data();
+            if (data?.status === 'revoked' || data?.active === false) {
+              // Peligro mitigado: Si el fundador rechaza el comprobante o revoca, se desactiva en tiempo real
+              setStoredSubscribed(false);
+              setStoredPlan('free');
+              setStoredExpiresAt(null);
+              try {
+                localStorage.setItem(STORAGE_SUB_KEY, 'false');
+                localStorage.setItem(STORAGE_PLAN_KEY, 'free');
+                localStorage.removeItem(STORAGE_EXPIRES_KEY);
+              } catch (e) {
+                console.warn(e);
+              }
+              if (data?.revocationReason) {
+                setRevocationNotice(data.revocationReason);
+              }
+            } else if (data?.active) {
+              setStoredSubscribed(true);
+              setStoredPlan(data?.tier || 'pro_monthly');
+              setStoredExpiresAt(data?.expiresAt || null);
+              setRevocationNotice(null);
+            }
+          }
+        },
+        (err) => {
+          console.warn('Subscription remote onSnapshot note:', err);
+        }
+      );
+    } catch (err) {
+      console.warn('Subscription listener setup note:', err);
+    }
+
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
+  }, [user, isMasterAdmin]);
+
+  // Master Admin always has active subscription
+  const isMasterAdminPlan = isMasterAdmin;
+  const isStudentPlan = storedPlan === 'student_free';
+  const isSubscribed = isMasterAdminPlan || storedSubscribed;
+  const tier: SubscriptionTier = isMasterAdminPlan
+    ? 'founder_master'
+    : storedPlan === 'student_free'
+    ? 'student_free'
+    : storedSubscribed
+    ? 'pro_monthly'
+    : 'free';
+
+  const planName = isMasterAdmin
+    ? 'Cuenta Máster Fundador (Acceso Total Ilimitado)'
+    : tier === 'pro_monthly'
+    ? 'PharmaTech Pro Mensual ($9.990 CLP/mes · CuentaRUT)'
+    : tier === 'student_free'
+    ? 'Plan Estudiantil TENS (100% Gratuito y Libre)'
+    : 'Plan de Acceso Básico';
+
+  // Calculate remaining days
+  const daysRemaining = React.useMemo(() => {
+    if (isMasterAdmin || tier === 'student_free') return 9999;
+    if (!storedExpiresAt) return storedSubscribed ? 30 : 0;
+    const diff = new Date(storedExpiresAt).getTime() - Date.now();
+    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+  }, [isMasterAdmin, tier, storedExpiresAt, storedSubscribed]);
+
+  const openSubscriptionModal = (reason?: string) => {
+    if (isMasterAdmin) return; // Master Admin never needs paywall
+    setModalReason(reason || null);
+    setIsSubscriptionModalOpen(true);
+  };
+
+  const closeSubscriptionModal = () => {
+    setIsSubscriptionModalOpen(false);
+    setModalReason(null);
+  };
+
+  // Activación inmediata del Plan Estudiantil TENS 100% Gratuito
+  const activateStudentPlan = async (): Promise<boolean> => {
+    try {
+      setStoredSubscribed(true);
+      setStoredPlan('student_free');
+      setStoredExpiresAt('Permanente');
+
+      localStorage.setItem(STORAGE_SUB_KEY, 'true');
+      localStorage.setItem(STORAGE_PLAN_KEY, 'student_free');
+      localStorage.setItem(STORAGE_EXPIRES_KEY, 'Permanente');
+      localStorage.setItem('pharmatech_user_role', 'Estudiante TENS (Plan Gratuito)');
+
+      if (user) {
+        try {
+          await setDoc(
+            doc(db, 'subscriptions', user.id),
+            {
+              userId: user.id,
+              userEmail: user.email,
+              userName: user.name,
+              active: true,
+              tier: 'student_free',
+              role: 'Estudiante TENS (Plan Gratuito)',
+              priceClp: 0,
+              startedAt: new Date().toISOString(),
+              expiresAt: 'Permanente',
+              updatedAt: new Date().toISOString(),
+            },
+            { merge: true }
+          );
+        } catch (e) {
+          console.warn('Firestore student sync note:', e);
+        }
+      }
+
+      setIsSubscriptionModalOpen(false);
+      return true;
+    } catch (e) {
+      console.error('Error activating student plan:', e);
+      return false;
+    }
+  };
+
+  const subscribeMonthly = async (
+    method = 'Webpay Plus',
+    details?: {
+      proofNumber?: string;
+      senderNotes?: string;
+      gateway?: string;
+      receiptDataUrl?: string;
+      receiptFileName?: string;
+      receiptFileSize?: number;
+    }
+  ): Promise<boolean> => {
+    try {
+      const now = new Date();
+      const expires = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
+      setStoredSubscribed(true);
+      setStoredPlan('pro_monthly');
+      setStoredExpiresAt(expires);
+
+      localStorage.setItem(STORAGE_SUB_KEY, 'true');
+      localStorage.setItem(STORAGE_PLAN_KEY, 'pro_monthly');
+      localStorage.setItem(STORAGE_EXPIRES_KEY, expires);
+
+      const targetUserId = user ? user.id : `guest_${Date.now()}`;
+      const targetUserEmail = user?.email || 'profesional@farmacia.cl';
+      const targetUserName = user?.name || details?.senderNotes || 'Profesional TENS';
+      const receiptDocId = details?.receiptDataUrl ? `receipt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}` : null;
+
+      // Save to Firestore subscriptions collection - PELIGRO MITIGADO: NO guardar el Base64 en subscriptions
+      try {
+        await setDoc(
+          doc(db, 'subscriptions', targetUserId),
+          {
+            userId: targetUserId,
+            userEmail: targetUserEmail,
+            userName: targetUserName,
+            active: true,
+            tier: 'pro_monthly',
+            method,
+            gateway: details?.gateway || 'transfer',
+            transferProofNumber: details?.proofNumber || null,
+            transferNotes: details?.senderNotes || null,
+            hasReceiptAttached: Boolean(details?.receiptDataUrl),
+            receiptFileName: details?.receiptFileName || null,
+            receiptFileSize: details?.receiptFileSize || null,
+            receiptDocId,
+            status: 'provisional_active',
+            verifiedByFounder: false,
+            bankAccountDestination: 'BancoEstado CuentaRUT 18147629 (18.147.629-K)',
+            beneficiary: 'Daniel Alejandro González Campos',
+            priceClp: MONTHLY_PRICE_CLP,
+            startedAt: now.toISOString(),
+            expiresAt: expires,
+            updatedAt: now.toISOString(),
+          },
+          { merge: true }
+        );
+
+        // If a receipt was attached, register in paymentReceipts with compressed image for founder audit
+        if (details?.receiptDataUrl && receiptDocId) {
+          await setDoc(doc(db, 'paymentReceipts', receiptDocId), {
+            id: receiptDocId,
+            userId: targetUserId,
+            userEmail: targetUserEmail,
+            userName: targetUserName,
+            amountClp: MONTHLY_PRICE_CLP,
+            proofNumber: details.proofNumber || 'S/N',
+            receiptDataUrl: details.receiptDataUrl, // imagen optimizada (<200KB)
+            receiptFileName: details.receiptFileName || 'comprobante.jpg',
+            receiptFileSize: details.receiptFileSize || 0,
+            gateway: details.gateway || 'transfer_receipt_attached',
+            createdAt: now.toISOString(),
+            status: 'provisional_active', // 'provisional_active' | 'verified' | 'revoked'
+            verifiedByFounder: false,
+            notes: details.senderNotes || 'Comprobante adjuntado directamente en la plataforma',
+          });
+        }
+      } catch (e) {
+        console.warn('Firestore subscription sync note:', e);
+      }
+
+      setIsSubscriptionModalOpen(false);
+      return true;
+    } catch (e) {
+      console.error('Error activating subscription:', e);
+      return false;
+    }
+  };
+
+  const cancelSubscription = () => {
+    setStoredSubscribed(false);
+    setStoredPlan('free');
+    setStoredExpiresAt(null);
+    localStorage.removeItem(STORAGE_SUB_KEY);
+    localStorage.removeItem(STORAGE_PLAN_KEY);
+    localStorage.removeItem(STORAGE_EXPIRES_KEY);
+  };
+
+  // Immediate one-click switch to Master Founder dgonzalezcampos03@gmail.com
+  const activateMasterFounderAccount = () => {
+    loginWithGoogle(
+      MASTER_ADMIN_EMAIL,
+      'D. González Campos (Fundador Máster)',
+      'Químico Farmacéutico & Fundador PharmaTech Pro',
+      'Administración Central PharmaTech Pro Chile'
+    );
+    setStoredSubscribed(true);
+    setStoredPlan('founder_master');
+    localStorage.setItem(STORAGE_SUB_KEY, 'true');
+    localStorage.setItem(STORAGE_PLAN_KEY, 'founder_master');
+    setIsSubscriptionModalOpen(false);
+  };
+
+  // Check access to feature:
+  // "Zona de estudiantes" -> ALWAYS TRUE (100% free for everyone and students!)
+  const checkFeatureAccess = (feature: 'cases' | 'lessons' | 'evaluations' | 'ai_tools' | 'students' | 'tools'): boolean => {
+    if (feature === 'students' || feature === 'lessons' || feature === 'tools') {
+      return true; // Always free for student zone, lessons and tools!
+    }
+    if (isMasterAdmin) {
+      return true; // Master Admin has complete access to everything!
+    }
+    if (storedPlan === 'pro_monthly' && storedSubscribed) {
+      return true; // Full professional access!
+    }
+    return false;
+  };
+
+  return (
+    <SubscriptionContext.Provider
+      value={{
+        isSubscribed,
+        isMasterAdmin,
+        isStudentPlan,
+        tier,
+        planName,
+        expiresAt: isMasterAdmin ? 'Vitalicia / Permanente' : storedExpiresAt,
+        daysRemaining,
+        revocationNotice,
+        clearRevocationNotice,
+        isSubscriptionModalOpen,
+        modalReason,
+        openSubscriptionModal,
+        closeSubscriptionModal,
+        activateStudentPlan,
+        subscribeMonthly,
+        cancelSubscription,
+        activateMasterFounderAccount,
+        checkFeatureAccess,
+      }}
+    >
+      {children}
+    </SubscriptionContext.Provider>
+  );
+};
+
+export const useSubscription = () => {
+  const context = useContext(SubscriptionContext);
+  if (!context) {
+    throw new Error('useSubscription must be used within a SubscriptionProvider');
+  }
+  return context;
+};

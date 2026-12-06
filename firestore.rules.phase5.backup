@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Función de seguridad: Verifica si el usuario autenticado es el Fundador / Administrador Maestro
+    function isMasterAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == 'dgonzalezcampos03@gmail.com' ||
+        (request.auth.token.keys().hasAll(['email']) && request.auth.token.email.lower() == 'dgonzalezcampos03@gmail.com')
+      );
+    }
+
+    match /test/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /users/{userId} {
+      // Regla de privacidad estricta: Cada usuario solo lee su propio perfil, o el Administrador Maestro
+      allow read: if isMasterAdmin() || (request.auth != null && request.auth.uid == userId);
+      allow write: if isMasterAdmin() || (
+        request.auth != null && 
+        request.auth.uid == userId &&
+        (!request.resource.data.keys().hasAny(['isMasterAdmin', 'isAdmin']) || request.resource.data.isMasterAdmin == false)
+      );
+    }
+
+    match /evaluations/{evaluationId} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if request.auth != null;
+    }
+
+    match /aiConsultations/{consultationId} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if request.auth != null;
+    }
+
+    match /siteAnalytics/{docId} {
+      // Lectura y escritura restringidas exclusivamente al Administrador Maestro autenticado
+      allow read, write: if isMasterAdmin();
+    }
+
+    match /siteVisits/{visitId} {
+      // Lectura y eliminación restringidas exclusivamente al Administrador Maestro
+      allow read, delete: if isMasterAdmin();
+      // Registro controlado de nueva visita (solo inserción append-only, sin modificaciones)
+      allow create: if request.resource.data.keys().hasAll(['visitorId', 'device', 'browser', 'os', 'section', 'timestamp'])
+        && request.resource.data.visitorId is string
+        && request.resource.data.visitorId.size() <= 64
+        && request.resource.data.section is string
+        && request.resource.data.section.size() <= 100
+        && request.resource.data.device in ['Escritorio', 'Móvil', 'Tablet'];
+      allow update: if false;
+    }
+
+    match /subscriptions/{subId} {
+      allow read: if true;
+      allow write: if isMasterAdmin() || (
+        (!request.resource.data.keys().hasAny(['tier']) || request.resource.data.tier != 'founder_master')
+      );
+    }
+
+    match /paymentReceipts/{receiptId} {
+      allow create: if true;
+      allow read: if isMasterAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
+      allow update, delete: if isMasterAdmin();
+    }
+    
+    match /userSuggestions/{suggestionId} {
+      allow create: if true;
+      allow read: if isMasterAdmin();
+    }
+    
+    match /userSurveyResponses/{surveyId} {
+      allow create: if true;
+      allow read: if isMasterAdmin();
+    }
+  }
+}

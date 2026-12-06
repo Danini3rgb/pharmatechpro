@@ -1,0 +1,79 @@
+import { doc, setDoc, getDoc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from '../firebase/config';
+import { GoogleUser } from '../types/auth';
+
+export async function syncUserProfileToFirestore(
+  user: GoogleUser,
+  stats?: {
+    studyMinutes?: number;
+    completedCases?: string[];
+    completedLessons?: string[];
+    examScore?: number;
+  }
+) {
+  try {
+    const userRef = doc(db, 'users', user.id);
+    const dataToSave = {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role || 'TENS en Farmacia',
+      institution: user.institution || 'Farmacia Hospitalaria & Comunitaria',
+      studyMinutes: stats?.studyMinutes ?? 15,
+      completedCases: stats?.completedCases ?? [],
+      completedLessons: stats?.completedLessons ?? [],
+      examScore: stats?.examScore ?? 0,
+      lastLoginAt: new Date().toISOString(),
+      updatedAt: serverTimestamp(),
+    };
+    await setDoc(userRef, dataToSave, { merge: true });
+  } catch (err) {
+    console.warn('Error syncing profile to Firestore:', err);
+  }
+}
+
+export async function logAIConsultationToFirestore(
+  userId: string,
+  queryType: 'preceptor' | 'drug_interaction' | 'prescription_audit' | 'scientific_deepdive',
+  query: string,
+  response: string
+) {
+  try {
+    const consultRef = collection(db, 'aiConsultations');
+    await addDoc(consultRef, {
+      userId,
+      queryType,
+      query,
+      response,
+      createdAt: new Date().toISOString(),
+      timestamp: serverTimestamp(),
+    });
+  } catch (err) {
+    console.warn('Error saving AI consultation to Firestore:', err);
+  }
+}
+
+export async function saveEvaluationToFirestore(
+  userId: string,
+  type: 'case_simulation' | 'student_exam' | 'clinical_decision',
+  title: string,
+  score: number,
+  verdict: string,
+  feedback: string
+) {
+  try {
+    const evalRef = collection(db, 'evaluations');
+    await addDoc(evalRef, {
+      userId,
+      type,
+      title,
+      score,
+      verdict,
+      feedback,
+      createdAt: new Date().toISOString(),
+      timestamp: serverTimestamp(),
+    });
+  } catch (err) {
+    console.warn('Error saving evaluation to Firestore:', err);
+  }
+}

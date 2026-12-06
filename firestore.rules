@@ -1,0 +1,272 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Función de seguridad: Verifica si el usuario autenticado es el Fundador / Administrador Maestro
+    function isMasterAdmin() {
+      return request.auth != null && 
+        'email' in request.auth.token && 
+        request.auth.token.email.lower() == 'dgonzalezcampos03@gmail.com';
+    }
+
+    match /test/connection {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /users/{userId} {
+      // Privacidad estricta: Cada usuario solo lee su propio perfil, o el Administrador Maestro
+      allow read: if isMasterAdmin() || (request.auth != null && request.auth.uid == userId);
+      // 1. Creación: Un usuario común solo puede crear su propio perfil y no puede incluir isMasterAdmin ni isAdmin
+      allow create: if isMasterAdmin() || (
+        request.auth != null && 
+        request.auth.uid == userId &&
+        !request.resource.data.keys().hasAny(['isMasterAdmin', 'isAdmin'])
+      );
+      // 2. Actualización: Un usuario común no puede modificar isMasterAdmin ni isAdmin, permitiendo sincronizar perfiles existentes
+      allow update: if isMasterAdmin() || (
+        request.auth != null && 
+        request.auth.uid == userId &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isMasterAdmin', 'isAdmin']) &&
+        (!request.resource.data.keys().hasAny(['isMasterAdmin']) || request.resource.data.isMasterAdmin == false) &&
+        (!request.resource.data.keys().hasAny(['isAdmin']) || request.resource.data.isAdmin == false)
+      );
+      allow delete: if isMasterAdmin();
+    }
+
+    match /evaluations/{evaluationId} {
+      // Lectura privada: Solo el autor autenticado de la evaluación o el Administrador Maestro
+      allow read: if isMasterAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
+      // Creación: Solo si el usuario está autenticado y su UID coincide con el userId del registro
+      allow create: if isMasterAdmin() || (
+        request.auth != null && 
+        request.resource.data.userId == request.auth.uid
+      );
+      // Modificación y eliminación: Prohibida para terceros; reservada al Administrador Maestro
+      allow update, delete: if isMasterAdmin();
+    }
+
+    match /aiConsultations/{consultationId} {
+      // Lectura privada: Solo el autor autenticado de la consulta o el Administrador Maestro
+      allow read: if isMasterAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
+      // Creación: Solo si el usuario está autenticado y su UID coincide con el userId registrado
+      allow create: if isMasterAdmin() || (
+        request.auth != null && 
+        request.resource.data.userId == request.auth.uid
+      );
+      // Modificación y eliminación: Prohibida para terceros; reservada al Administrador Maestro
+      allow update, delete: if isMasterAdmin();
+    }
+
+    match /siteAnalytics/{docId} {
+      // Lectura y escritura restringidas exclusivamente al Administrador Maestro autenticado
+      allow read, write: if isMasterAdmin();
+    }
+
+    match /siteVisits/{visitId} {
+      // Lectura y eliminación restringidas exclusivamente al Administrador Maestro
+      allow read, delete: if isMasterAdmin();
+      // Registro controlado de nueva visita (solo inserción append-only, sin modificaciones)
+      allow create: if request.resource.data.keys().hasAll(['visitorId', 'device', 'browser', 'os', 'section', 'timestamp'])
+        && request.resource.data.visitorId is string
+        && request.resource.data.visitorId.size() <= 64
+        && request.resource.data.section is string
+        && request.resource.data.section.size() <= 100
+        && request.resource.data.device in ['Escritorio', 'Móvil', 'Tablet'];
+      allow update: if false;
+    }
+
+    match /subscriptions/{subId} {
+      // Lectura privada: Únicamente el usuario dueño del documento o el Administrador Maestro
+      allow read: if isMasterAdmin() || (request.auth != null && request.auth.uid == subId);
+      // Escritura:
+      // 1. El Administrador Maestro puede activar, aprobar, modificar o revocar cualquier suscripción.
+      // 2. Un usuario autenticado solo puede escribir en su propio subId coincidente:
+      //    a) Plan Estudiantil gratuito ('student_free'): se permite con verifiedByFounder == false.
+      //    b) Solicitud de Plan Pro de pago ('pro_monthly'): OBLIGATORIAMENTE inactivo (active == false),
+      //       en estado 'pending_verification' y verifiedByFounder == false.
+      //       Bajo ningún concepto el usuario común puede autoactivar un plan de pago.
+      //    c) Cancelación / regreso a gratuito ('free') con active == false.
+      allow write: if isMasterAdmin() || (
+        request.auth != null &&
+        request.auth.uid == subId &&
+        request.resource.data.userId == request.auth.uid &&
+        (
+          (
+            request.resource.data.tier == 'student_free' &&
+            (!request.resource.data.keys().hasAny(['verifiedByFounder']) || request.resource.data.verifiedByFounder == false)
+          ) ||
+          (
+            request.resource.data.tier == 'pro_monthly' &&
+            request.resource.data.active == false &&
+            request.resource.data.status == 'pending_verification' &&
+            request.resource.data.verifiedByFounder == false
+          ) ||
+          (
+            request.resource.data.tier == 'free' &&
+            request.resource.data.active == false
+          )
+        )
+      );
+    }
+
+    match /paymentReceipts/{receiptId} {
+      // Lectura privada: Solo el autor del comprobante o el Administrador Maestro
+      allow read: if isMasterAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
+      // Creación: Solo usuarios autenticados con su propio UID y validaciones de esquema razonables
+      allow create: if isMasterAdmin() || (
+        request.auth != null &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.proofNumber is string &&
+        request.resource.data.proofNumber.size() <= 80 &&
+        request.resource.data.userName is string &&
+        request.resource.data.userName.size() <= 120 &&
+        request.resource.data.userEmail is string &&
+        request.resource.data.userEmail.size() <= 150 &&
+        request.resource.data.amountClp is number &&
+        request.resource.data.amountClp >= 0 &&
+        request.resource.data.verifiedByFounder == false &&
+        request.resource.data.status == 'pending_verification'
+      );
+      // Modificación y eliminación: Exclusivo del Administrador Maestro (auditoría financiera)
+      allow update, delete: if isMasterAdmin();
+    }
+    
+    match /userSuggestions/{suggestionId} {
+      function isValidSuggestionSubmission() {
+        return request.resource.data.keys().hasAll(['suggestion', 'createdAt']) &&
+          request.resource.data.keys().hasOnly(['suggestion', 'createdAt', 'rating']) &&
+          request.resource.data.suggestion is string &&
+          request.resource.data.suggestion.size() > 0 &&
+          request.resource.data.suggestion.size() <= 1500 &&
+          request.resource.data.createdAt is string &&
+          request.resource.data.createdAt.size() >= 20 &&
+          request.resource.data.createdAt.size() <= 35 &&
+          (!request.resource.data.keys().hasAny(['rating']) ||
+           (request.resource.data.rating is int && request.resource.data.rating in [1, 2, 3, 4, 5]));
+      }
+
+      allow create: if isValidSuggestionSubmission();
+      allow read, update: if isMasterAdmin();
+    }
+    
+    match /userSurveyResponses/{surveyId} {
+      function isValidSurveySubmission() {
+        return (
+          // Formato A: Modal Rápido ({ answers: { score }, createdAt })
+          (
+            request.resource.data.keys().hasAll(['answers', 'createdAt']) &&
+            request.resource.data.keys().hasOnly(['answers', 'createdAt']) &&
+            request.resource.data.answers is map &&
+            request.resource.data.answers.keys().hasOnly(['score']) &&
+            request.resource.data.answers.score is int &&
+            request.resource.data.answers.score in [1, 2, 3] &&
+            request.resource.data.createdAt is string &&
+            request.resource.data.createdAt.size() >= 20 &&
+            request.resource.data.createdAt.size() <= 35
+          ) ||
+          // Formato B: Encuesta Comunitaria Completa (9 campos planos)
+          (
+            request.resource.data.keys().hasAll([
+              'mainUsage', 'desiredFeatures', 'topicsOfInterest', 'rating',
+              'improveFirst', 'recommendScore', 'freeSuggestions', 'createdAt', 'isAnonymous'
+            ]) &&
+            request.resource.data.keys().hasOnly([
+              'mainUsage', 'desiredFeatures', 'topicsOfInterest', 'rating',
+              'improveFirst', 'recommendScore', 'freeSuggestions', 'createdAt', 'isAnonymous'
+            ]) &&
+            request.resource.data.mainUsage is string &&
+            request.resource.data.mainUsage.size() > 0 &&
+            request.resource.data.mainUsage.size() <= 200 &&
+            request.resource.data.desiredFeatures is list &&
+            request.resource.data.desiredFeatures.size() <= 9 &&
+            (request.resource.data.desiredFeatures.size() == 0 ||
+             request.resource.data.desiredFeatures.hasOnly([
+               'Modo Offline / PWA completa instalable sin conexión',
+               'Simulador de Preparaciones Magistrales y Recetario',
+               'Más casos de pacientes críticos y UCI hospitalaria',
+               'Flashcards interactivas adicionales con audio y pronunciación',
+               'Analizador de interacciones con fitoterapia y hierbas medicinales',
+               'Foro de consulta técnica entre colegas TENS',
+               'Exportación de resúmenes de estudio y vademécum en PDF',
+               'Simulador de turnos de guardia con temporizador real',
+               'Módulo de cálculos de dilución parenteral avanzada'
+             ])) &&
+            request.resource.data.topicsOfInterest is list &&
+            request.resource.data.topicsOfInterest.size() <= 8 &&
+            (request.resource.data.topicsOfInterest.size() == 0 ||
+             request.resource.data.topicsOfInterest.hasOnly([
+               'Fármacos oncológicos y terapias biológicas',
+               'Pediatría, neonatología y dosimetría en jarabes',
+               'Salud mental y psicotrópicos controlados (D.S. 404 y 405)',
+               'Antimicrobianos de reserva y resistencia bacteriana',
+               'Atención farmacéutica en APS / CESFAM y canastas GES',
+               'Cadena de frío y termoestabilidad avanzada (NT 147)',
+               'Bioequivalencia y farmacocinética de mostrador',
+               'Nutrición parenteral y mezclas intravenosas estériles'
+             ])) &&
+            request.resource.data.rating is int &&
+            request.resource.data.rating in [1, 2, 3, 4, 5] &&
+            request.resource.data.improveFirst is string &&
+            request.resource.data.improveFirst.size() > 0 &&
+            request.resource.data.improveFirst.size() <= 150 &&
+            request.resource.data.recommendScore is int &&
+            request.resource.data.recommendScore >= 0 &&
+            request.resource.data.recommendScore <= 10 &&
+            request.resource.data.freeSuggestions is string &&
+            request.resource.data.freeSuggestions.size() <= 1000 &&
+            request.resource.data.isAnonymous is bool &&
+            request.resource.data.isAnonymous == true &&
+            request.resource.data.createdAt is string &&
+            request.resource.data.createdAt.size() >= 20 &&
+            request.resource.data.createdAt.size() <= 35
+          )
+        );
+      }
+
+      allow create: if isValidSurveySubmission();
+      allow read: if isMasterAdmin();
+    }
+
+    match /suggestionVideos/{videoId} {
+      // Lectura pública estricta: Únicamente videos con status == 'published'.
+      // El Administrador Maestro autenticado puede leer todos los estados (borradores, preparación, etc.).
+      allow read: if isMasterAdmin() || (resource != null && resource.data.status == 'published');
+
+      // Validación homogénea de esquema para documentos públicos de videos de sugerencias
+      function isValidPublicVideoDoc() {
+        return request.resource.data.title is string &&
+          request.resource.data.title.size() > 0 &&
+          request.resource.data.title.size() <= 150 &&
+          request.resource.data.videoUrl is string &&
+          request.resource.data.videoUrl.size() > 0 &&
+          request.resource.data.videoUrl.size() <= 500 &&
+          request.resource.data.status in ['draft', 'in_preparation', 'published', 'archived'] &&
+          !request.resource.data.keys().hasAny(['createdByUserEmail', 'originSuggestionId', 'originSuggestionRawText']) &&
+          (
+            request.resource.data.status != 'published' ||
+            (request.resource.data.founderComment is string &&
+             request.resource.data.founderComment.size() > 0 &&
+             request.resource.data.founderComment.size() <= 2000)
+          );
+      }
+
+      // Creación y actualización: Exclusivo del Administrador Maestro con esquema homologado
+      allow create, update: if isMasterAdmin() && isValidPublicVideoDoc();
+
+      // Eliminación: Exclusivo del Administrador Maestro
+      allow delete: if isMasterAdmin();
+    }
+
+    match /suggestionVideosAdmin/{videoId} {
+      // Metadatos privados exclusivos para el Fundador / Administrador Maestro (trazabilidad y email)
+      allow read, write: if isMasterAdmin();
+    }
+
+    match /communityPublicSummaries/{summaryId} {
+      // Resúmenes públicos agregados y anonimizados (ej. inPreparationTopics con id, topic, updatedAt)
+      allow read: if true;
+      allow write: if isMasterAdmin();
+    }
+  }
+}

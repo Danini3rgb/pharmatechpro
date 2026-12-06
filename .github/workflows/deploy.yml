@@ -1,0 +1,36 @@
+name: PharmaTech Pro CI & Build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar Dependencias
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci || npm install
+          else
+            npm install
+          fi
+
+      - name: Verificación de Tipos (TypeScript Lint)
+        run: npm run lint
+
+      - name: Compilar Frontend (Vite Build)
+        run: npm run build
+        env:
+          NODE_ENV: production

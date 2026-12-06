@@ -1,0 +1,1288 @@
+# PHARMATECH PRO — COMANDO ECHO
+## RECTIFICACIÓN INTEGRAL Y CONTROLADA REV.2.5.1 → REV.2.5.2
+### ETAPA 01 — H-R24-01: SUBSANACIÓN DE DEFECTOS MATEMÁTICOS, DOCUMENTALES Y DE TRAZABILIDAD
+
+**EXPEDIENTE:** PF-PLAYSTORE-07  
+**SUBEXPEDIENTE:** PF-PLAYSTORE-07-01 — HERRAMIENTAS FARMACÉUTICAS  
+**DOCUMENTO:** ANX-R22-A01-TC-A6-CALC-A6  
+**ANTECEDENTE BASE:** REG-SRS-PF-PLAYSTORE-07-01-TC-A6-R22 — VERSIÓN 22.0  
+**ANTECEDENTE INMEDIATO:** ANX-R22-A01-TC-A6-CALC-A6-REV2.5.1  
+**NUEVA VERSIÓN:** ANX-R22-A01-TC-A6-CALC-A6-REV2.5.2  
+**HALLAZGO PRINCIPAL:** H-R24-01  
+**ESTADO DE PARTIDA:** ABIERTO — REV.2.5.1 NO CONFORME  
+**RÉGIMEN:** STRICT READ-ONLY ABSOLUTO  
+**ALCANCE:** RECTIFICACIÓN DOCUMENTAL, ALGEBRAICA, MATEMÁTICA Y DE TRAZABILIDAD EXCLUSIVAMENTE.
+
+---
+
+## 1. ORDEN RECTORA Y OBJETIVO
+
+Elaborar la versión Rev.2.5.2 del anexo, corrigiendo integralmente todos los defectos encontrados durante la revisión crítica de Rev.2.5.1.
+
+No basta con corregir las conclusiones escritas. Deben corregirse también:
+
+- Las definiciones ambiguas.
+- Las expresiones matemáticas incompletas.
+- Las demostraciones que no pueden reconstruirse.
+- Las operaciones y criterios de aceptación contradictorios.
+- Las diferencias entre valores exactos y valores redondeados.
+- Las referencias documentales inconsistentes.
+- Las clasificaciones de recuperación histórica no demostradas.
+- Los conteos no reproducibles.
+- Los campos vacíos del informe.
+- Las declaraciones de conformidad que no estén respaldadas por evidencia.
+
+### 1.1 Principio de conservación
+
+Conservar todo el contenido de Rev.2.5.1 que haya sido comprobado como matemáticamente correcto.
+
+No reiniciar la reconstrucción de las 42 entradas EXP.
+
+No eliminar los antecedentes válidos.
+
+No sustituir silenciosamente expresiones anteriores.
+
+Cada cambio debe quedar identificado en un registro de rectificaciones que indique:
+
+1. Identificador afectado.
+2. Ubicación anterior.
+3. Defecto detectado.
+4. Corrección realizada.
+5. Fundamento.
+6. Efecto sobre otras secciones.
+7. Estado final.
+
+### 1.2 Principio de evidencia
+
+Distinguir rigurosamente entre:
+
+- EXPRESIÓN RECUPERADA: consta efectivamente en una fuente documental cotejada.
+- EXPRESIÓN NORMALIZADA: conserva la semántica de una expresión fuente, cambiando solamente su formato.
+- RESULTADO RECALCULADO: operación verificada nuevamente desde operandos conocidos.
+- RECONSTRUCCIÓN PROPUESTA: desarrollo elaborado durante la rectificación.
+- DATO DERIVADO: resultado obtenido matemáticamente a partir de datos de origen.
+- PENDIENTE DE EVIDENCIA: no existe respaldo suficiente para afirmar su procedencia o validez.
+
+Una operación aritmética recalculada no debe presentarse automáticamente como dato histórico recuperado.
+
+No declarar recuperaciones históricas si los documentos originales no están disponibles para cotejo.
+
+---
+
+## 2. CORRECCIÓN PRIORITARIA DE EXP-34 — PERFIL A
+
+La Rev.2.5.1 contiene una denominación imprecisa:
+
+Clasifica como "máximo entero escalado representable en memoria" el límite:
+
+```text
+floor(INT64_MAX / 10^8) = 92233720368
+```
+
+Esta denominación es incorrecta si se refiere al máximo que puede almacenarse en una variable int64.
+
+Ese valor es el límite del operando escalado impuesto por una multiplicación intermedia adicional por 10^8, no el máximo general de almacenamiento de int64.
+
+Se debe corregir la sección 3 y separar obligatoriamente tres conceptos.
+
+### 2.1 Definición de variables
+
+Definir:
+
+```text
+INT64_MAX = 9223372036854775807
+
+S = 10^8
+
+M = masa decimal de entrada
+
+I_M = M * S
+```
+
+Cuando I_M se almacena en int64, debe ser entero y cumplir su propio límite de almacenamiento.
+
+Sin embargo, si el algoritmo calcula:
+
+```text
+N = I_M * S
+```
+
+también debe proteger la multiplicación intermedia.
+
+### 2.2 Límite de almacenamiento del entero escalado
+
+Demostrar por separado:
+
+```text
+I_M <= INT64_MAX
+```
+
+Por tanto:
+
+```text
+M <= INT64_MAX / 10^8
+```
+
+Y para una escala discreta de ocho decimales:
+
+```text
+I_M_MAX_STORAGE = INT64_MAX
+
+M_MAX_STORAGE = INT64_MAX / 10^8
+```
+
+El valor decimal teórico correspondiente es:
+
+```text
+M_MAX_STORAGE = 92233720368.54775807
+```
+
+Este límite se refiere exclusivamente a la posibilidad de almacenar I_M en int64.
+
+No significa que todas las operaciones posteriores sean seguras.
+
+### 2.3 Límite de la multiplicación intermedia
+
+Si la operación real del Perfil A es:
+
+```text
+N = I_M * 10^8
+```
+
+y N debe permanecer dentro de int64 con signo positivo, la condición de seguridad es:
+
+```text
+I_M * 10^8 <= INT64_MAX
+```
+
+Por lo tanto:
+
+```text
+I_M <= floor(INT64_MAX / 10^8)
+```
+
+Sustitución:
+
+```text
+I_M <= floor(9223372036854775807 / 100000000)
+
+I_M <= 92233720368
+```
+
+Como:
+
+```text
+M = I_M / 10^8
+```
+
+se obtiene:
+
+```text
+M <= 92233720368 / 10^8
+
+M <= 922.33720368
+```
+
+Este resultado es la cota discreta impuesta por la multiplicación intermedia, bajo las premisas señaladas.
+
+### 2.4 Cota continua
+
+La operación puede expresarse como:
+
+```text
+N = M * 10^16
+```
+
+Para valores reales continuos:
+
+```text
+M <= INT64_MAX / 10^16
+
+M <= 922.3372036854775807
+```
+
+Esta cota continua no debe confundirse con el máximo valor decimal discreto de ocho posiciones.
+
+### 2.5 Resultado obligatorio de EXP-34
+
+La nueva versión debe mostrar una tabla de tres filas:
+
+| Concepto | Límite | Significado |
+|---|---|---|
+| Almacenamiento de I_M | INT64_MAX | Capacidad de la variable escalada |
+| Multiplicación I_M * 10^8 | floor(INT64_MAX / 10^8) | Seguridad del intermediario |
+| Masa discreta admitida por la operación | 922.33720368 | Cota de masa impuesta por esa operación |
+
+Verificar también que la operación real del código o de la especificación sea efectivamente `I_M * 10^8`.
+
+Si no se puede verificar el orden de operaciones, los tipos y la semántica de Perfil A desde los antecedentes disponibles, clasificar el resultado como reconstrucción condicionada y dejar pendiente la confirmación de la definición original.
+
+No declarar que la denominación anterior fue correcta.
+
+---
+
+## 3. RECTIFICACIÓN INTEGRAL DE CP-01 — EXP-38
+
+La Rev.2.5.1 presenta un vector numérico cuyos resultados principales son aritméticamente coherentes, pero contiene un defecto de interpretación en el criterio de aceptación y una ambigüedad sobre el momento de redondeo.
+
+Ambos deben resolverse sin inventar criterios.
+
+### 3.1 Conservar los datos del vector
+
+Mantener los siguientes datos como antecedentes del vector, sujetos a cotejo de fuente:
+
+```text
+IDENTIFICADOR: CP-01
+
+MASA:
+M = 1000.0 mg
+
+VOLUMEN DILUYENTE:
+Vd = 9.6 mL
+
+VOLUMEN DESPLAZAMIENTO:
+Vdesp = 0.8 mL
+
+ESCALA:
+S = 10^8
+
+I_M = 100000000000
+
+I_Vd = 960000000
+
+I_Vdesp = 80000000
+
+I_Vfinal = 1040000000
+```
+
+### 3.2 Verificar la concentración nominal
+
+```text
+NUMERADOR = 10000000000000000000
+
+DENOMINADOR = 960000000
+
+COCIENTE = 10416666666
+
+RESIDUO = 640000000
+
+MAG_D - R_MAG = 320000000
+
+640000000 >= 320000000
+
+RESULTADO REDONDEADO = 10416666667
+
+CONCENTRACION NOMINAL = 104.16666667 mg/mL
+```
+
+### 3.3 Verificar la concentración real
+
+```text
+NUMERADOR = 10000000000000000000
+
+DENOMINADOR = 1040000000
+
+COCIENTE = 9615384615
+
+RESIDUO = 400000000
+
+MAG_D - R_MAG = 640000000
+
+400000000 < 640000000
+
+RESULTADO REDONDEADO = 9615384615
+
+CONCENTRACION REAL = 96.15384615 mg/mL
+```
+
+### 3.4 Separar los dos métodos de cálculo porcentual
+
+La especificación debe identificar expresamente cuándo se redondean las concentraciones.
+
+**MÉTODO A — PORCENTAJE CALCULADO SOBRE CONCENTRACIONES YA REDONDEADAS**
+
+Conservar el procedimiento existente:
+
+```text
+I_Diff = I_Creal - I_Cnominal
+
+I_Diff = 9615384615 - 10416666667
+
+I_Diff = -801282052
+```
+
+Luego:
+
+```text
+Q = round_div_exact(
+    -801282052 * 10^8,
+    10416666667
+)
+```
+
+Resultado:
+
+```text
+Q = -7692308
+
+I_Delta_pct = Q * 100
+
+I_Delta_pct = -769230800
+```
+
+Representación:
+
+```text
+Delta_pct = -7.69230800 %
+```
+
+**MÉTODO B — PORCENTAJE CALCULADO DESDE LAS RAZONES ORIGINALES, ANTES DE REDONDEAR LAS CONCENTRACIONES**
+
+Demostrar:
+
+```text
+C_nominal = M / Vd
+
+C_real = M / (Vd + Vdesp)
+```
+
+La diferencia porcentual respecto de la concentración nominal es:
+
+```text
+Delta_pct =
+((C_real - C_nominal) / C_nominal) * 100
+```
+
+Simplificar algebraicamente:
+
+```text
+Delta_pct =
+(Vd / (Vd + Vdesp) - 1) * 100
+```
+
+Por tanto:
+
+```text
+Delta_pct =
+(-Vdesp / (Vd + Vdesp)) * 100
+```
+
+Sustituir:
+
+```text
+Delta_pct =
+(-0.8 / 10.4) * 100
+
+Delta_pct =
+-7.692307692307... %
+```
+
+A ocho decimales:
+
+```text
+Delta_pct = -7.69230769 %
+```
+
+### 3.5 Resolver la ambigüedad sin seleccionar arbitrariamente un método
+
+Cotejar R22 y las versiones históricas disponibles para determinar cuál método se definió originalmente.
+
+Si el antecedente establece el cálculo sobre concentraciones ya redondeadas, conservar el Método A como regla normativa.
+
+Si establece el cálculo sobre las razones originales, conservar el Método B.
+
+Si no existe evidencia suficiente:
+
+```text
+REGLA DE REDONDEO DEL PORCENTAJE:
+PENDIENTE DE EVIDENCIA DOCUMENTAL
+
+METODO A:
+RESULTADO NUMERICO VERIFICADO
+
+METODO B:
+RESULTADO NUMERICO VERIFICADO
+
+METODO NORMATIVO:
+NO DETERMINADO
+```
+
+No declarar ambos procedimientos equivalentes.
+
+No presentar una elección nueva como si fuera una regla histórica.
+
+### 3.6 Corregir el criterio de aceptación Tol = 0
+
+La Rev.2.5.1 declara:
+
+```text
+CRITERIO DE ACEPTACION:
+Discrepancia absoluta igual a cero (Tol = 0).
+```
+
+Esa declaración es ambigua y contradice la diferencia porcentual del propio vector si se refiere a la diferencia entre concentración nominal y real.
+
+Distinguir obligatoriamente:
+
+**A. Diferencia entre concentración nominal y real**
+
+```text
+Delta_pct != 0
+```
+
+El resultado es aproximadamente -7.69 %.
+
+**B. Error aritmético respecto de un resultado esperado de referencia**
+
+Este podría tener una tolerancia de cero si el criterio histórico lo establece expresamente.
+
+No confundir la diferencia física o matemática entre las dos concentraciones con el error de reproducción del resultado esperado.
+
+La nueva ficha debe incluir:
+
+```text
+DIFERENCIA ENTRE CONCENTRACION NOMINAL Y REAL:
+
+ERROR DE CALCULO RESPECTO DEL VALOR ESPERADO:
+
+TOLERANCIA:
+
+CRITERIO DE ACEPTACION:
+
+FUENTE DEL CRITERIO:
+```
+
+No asignar un valor a la tolerancia si no está documentado.
+
+Si la fuente no permite determinar a qué discrepancia se refiere Tol = 0:
+
+```text
+CRITERIO DE ACEPTACION:
+PENDIENTE DE ACLARACION DOCUMENTAL
+
+RESULTADO CP-01:
+ARITMETICAMENTE VERIFICADO,
+PERO SIN CRITERIO DE ACEPTACION CONFIRMADO
+```
+
+No declarar CP-01 aprobado por anticipado.
+
+---
+
+## 4. RESTITUCIÓN COMPLETA DE EXP-06 — M-06 Y M-08
+
+La demostración general de techo y truncamiento puede conservarse.
+
+Debe completarse la aplicación específica a las guardas M-06 y M-08.
+
+### 4.1 Propiedad general
+
+Incorporar íntegramente:
+
+```text
+Sea x <= 0.
+
+Escribimos:
+
+x = -k - f
+
+donde:
+
+k es entero
+k >= 0
+0 <= f < 1
+
+Si f = 0:
+
+x = -k
+
+trunc_toward_zero(x) = -k
+
+ceil(x) = -k
+
+Si f > 0:
+
+-k - 1 < x < -k
+
+trunc_toward_zero(x) = -k
+
+ceil(x) = -k
+
+Por tanto:
+
+PARA TODO x <= 0:
+
+trunc_toward_zero(x) = ceil(x)
+```
+
+### 4.2 Guarda M-06
+
+Reproducir la definición completa de la guarda desde el antecedente.
+
+Incluir:
+
+- Condición de signo de A.
+- Condición de signo de B.
+- División real.
+- División entera truncada hacia cero.
+- Conversión a techo.
+- Desigualdad equivalente.
+- Resultado de la guarda.
+
+Si la expresión original no está disponible, no inventar su forma.
+
+Clasificarla como pendiente de evidencia.
+
+### 4.3 Guarda M-08
+
+Reproducir los mismos elementos para M-08.
+
+La explicación verbal no sustituye las fórmulas.
+
+No declarar completa esta aplicación hasta que las sustituciones y desigualdades aparezcan literalmente en ASCII.
+
+### 4.4 Delimitación
+
+Mantener la advertencia:
+
+```text
+La propiedad ceil(x) = trunc_toward_zero(x)
+solo queda demostrada para x <= 0.
+```
+
+No generalizarla a cocientes positivos.
+
+---
+
+## 5. RESTITUCIÓN COMPLETA DE EXP-28 — INCREMENTO SEGURO
+
+La Rev.2.5.1 incluye la inferencia principal, pero no reproduce todas las fórmulas necesarias.
+
+Incorporar el desarrollo siguiente de forma íntegra.
+
+### 5.1 División euclidiana de magnitudes
+
+```text
+MAG_N >= 0
+
+MAG_D > 0
+
+MAG_N = Q_MAG * MAG_D + R_MAG
+
+0 <= R_MAG < MAG_D
+```
+
+### 5.2 Condición de incremento RHAZ
+
+```text
+INCREMENTAR SI:
+
+R_MAG >= MAG_D - R_MAG
+```
+
+Demostrar la equivalencia con la condición de mitad:
+
+```text
+2 * R_MAG >= MAG_D
+```
+
+Solo utilizar esta expresión como identidad matemática. Para la implementación, conservar la comparación sin multiplicar por dos si esa es la protección requerida frente al desbordamiento.
+
+### 5.3 Demostración de residuo positivo
+
+Si:
+
+```text
+R_MAG = 0
+```
+
+entonces:
+
+```text
+0 >= MAG_D - 0
+```
+
+Como:
+
+```text
+MAG_D > 0
+```
+
+la condición es falsa.
+
+Por tanto:
+
+```text
+SI HAY INCREMENTO:
+
+R_MAG > 0
+```
+
+### 5.4 Cota del denominador
+
+Como:
+
+```text
+0 < R_MAG < MAG_D
+```
+
+y los valores son enteros:
+
+```text
+MAG_D >= 2
+```
+
+### 5.5 Cota del numerador
+
+Para operandos procedentes de int64:
+
+```text
+ABS(INT64_MIN) = 2^63
+
+MAG_N <= 2^63
+```
+
+Como:
+
+```text
+Q_MAG = floor(MAG_N / MAG_D)
+```
+
+y durante el incremento:
+
+```text
+MAG_D >= 2
+```
+
+se deduce:
+
+```text
+Q_MAG <= floor(2^63 / 2)
+
+Q_MAG <= 2^62
+```
+
+Después del incremento:
+
+```text
+Q_MAG_INCREMENTADO <= 2^62 + 1
+```
+
+### 5.6 Seguridad de uint64
+
+```text
+UINT64_MAX = 2^64 - 1
+
+2^62 + 1 < 2^64 - 1
+```
+
+Por tanto, el incremento no desborda uint64 bajo las condiciones demostradas.
+
+### 5.7 Límites de la conclusión
+
+La demostración anterior no sustituye la especificación completa de round_div_exact.
+
+Debe distinguirse entre:
+
+- Seguridad del incremento de magnitud.
+- Restauración del signo.
+- Representabilidad del resultado con signo.
+- Caso especial INT64_MIN / -1.
+- División por cero.
+- Errores de desbordamiento del resultado.
+
+Mantener el resto del algoritmo dentro de H-R24-05, sin declarar resuelto ese hallazgo.
+
+---
+
+## 6. RECTIFICACIÓN DE TRAZABILIDAD EN CP-35 — EXP-42
+
+La Rev.2.5.1 contiene referencias distintas:
+
+En sección 7.5:
+
+```text
+R22 formal, Sec. 10.6
+```
+
+En la matriz EXP-42:
+
+```text
+Rev. 2.3, Sec. 7.6
+```
+
+Resolver la diferencia mediante cotejo documental.
+
+### 6.1 Comprobación obligatoria
+
+Determinar:
+
+1. Dónde aparecen originalmente los operandos.
+2. Dónde aparece originalmente la guarda de suma.
+3. Dónde aparece la evaluación de cada subcaso.
+4. Dónde se documentaron por primera vez los resultados.
+5. Si Rev.2.3 reproduce una operación anterior de R22.
+6. Qué documento tiene carácter de fuente primaria para cada dato.
+
+No elegir una referencia únicamente para que ambas secciones coincidan.
+
+### 6.2 Separación de procedencia
+
+La ficha debe diferenciar:
+
+```text
+FUENTE DE LOS OPERANDOS:
+
+FUENTE DE LA EXPRESION:
+
+FUENTE DEL RESULTADO HISTORICO:
+
+RESULTADO RECALCULADO:
+
+DOCUMENTO DE NORMALIZACION:
+
+UBICACION VERIFICADA:
+```
+
+Si no se pueden cotejar los documentos:
+
+```text
+TRAZABILIDAD CP-35:
+PENDIENTE DE COTEJO DOCUMENTAL
+
+REFERENCIAS ANTERIORES:
+CONSERVADAS COMO ANTECEDENTES NO VERIFICADOS
+```
+
+Mantener los resultados aritméticos de CP-35, que fueron comprobados como correctos, salvo que el cotejo revele operandos históricos diferentes.
+
+---
+
+## 7. REVISIÓN DE LA CLASIFICACIÓN DE EXP-38 A EXP-42
+
+No clasificar un resultado recalculado como histórico solo porque la fuente contenga el caso de prueba.
+
+Para cada caso CP-01, CP-15 a CP-25, CP-31 a CP-35, distinguir:
+
+- Entradas originales.
+- Operaciones definidas en la fuente.
+- Resultados originalmente documentados.
+- Resultados recalculados en Rev.2.5.2.
+- Diferencias entre resultado histórico y recalculado.
+
+Los valores recalculados deben identificarse como tales.
+
+Si los operandos son históricos, pero el cociente o residuo fue recalculado en esta revisión:
+
+```text
+DATOS DE ENTRADA:
+RECUPERADOS DESDE FUENTE
+
+RESULTADOS:
+RECALCULADOS EN REV.2.5.2
+```
+
+No utilizar una sola clasificación para ocultar la procedencia diferente de entradas y resultados.
+
+---
+
+## 8. MATRIZ EXP-01 A EXP-42 — AUDITORÍA DE COMPLETITUD
+
+Mantener los 42 identificadores existentes.
+
+Revisar cada entrada para comprobar:
+
+1. Que la expresión exista en el cuerpo documental.
+2. Que esté reproducida en ASCII.
+3. Que tenga todos sus operadores y operandos.
+4. Que sus unidades estén presentes cuando correspondan.
+5. Que sus precondiciones sean explícitas.
+6. Que la demostración sea reproducible.
+7. Que la fuente declarada sea verificable.
+8. Que el estado refleje la evidencia real.
+
+### 8.1 Corregir clasificaciones
+
+No declarar:
+
+```text
+RECUPERADA DESDE FUENTE
+```
+
+cuando solamente se ha realizado una demostración nueva.
+
+No declarar:
+
+```text
+RECUPERADA DESDE FUENTE
+```
+
+si se conoce el título del documento, pero no se pudo cotejar su contenido.
+
+No clasificar una expresión como `NO APLICA` si realmente es una expresión pendiente de evidencia.
+
+### 8.2 EXP-33
+
+Mantener identificada la cota de 81 bits como no demostrada.
+
+Explicar que no constituye una cota formal utilizable dentro del alcance actual.
+
+Si el identificador se conserva como antecedente histórico sin aplicación demostrada, justificar expresamente su estado.
+
+No utilizar EXP-33 para justificar límites del algoritmo.
+
+### 8.3 Informe de clasificación
+
+La matriz debe mantener un estado por identificador y, adicionalmente, una nota sobre la procedencia de entradas y resultados cuando sea necesario.
+
+No forzar que todos los identificadores mantengan las cantidades de clasificación de Rev.2.5.1.
+
+Los conteos deben recalcularse después de corregir la matriz.
+
+---
+
+## 9. DESGLOSE VERIFICABLE DE LAS 47 EXPRESIONES ATÓMICAS
+
+La Rev.2.5.1 declara 47 expresiones atómicas, pero no presenta el inventario que permite reproducir el total.
+
+Crear un inventario individual.
+
+Formato obligatorio:
+
+```text
+ID ATOMICO:
+ID EXP:
+SECCION:
+EXPRESION ASCII:
+PRECONDICIONES:
+FUENTE:
+ESTADO:
+```
+
+Asignar identificadores únicos, por ejemplo:
+
+```text
+EXP-01-A
+EXP-01-B
+EXP-02-A
+```
+
+La nomenclatura debe ser consistente y no alterar los identificadores EXP históricos.
+
+Enumerar todas las expresiones que efectivamente estén presentes.
+
+No crear expresiones ficticias para llegar a 47.
+
+Si el conteo correcto es distinto de 47, corregir el total y explicar la diferencia respecto de Rev.2.5.1.
+
+Si una expresión agrupada contiene varias relaciones atómicas, separarlas explícitamente.
+
+---
+
+## 10. DESGLOSE VERIFICABLE DE LOS 38 VECTORES NUMÉRICOS
+
+La Rev.2.5.1 declara 38 vectores numéricos sin presentar un inventario individual.
+
+Crear una tabla de control:
+
+```text
+ID VECTOR:
+CASO CP:
+SUBCASO:
+OPERACION:
+OPERANDOS:
+RESULTADO ESPERADO:
+RESULTADO RECALCULADO:
+RESIDUO:
+DECISION RHAZ:
+TIPO NUMERICO:
+FUENTE:
+ESTADO DE VERIFICACION:
+```
+
+Enumerar los vectores realmente reproducidos.
+
+Distinguir:
+
+- Vector de prueba.
+- Subcaso.
+- Operación individual.
+- Variante de perfil aritmético.
+- Resultado de una operación intermedia.
+
+No contar una operación varias veces solo porque aparezca en distintas secciones.
+
+No forzar el total de 38.
+
+Si se obtiene una cantidad diferente, presentar el nuevo conteo con su explicación.
+
+---
+
+## 11. RECTIFICACIÓN DEL INFORME CUANTITATIVO Y DE LA SECCIÓN 13
+
+La sección 13 de Rev.2.5.1 contiene campos vacíos pese a que la sección 9 declara un balance completo.
+
+La Rev.2.5.2 debe utilizar una única fuente de conteo: la matriz y sus inventarios atómicos y vectoriales.
+
+### 11.1 Campos obligatorios
+
+```text
+TOTAL DE IDENTIFICADORES EXP:
+
+TOTAL DE EXPRESIONES ATOMICAS:
+
+TOTAL DE VECTORES NUMERICOS:
+
+TOTAL RECUPERADAS DESDE FUENTE:
+
+TOTAL RECUPERADAS PARCIALMENTE:
+
+TOTAL RECONSTRUCCIONES PROPUESTAS:
+
+TOTAL PENDIENTES DE EVIDENCIA:
+
+TOTAL NO APLICA JUSTIFICADOS:
+
+SUMA DE COMPROBACION:
+```
+
+### 11.2 Validación aritmética
+
+La suma de estados debe coincidir con el total de identificadores EXP.
+
+No mezclar cantidades de expresiones atómicas con cantidades de identificadores EXP.
+
+No mezclar vectores numéricos con subcasos.
+
+No utilizar porcentajes redondeados para ocultar discrepancias de conteo.
+
+### 11.3 Consistencia entre secciones
+
+Los valores de la sección cuantitativa y los del informe final deben ser idénticos.
+
+No dejar campos vacíos.
+
+Si una cifra no puede determinarse con la información disponible, escribir:
+
+```text
+NO DETERMINABLE CON LA EVIDENCIA DISPONIBLE
+```
+
+En ese supuesto, no declarar el balance como completo ni la matriz como conforme.
+
+---
+
+## 12. CONTROL INTEGRAL DE REPRESENTACIÓN ASCII
+
+Revisar el documento completo, no solamente las secciones corregidas.
+
+Todas las expresiones esenciales deben estar en bloques de texto ASCII legibles.
+
+No dejar:
+
+- Variables matemáticas sin nombre visible.
+- Desigualdades vacías.
+- Operadores desaparecidos.
+- Subíndices imprescindibles omitidos.
+- Resultados sustituidos por espacios.
+- Fórmulas que dependan exclusivamente de LaTeX.
+- Referencias a una ecuación inexistente.
+- Frases como "se demuestra que" sin la demostración.
+- Tablas con celdas matemáticas esenciales en blanco.
+
+Utilizar nomenclatura uniforme para:
+
+```text
+INT64_MIN
+INT64_MAX
+UINT64_MAX
+MAG_N
+MAG_D
+Q_MAG
+R_MAG
+I_M
+I_Vd
+I_Vdesp
+I_Vfinal
+I_Cnominal
+I_Creal
+I_Diff
+I_Delta_pct
+```
+
+Incluir una tabla de símbolos y unidades cuando una variable pueda tener más de una interpretación.
+
+Realizar una comprobación visual y textual del documento final antes de entregarlo.
+
+---
+
+## 13. CONTROL MATEMÁTICO FINAL
+
+Realizar una segunda comprobación independiente de todas las sustituciones numéricas y desigualdades modificadas.
+
+Como mínimo, revisar:
+
+- EXP-34: almacenamiento frente a operación intermedia.
+- EXP-29 a EXP-32: cota de 101 bits.
+- EXP-06: dominio de techo y truncamiento.
+- EXP-28: incremento seguro.
+- CP-01: cocientes, residuos, redondeos y porcentaje.
+- CP-15 a CP-20: cocientes, residuos y RHAZ.
+- CP-21 a CP-25: cocientes, residuos y RHAZ.
+- CP-31 a CP-34: límites de división y multiplicación.
+- CP-35 A y B: guardas de suma.
+
+Por cada cálculo, presentar:
+
+```text
+OPERACION ORIGINAL:
+
+SUSTITUCION:
+
+RESULTADO:
+
+COMPROBACION INVERSA O RESIDUO:
+
+TIPO NUMERICO:
+
+POSIBLE DESBORDAMIENTO:
+
+DICTAMEN:
+```
+
+No confundir la demostración matemática de una expresión con la validación de su implementación en un lenguaje de programación.
+
+No declarar que se ejecutaron pruebas.
+
+No afirmar que existe compatibilidad real con el código fuente si no se realizó una inspección autorizada y documentada del mismo.
+
+---
+
+## 14. REGISTRO DE HALLAZGOS DE REV.2.5.1
+
+La nueva versión debe incluir un registro de cierre individual.
+
+### R25.1-01 — CP-01: criterio de aceptación ambiguo
+
+Corregir la contradicción entre Tol = 0 y la diferencia de concentración distinta de cero.
+
+Estado permitido: resuelto documentalmente solo si la fuente define el criterio.
+
+### R25.1-02 — CP-01: momento del redondeo porcentual
+
+Definir si el porcentaje se calcula desde concentraciones redondeadas o desde razones originales.
+
+Estado permitido: resuelto solo con respaldo del criterio original, o pendiente de evidencia.
+
+### R25.1-03 — Fórmulas incompletas
+
+Restituir todas las expresiones ausentes en secciones 2, 3, 4, 5, 6 y 13.
+
+Estado permitido: resuelto después de cotejo integral de la versión final.
+
+### R25.1-04 — CP-35: procedencia inconsistente
+
+Resolver la diferencia entre R22 Sec. 10.6 y Rev.2.3 Sec. 7.6.
+
+Estado permitido: resuelto mediante cotejo, o pendiente de evidencia.
+
+### R25.1-05 — Conteo de expresiones atómicas
+
+Reproducir el inventario individual y recalcular el total.
+
+Estado permitido: resuelto si el conteo es reproducible.
+
+### R25.1-06 — Conteo de vectores numéricos
+
+Reproducir el inventario individual y recalcular el total.
+
+Estado permitido: resuelto si el conteo es reproducible.
+
+### R25.1-07 — Campos vacíos del informe final
+
+Completar la sección 13 y verificar su consistencia con la sección cuantitativa.
+
+Estado permitido: resuelto si no existen campos incompletos sin justificación.
+
+### R25.2-01 — EXP-34: denominación incorrecta del límite
+
+Distinguir capacidad de almacenamiento y límite impuesto por multiplicación intermedia.
+
+Estado permitido: resuelto si ambas cotas están separadas y demostradas.
+
+### R25.2-02 — Trazabilidad de resultados derivados
+
+Separar entradas recuperadas de resultados recalculados.
+
+Estado permitido: resuelto si la matriz distingue la procedencia de ambos.
+
+No declarar un hallazgo resuelto si únicamente se agregó una explicación verbal.
+
+---
+
+## 15. HALLAZGOS R24 QUE PERMANECEN ABIERTOS
+
+La rectificación Rev.2.5.2 no autoriza iniciar la siguiente etapa técnica.
+
+Deben permanecer abiertos:
+
+- H-R24-02: demostración completa de safe_mul_int64.
+- H-R24-03: demostración completa de safe_add_int64.
+- H-R24-04: especificación completa del parser decimal.
+- H-R24-05: pseudocódigo íntegro de round_div_exact.
+- H-R24-06: límites de magnitud y cotas FORM-05.
+- H-R24-07: dominio común de Perfil A y Perfil B.
+- H-R24-08: identidad dimensional completa de FORM-05.
+- H-R24-09: clasificación y monotonicidad de CP-15 a CP-20.
+- H-R24-10: invariancia escalar de CP-21 a CP-25.
+- H-R24-11: reconstrucción integral de casos CP.
+- H-R24-12: matrices completas de trazabilidad histórica.
+- H-R24-13: numeración y estructura documental.
+- H-R24-14: control de afirmaciones de conformidad.
+
+No utilizar esta rectificación para cerrar indirectamente los hallazgos anteriores.
+
+---
+
+## 16. CRITERIOS DE CIERRE DE H-R24-01
+
+H-R24-01 solo podrá proponerse para cierre cuando se cumplan simultáneamente estas condiciones:
+
+1. EXP-34 distingue correctamente almacenamiento y multiplicación intermedia.
+2. CP-01 no presenta contradicciones entre resultados y criterio de aceptación.
+3. El momento del redondeo porcentual está documentado o declarado pendiente.
+4. EXP-06 incluye sus aplicaciones completas a M-06 y M-08.
+5. EXP-28 contiene todas las desigualdades y precondiciones.
+6. CP-35 tiene trazabilidad coherente.
+7. EXP-38 a EXP-42 separan datos originales y resultados recalculados.
+8. Las 42 entradas EXP están revisadas.
+9. Las expresiones atómicas están individualizadas.
+10. Los vectores numéricos están individualizados.
+11. Los conteos son reproducibles.
+12. Las secciones 9 y 13 coinciden.
+13. No quedan fórmulas esenciales incompletas.
+14. No se atribuyen recuperaciones históricas no cotejadas.
+15. No existen errores nuevos no registrados.
+16. No se han alterado las restricciones operativas.
+
+Si falta evidencia documental, H-R24-01 debe continuar ABIERTO.
+
+Un documento puede mejorar su integridad matemática sin alcanzar todavía conformidad documental.
+
+No forzar la aprobación.
+
+---
+
+## 17. ENTREGABLES OBLIGATORIOS
+
+Generar:
+
+```text
+ANX-R22-A01-TC-A6-CALC-A6-REV2.5.2
+```
+
+Y un informe de rectificación con:
+
+1. Identificación y control de versiones.
+2. Registro comparativo Rev.2.5.1 → Rev.2.5.2.
+3. EXP-34 rectificada.
+4. CP-01 rectificado.
+5. EXP-06 completo.
+6. EXP-28 completo.
+7. Trazabilidad CP-35 corregida.
+8. Matriz EXP-01 a EXP-42.
+9. Inventario atómico individual.
+10. Inventario de vectores individual.
+11. Informe cuantitativo recalculado.
+12. Registro R25.1 y R25.2 de hallazgos.
+13. Evidencias documentales disponibles.
+14. Evidencias faltantes.
+15. Estado de cada hallazgo.
+16. Dictamen provisional.
+
+Entregar el documento completo, no solamente las secciones modificadas.
+
+No utilizar expresiones como "corregido íntegramente" si hay elementos pendientes.
+
+---
+
+## 18. RESTRICCIONES OPERATIVAS INALTERABLES
+
+Se mantiene estrictamente:
+
+- STRICT READ-ONLY ABSOLUTO.
+- Exclusivamente trabajo documental, algebraico y matemático.
+- Cero modificaciones de código.
+- `ClinicalToolkit.tsx` intacto.
+- Cero comandos, scripts, compilaciones o pruebas.
+- Cero intervenciones en Firebase, Firestore, Cloud Run o infraestructura.
+- Cero modificaciones de credenciales.
+- Cero APK/AAB.
+- Cero publicaciones o trámites Google Play.
+- Cero monetización o pasarelas de pago.
+- FORM-03 permanentemente suprimida.
+- FORM-05 bloqueada para uso operativo.
+- Plano 2: 19/19 formulaciones NC.
+- Plano 3 excluido.
+- ECHO-04 bloqueado hasta disponer del R18 físico íntegro.
+- Ninguna autorización de uso clínico.
+- Ninguna transición automática.
+
+El documento no habilita cálculos para pacientes, reconstitución, dilución, dosificación, extracción de alícuotas ni administración de medicamentos.
+
+---
+
+## 19. INFORME FINAL DE ENTREGA
+
+El informe final debe responder individualmente:
+
+1. ¿Se corrigió EXP-34 y se separaron sus tres límites?
+2. ¿Se resolvió el criterio de aceptación de CP-01?
+3. ¿Se determinó el método normativo de redondeo porcentual?
+4. ¿Se reprodujeron todas las expresiones de EXP-06?
+5. ¿Se reprodujo toda la demostración de EXP-28?
+6. ¿Se resolvió la trazabilidad de CP-35?
+7. ¿Se separaron entradas históricas y resultados recalculados?
+8. ¿Se verificaron las 42 entradas EXP?
+9. ¿Se enumeraron todas las expresiones atómicas?
+10. ¿Se enumeraron todos los vectores numéricos?
+11. ¿Se recalcularon los totales?
+12. ¿Se completaron las secciones 9 y 13?
+13. ¿Quedaron fórmulas esenciales incompletas?
+14. ¿Qué fuentes originales se pudieron cotejar?
+15. ¿Qué fuentes siguen pendientes?
+16. ¿Qué hallazgos R25.1 y R25.2 permanecen abiertos?
+17. ¿Cuál es el estado propuesto de H-R24-01?
+18. ¿Se respetaron todas las restricciones operativas?
+
+No responder simplemente "Sí" o "No".
+
+Incluir evidencia o ubicación documental concreta para cada respuesta.
+
+La declaración "No se detectaron errores nuevos" solo podrá incluirse si existe una comprobación integral documentada que la respalde.
+
+Si no puede demostrarse, declarar expresamente que la revisión no permite afirmar ausencia de errores nuevos.
+
+---
+
+## 20. ORDEN FINAL
+
+Producir únicamente:
+
+- La versión documental Rev.2.5.2.
+- Su registro de cambios.
+- Su informe de rectificación y evidencia.
+
+No iniciar H-R24-02.
+
+No generar Rev.2.6.
+
+No iniciar R23.
+
+No modificar el código ni ninguna infraestructura.
+
+No declarar H-R24-01 cerrado por autoevaluación.
+
+**DETENERSE AL FINALIZAR LA ENTREGA Y ESPERAR LA REVISIÓN CRÍTICA POSTERIOR.**
+
+**FIN DEL COMANDO ECHO — REV.2.5.2 — RECTIFICACIÓN INTEGRAL CONTROLADA**

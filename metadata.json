@@ -1,0 +1,8 @@
+{
+  "name": "PharmaTech",
+  "description": "Herramienta educativa, de capacitación y práctica interactiva sobre farmacia y normativa sanitaria chilena referencial (D.S. 466, D.S. 404/405, Ley de Fármacos y Código Sanitario).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // Suppress Vite client HMR / WebSocket errors per AI Studio environment constraints
+      (function () {
+        try {
+          var OriginalWS = window.WebSocket;
+          function DummyWS(url, protocols) {
+            var self = this;
+            self.readyState = 1; // WebSocket.OPEN
+            self.OPEN = 1;
+            self.CONNECTING = 0;
+            self.CLOSING = 2;
+            self.CLOSED = 3;
+            self.bufferedAmount = 0;
+            self.extensions = '';
+            self.protocol = typeof protocols === 'string' ? protocols : 'vite-hmr';
+            self.url = String(url || '');
+            self.binaryType = 'blob';
+            var listeners = {};
+
+            self.send = function () {};
+            self.close = function () {};
+            self.addEventListener = function (type, cb) {
+              if (!listeners[type]) listeners[type] = [];
+              listeners[type].push(cb);
+              if (type === 'open') {
+                setTimeout(function () {
+                  try { cb.call(self, { type: 'open', target: self }); } catch (e) {}
+                }, 0);
+              }
+            };
+            self.removeEventListener = function (type, cb) {
+              if (listeners[type]) {
+                listeners[type] = listeners[type].filter(function (fn) { return fn !== cb; });
+              }
+            };
+            self.dispatchEvent = function () { return true; };
+
+            Object.defineProperty(self, 'onopen', {
+              set: function (cb) {
+                if (cb) self.addEventListener('open', cb);
+              },
+              get: function () { return null; },
+              configurable: true
+            });
+            Object.defineProperty(self, 'onclose', {
+              set: function () {},
+              get: function () { return null; },
+              configurable: true
+            });
+            Object.defineProperty(self, 'onerror', {
+              set: function () {},
+              get: function () { return null; },
+              configurable: true
+            });
+            Object.defineProperty(self, 'onmessage', {
+              set: function () {},
+              get: function () { return null; },
+              configurable: true
+            });
+
+            return self;
+          }
+
+          DummyWS.CONNECTING = 0;
+          DummyWS.OPEN = 1;
+          DummyWS.CLOSING = 2;
+          DummyWS.CLOSED = 3;
+          DummyWS.prototype.CONNECTING = 0;
+          DummyWS.prototype.OPEN = 1;
+          DummyWS.prototype.CLOSING = 2;
+          DummyWS.prototype.CLOSED = 3;
+
+          try {
+            Object.defineProperty(window, 'WebSocket', { value: DummyWS, configurable: true, writable: true });
+          } catch (_) {
+            window.WebSocket = DummyWS;
+          }
+          try {
+            if (typeof globalThis !== 'undefined') {
+              Object.defineProperty(globalThis, 'WebSocket', { value: DummyWS, configurable: true, writable: true });
+            }
+          } catch (_) {}
+        } catch (e) {}
+
+        var _err = console.error;
+        console.error = function () {
+          var allArgs = Array.prototype.slice.call(arguments);
+          var fullText = allArgs.map(function (arg) {
+            if (!arg) return '';
+            if (arg.stack) return String(arg.stack);
+            if (arg.message) return String(arg.message);
+            return String(arg);
+          }).join(' ');
+
+          if (
+            fullText.includes('WebSocket') ||
+            fullText.includes('closed without opened') ||
+            fullText.includes("reading 'send'") ||
+            fullText.includes('vite-hmr')
+          ) {
+            return;
+          }
+          return _err.apply(console, arguments);
+        };
+
+        window.addEventListener('unhandledrejection', function (e) {
+          var reason = e.reason;
+          var msg = (reason && (reason.stack || reason.message)) || String(reason || '');
+          if (msg.includes('WebSocket') || msg.includes('closed without opened') || msg.includes("reading 'send'") || msg.includes('vite-hmr')) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+          }
+        }, true);
+
+        window.addEventListener('error', function (e) {
+          var msg = (e.error && (e.error.stack || e.error.message)) || e.message || '';
+          if (msg.includes('WebSocket') || msg.includes('closed without opened') || msg.includes("reading 'send'") || msg.includes('vite-hmr')) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            return true;
+          }
+        }, true);
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d9488" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="PharmaTech" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>PharmaTech Pro — Capacitación y Práctica en Farmacia · Normativa Chilena Referencial</title>
+    <meta name="description" content="Herramienta educativa, de capacitación y práctica interactiva en farmacia conforme a referencias de la legislación sanitaria chilena (Código Sanitario, D.S. 466, D.S. 404/405 y Ley de Fármacos)." />
+    <link rel="canonical" href="https://pharmatech.app" />
+    <meta name="keywords" content="farmacia chile, d.s. 466, dfl 725 codigo sanitario, isp chile, simulador farmacia, bioequivalencia, recetas cheque d.s. 404 405" />
+    <meta property="og:site_name" content="PharmaTech Pro Chile" />
+    <meta property="og:locale" content="es_CL" />
+    <meta name="twitter:title" content="PharmaTech Pro — Capacitación y Práctica en Farmacia" />
+    <meta name="twitter:description" content="Herramienta educativa y simulador de práctica en farmacia conforme a referencias normativas chilenas." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "PharmaTech Pro",
+        "alternateName": "PharmaTech Pro Farmacia Chile",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "All (Web Browser, Windows, macOS, Linux, Android, iOS)",
+        "browserRequirements": "Requires HTML5 and Modern Web Browser (Chrome, Safari, Firefox, Edge)",
+        "inLanguage": "es-CL",
+        "description": "Herramienta educativa, de capacitación y práctica interactiva en farmacia (uso formativo complementario; no reemplaza formación formal ni al Químico Farmacéutico).",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "CLP",
+          "description": "Acceso educativo gratuito para práctica en farmacia"
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-teal-500 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

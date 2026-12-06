@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Función de seguridad: Verifica si el usuario autenticado es el Fundador / Administrador Maestro
+    function isMasterAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == 'dgonzalezcampos03@gmail.com' ||
+        (request.auth.token.keys().hasAll(['email']) && request.auth.token.email.lower() == 'dgonzalezcampos03@gmail.com')
+      );
+    }
+
+    match /test/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if isMasterAdmin() || (
+        request.auth != null && 
+        request.auth.uid == userId &&
+        (!request.resource.data.keys().hasAny(['isMasterAdmin', 'isAdmin']) || request.resource.data.isMasterAdmin == false)
+      );
+    }
+
+    match /evaluations/{evaluationId} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if request.auth != null;
+    }
+
+    match /aiConsultations/{consultationId} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if request.auth != null;
+    }
+
+    match /siteAnalytics/{docId} {
+      allow read, write: if true;
+    }
+
+    match /siteVisits/{visitId} {
+      allow read, write: if true;
+    }
+
+    match /subscriptions/{subId} {
+      allow read: if true;
+      allow write: if isMasterAdmin() || (
+        (!request.resource.data.keys().hasAny(['tier']) || request.resource.data.tier != 'founder_master')
+      );
+    }
+
+    match /paymentReceipts/{receiptId} {
+      allow create: if true;
+      allow read: if isMasterAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
+      allow update, delete: if isMasterAdmin();
+    }
+    
+    match /userSuggestions/{suggestionId} {
+      allow create: if true;
+      allow read: if isMasterAdmin();
+    }
+    
+    match /userSurveyResponses/{surveyId} {
+      allow create: if true;
+      allow read: if isMasterAdmin();
+    }
+  }
+}
