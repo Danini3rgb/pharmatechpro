@@ -1,0 +1,228 @@
+# PROMPT OFICIAL PARA GOOGLE AI STUDIO — PHARMATECH — GES-303 / ACTUALIZACIÓN FEFO — VERSIÓN 2
+
+**Estado:** OFICIAL — LISTO PARA ENVIAR MANUALMENTE. Esta versión reemplaza la versión anterior, detenida antes de editar.
+**Repositorio verificado externamente:** `Danini3rgb/pharmatechpro`, rama `main`, commit `b4655eba90cf53c1ffccfc90cb62c8e900862cbd`.
+**Archivo destino verificado:** `src/data/studentAcademyData.ts` — 168377 bytes; SHA-256 `993571427c25c3229dfad41a041e14e30460644a3a24a5cb06076c6743819324`.
+**Alcance:** actualizar exactamente nueve bloques de GES-303: resumen, competencias, `fefo-s1`–`fefo-s6` y `st-exam-4`. Mantener `fefo-s7` intacta y después de `fefo-s6`.
+
+**Corrección importante:** `fefo-s6.quickCheck` se reemplaza deliberadamente por la versión más segura incluida abajo. El cambio anterior que agregó `fefo-s7` no tocó esa pregunta; este prompt sí revisa `fefo-s6` y elimina afirmaciones de delito sanitario y pasos de cuarentena informática/física presentados como universales. No conservar la pregunta anterior.
+
+## Instrucción para Google AI Studio
+
+El entorno de AI Studio puede no contener un directorio `.git`. No exijas `git remote`, rama ni `HEAD` desde ese entorno: el repositorio y el commit indicados arriba fueron verificados externamente. Identifica la copia sincronizada por el archivo exacto:
+
+1. Confirma que `src/data/studentAcademyData.ts` mide exactamente 168377 bytes y su SHA-256 es `993571427c25c3229dfad41a041e14e30460644a3a24a5cb06076c6743819324`. Si no coincide o no puedes verificarlo, detente sin editar.
+2. Confirma que hay una sola lección GES-303 (`st-lesson-3-fefo-inventario`) y una sola ocurrencia de cada ID objetivo.
+3. Confirma que `fefo-s7` ya existe una sola vez inmediatamente después de `fefo-s6`. Conserva íntegro su objeto y su `quickCheck`; no lo dupliques ni lo reescribas.
+4. Reemplaza solo los nueve bloques indicados abajo con el contenido exacto de este prompt. En `fefo-s6`, reemplaza también el `quickCheck` anterior por el nuevo `quickCheck` incluido aquí. Mantén sin cambios todo lo demás.
+5. Si algún ID falta o se repite, o si la huella no coincide, detente y reporta la diferencia concreta. No intentes conciliar ni sobrescribir por tu cuenta.
+6. No publiques ni despliegues la aplicación.
+
+Al finalizar, informa los nueve bloques y campos actualizados, el diff aplicado y el tamaño/SHA-256 resultante. Confirma que `fefo-s7` permaneció intacta y que el nuevo `quickCheck` de `fefo-s6` coincide exactamente con el que aparece en este prompt.
+
+## Control de fuentes y límites
+
+La revisión focal consultó fuentes oficiales vigentes al 10-12-2026: [D.S. 466, BCN](https://www.bcn.cl/leychile/navegar?idNorma=13613&idVersion=2025-11-03), [D.S. 404, BCN](https://www.bcn.cl/leychile/navegar?idNorma=13057&idVersion=2020-05-07), [D.S. 405, BCN](https://www.bcn.cl/leychile/navegar?idNorma=13066&idVersion=2025-06-04), [D.S. 6, BCN](https://www.bcn.cl/leychile/navegar?idNorma=1008725), [D.S. 148, BCN](https://www.bcn.cl/leychile/navegar?idNorma=226458), [procedimientos MINSAL de cadena de frío del PNI](https://vacunas.minsal.cl/wp-content/uploads/2024/07/Res.-Ex.-1335-Procedimiento-gestion-de-la-cadena-de-frio-par-productos-PNI-en-niveles-ejecutores.pdf) y [manejo de excursiones PNI](https://vacunas.minsal.cl/wp-content/uploads/2024/07/PNI-PRO-MET-PROCEDIMIENTO-NOTIFICACION-Y-MANEJO-DE-EXCURSIONES-DE-TEMPERATURA-DEL-PNI-V1.pdf), [función de CENABAST según MINSAL](https://www.minsal.cl/central-de-abastecimiento/) y [retiros de mercado del ISP](https://www.ispch.cl/pregunta-frecuente/p-299/).
+
+Los bloques educativos están redactados para este proyecto y las cifras se presentan como ejercicios acotados. No copies texto, tablas, imágenes ni otros materiales de las fuentes. El procedimiento PNI se limita a los productos y establecimientos de su alcance; para los demás se aplican las condiciones autorizadas del producto y el procedimiento local. Este prompt no certifica autoría, licencias ni aprobación profesional; la auditoría global de originalidad/derechos y la revisión docente/profesional siguen pendientes.
+
+### Resumen de GES-303
+```ts
+    summary: 'Aprende principios de rotación y almacenamiento, procedimientos locales de alerta de vencimientos, custodia y gestión de stock en establecimientos asistenciales.',
+```
+
+### Competencias de GES-303
+```ts
+    keyCompetencies: [
+      'Priorizar existencias aptas según su fecha de vencimiento al seleccionar y reponer stock, manteniendo la identificación del lote y la trazabilidad.',
+      'Aplicar el sistema local de alerta de vencimientos y verificar siempre la fecha del producto.',
+      'Distinguir las condiciones de almacenamiento autorizadas por producto y aplicar el procedimiento PNI solo a productos y establecimientos dentro de su alcance; seguir el proceso local para los demás.',
+      'Reconocer y gestionar mermas, cuarentenas y residuos según clasificación normativa y procedimientos del establecimiento.',
+      'Reconocer las obligaciones aplicables de custodia y registro de medicamentos fiscalizados, y gestionar discrepancias o roturas según la normativa y el procedimiento institucional, sin presumir un formulario único.',
+      'Describir los pasos de seguimiento de un retiro según alerta ISP y procedimiento institucional vigente.',
+    ],
+```
+
+### fefo-s1
+```ts
+      {
+        id: 'fefo-s1',
+        title: 'Rotación FEFO y FIFO según la fecha de vencimiento',
+        subtitle: 'Primero en Vencer, Primero en Salir',
+        content: [
+          'FIFO (First In, First Out) ordena la salida según la fecha de ingreso; por sí solo no indica qué lote tiene el vencimiento más próximo.',
+          'FEFO (First Expired, First Out): entre existencias aptas para dispensación, prioriza el producto/lote con vencimiento más próximo, aunque haya llegado después. La rotación debe conservar identificación y trazabilidad de lote.',
+          '¿Por qué usar FEFO?: una recepción puede tener un vencimiento más próximo que el stock disponible; el orden de llegada por sí solo no identifica qué producto debe salir primero.',
+          'Ejemplo de disposición física (si el procedimiento local la utiliza): mantener más accesible el stock apto con vencimiento próximo y ubicar detrás el de vencimiento posterior. Aplicar la organización definida por el establecimiento.',
+        ],
+        examPearl: 'En recepción y reposición, comprobar vencimiento e identificación de lote; al seleccionar para dispensación, aplicar FEFO al stock apto y seguir el sistema local de trazabilidad.',
+        pitfallAlert: 'No dispensar productos vencidos. Retirarlos del stock apto, identificarlos y gestionarlos según normativa y procedimiento vigente del establecimiento.',
+        quickCheck: {
+          question: 'Hay dos lotes aptos del mismo medicamento: uno vence en febrero de 2027 y otro en octubre de 2027. Si no existe otra restricción, ¿cuál debe priorizarse para la salida según FEFO?',
+          options: [
+            { text: 'El lote que vence en octubre de 2027, porque llegó después.', correct: false, explanation: 'La fecha de ingreso no reemplaza la revisión de vencimiento al aplicar FEFO.' },
+            { text: 'El lote que vence en febrero de 2027, conservando identificable su lote.', correct: true, explanation: 'Correcto. FEFO prioriza para la salida el stock apto con vencimiento más próximo, sin perder trazabilidad.' },
+            { text: 'Cualquiera de los dos, sin revisar su vencimiento.', correct: false, explanation: 'FEFO exige considerar la fecha de vencimiento al priorizar la salida del stock apto.' },
+          ],
+        },
+      },
+```
+
+### fefo-s2
+```ts
+      {
+        id: 'fefo-s2',
+        title: 'Semaforización de Vencimientos en Farmacias de Atención Primaria (APS)',
+        subtitle: 'Identificación visual para prevenir la dispensación de productos caducos',
+        content: [
+          'Naturaleza Institucional: La semaforización es una herramienta de gestión interna y seguridad del paciente establecida en los Procedimientos Operativos Estandarizados (POE) de cada establecimiento o red de salud, y no un código cromático impuesto directamente por el Código Sanitario.',
+          'Cómo definir colores y umbrales de alerta en farmacia APS:',
+          '· Los colores, plazos de alerta, responsables y acciones deben corresponder al procedimiento vigente de la institución; no existe un código universal que se pueda inferir para todos los establecimientos.',
+          '· La proximidad de vencimiento se gestiona según política local, fecha del producto, duración prevista del tratamiento y posibilidad de redistribución autorizada.',
+          '· El color de una etiqueta interna no reemplaza la verificación del vencimiento, integridad y condición de almacenamiento antes de dispensar.',
+          'Producto vencido o con calidad dudosa: el Director Técnico debe retirarlo de circulación al llegar a su vencimiento (D.S. 466, art. 24 letra k). La separación física, rotulación y manejo se ejecutan según el procedimiento vigente del establecimiento; si hay sospecha de alteración, no dispensar mientras se evalúa.',
+        ],
+        examPearl: 'Pregunta de Internado: ¿Qué debe verificarse antes de dispensar un producto próximo a vencer? Revisa fecha, integridad, tratamiento previsto y procedimiento institucional aplicable.',
+        pitfallAlert: 'No clasificar todo medicamento vencido como la misma categoría de REAS ni presumir un método único de tratamiento. Seguir la clasificación de residuos aplicable y el plan autorizado del establecimiento.',
+        quickCheck: {
+          question: '¿Qué determina el color o umbral para alertar sobre vencimientos en una farmacia?',
+          options: [
+            { text: 'El procedimiento institucional vigente y la evaluación del producto.', correct: true, explanation: 'Correcto. Los colores y umbrales son locales; siempre se verifica la fecha y condición del producto.' },
+            { text: 'Un código cromático legal igual para todas las farmacias.', correct: false, explanation: 'No debe asumirse un código universal de colores.' },
+            { text: 'La fecha de recepción por sí sola.', correct: false, explanation: 'La gestión de vencimiento considera la fecha de expiración y el procedimiento local.' },
+          ],
+        },
+      },
+```
+
+### fefo-s3
+```ts
+      {
+        id: 'fefo-s3',
+        title: 'Conservación y cadena de frío',
+        subtitle: 'Alcance del PNI, condiciones autorizadas y respuesta a excursiones',
+        content: [
+          'Para medicamentos, las condiciones de almacenamiento se consultan en el registro, rotulado y documentación autorizada del producto. No se debe extrapolar el rango de una categoría a todos los fármacos.',
+          'Para los productos y establecimientos comprendidos en el PNI, se aplica el procedimiento de cadena de frío vigente del programa; no se extrapola automáticamente a otros medicamentos refrigerados.',
+          'En los establecimientos comprendidos en el PNI, el procedimiento MINSAL de 2024 define registros según el instrumento: con termógrafo, descargar y analizar datos al inicio y al cierre de jornada; con termómetro digital de máxima y mínima, registrar temperaturas máxima, mínima y actual dos veces al día.',
+          'Durante el almacenamiento y transporte PNI se mantiene trazabilidad y se siguen las instrucciones del contenedor y procedimiento. El rango indicado para productos PNI en el traslado es 2°C a 8°C.',
+          'Ante una excursión PNI: identificar producto y lote, conservar los registros de tiempo/temperatura y aplicar el procedimiento vigente de notificación y manejo. La segregación o cuarentena, comunicación a SEREMI/PNI y resolución final dependen del tipo de evento y del flujo aplicable. No liberar ni descartar por decisión local sin la evaluación correspondiente.',
+          'Para productos fuera del PNI, seguir las condiciones del producto y el procedimiento de almacenamiento del establecimiento. No extender normas PNI ni frecuencias de registro a otros servicios sin respaldo.',
+        ],
+        examPearl: 'Una excursión térmica requiere conservar datos y seguir el flujo de evaluación del ámbito correspondiente. La cuarentena y comunicación aplican según procedimiento y alcance del producto.',
+        pitfallAlert: 'No asumir un mismo rango, método de monitoreo o decisión de descarte para todo medicamento refrigerado.',
+        quickCheck: {
+          question: 'Según el procedimiento MINSAL PNI, ¿qué registro manual corresponde cuando se utiliza termómetro digital de máxima y mínima?',
+          options: [
+            { text: 'Registrar máxima, actual y mínima al inicio y al cierre de la jornada.', correct: true, explanation: 'Correcto. Para establecimientos PNI que usan ese instrumento, el procedimiento indica registrar máxima, mínima y actual dos veces al día.' },
+            { text: 'Registrar solo una vez por semana.', correct: false, explanation: 'El procedimiento PNI indica registros dos veces al día para este instrumento.' },
+            { text: 'Aplicar esta frecuencia obligatoria a cualquier refrigerador de farmacia y todo medicamento.', correct: false, explanation: 'La fuente citada es el procedimiento PNI; otros productos se rigen por su especificación y normas aplicables.' },
+          ],
+        },
+      },
+```
+
+### fefo-s4
+```ts
+      {
+        id: 'fefo-s4',
+        title: 'Gestión de Quiebres de Stock, CENABAST y Residuos REAS',
+        subtitle: 'Abastecimiento público y disposición segura de mermas farmacológicas',
+        content: [
+          'CENABAST (Central de Abastecimiento del Sistema Nacional de Servicios de Salud): servicio público que participa en la adquisición e intermediación de medicamentos e insumos para establecimientos de la red pública. Modalidades, cobertura y resultados de abastecimiento dependen de programas y compras concretas.',
+          'Punto de Reorden (PR): Nivel de existencias en el cual debe generarse un nuevo pedido para evitar el quiebre de stock mientras transcurre el tiempo de entrega del proveedor (Lead Time).',
+          'Ejercicio simplificado: punto de reorden estimado = demanda promedio durante el plazo de reposición + stock de seguridad. La política real debe considerar variabilidad, tiempos de entrega, nivel de servicio y reglas de la red.',
+          'Manejo de Residuos Farmacéuticos (D.S. N° 6/2009, REAS):',
+          'Aplicar el reglamento REAS a los establecimientos comprendidos en su ámbito; verificar la clasificación, el plan de manejo y las autorizaciones sanitarias aplicables al lugar de generación.',
+          '· Para medicamentos, drogas y productos farmacéuticos desechados, el D.S. N° 148, art. 18 (Lista I.3), presume la clasificación como residuo peligroso, salvo que el generador demuestre ante la Autoridad Sanitaria que no presentan características de peligrosidad. Su manejo en establecimientos REAS debe seguir además la clasificación, el plan y las autorizaciones aplicables; esto no fija un destino único ni exige incinerar todos los residuos.',
+          '· Segregar, almacenar, transportar y tratar los residuos conforme a su clasificación, al plan de manejo del establecimiento y a las autorizaciones vigentes; no presuponer incineración como destino universal.',
+        ],
+        examPearl: 'El D.S. N° 148, art. 18, Lista I.3, incluye los medicamentos desechados como residuos peligrosos, salvo demostración en contrario por el generador ante la Autoridad Sanitaria. La gestión REAS y el tratamiento siguen la clasificación y las autorizaciones aplicables; no se infiere una incineración universal.',
+        pitfallAlert: 'Alerta de gestión: un quiebre de stock requiere gestión y comunicación según la red y el procedimiento local. No basta por sí solo para concluir incumplida una garantía GES, que depende del problema de salud, prestación y plazo garantizado aplicables.',
+        quickCheck: {
+          question: 'Un CESFAM consume 10 frascos diarios de Amoxicilina suspensión. El proveedor tarda 5 días en despachar el pedido y se mantiene un stock de seguridad de 20 frascos. ¿Cuál es el Punto de Reorden?',
+          options: [
+            { text: '30 frascos.', correct: false, explanation: 'Se calcula la demanda durante el plazo y se suma el stock de seguridad del supuesto.' },
+            { text: '70 frascos.', correct: true, explanation: 'Correcto para los datos del ejercicio: 10 × 5 + 20 = 70 frascos. Es una ilustración aritmética, no un parámetro operativo para otra farmacia.' },
+            { text: '100 frascos.', correct: false, explanation: 'Sobreestimación del punto de reorden.' },
+          ],
+        },
+      },
+```
+
+### fefo-s5
+```ts
+      {
+        id: 'fefo-s5',
+        title: 'Control de Medicamentos Sometidos a Fiscalización en Bodega Asistencial',
+        subtitle: 'Custodia bajo llave, libros oficiales de control, conciliación de inventario y gestión documental de incidentes',
+        content: [
+          'Custodia y Almacenamiento: En farmacias, el D.S. N.º 466/1984 (Art. 14) establece la obligación reglamentaria de contar con estanterías destinadas a mantener los estupefacientes y productos psicotrópicos bajo llave. A su vez, para el conjunto de los establecimientos autorizados para mantener existencias de estas sustancias, el D.S. N.º 404/1983 (Art. 35) y el D.S. N.º 405/1983 (Art. 34) imponen la obligación general de conservarlos permanentemente bajo llave y adoptar las medidas necesarias para prevenir su hurto, robo, sustracción o extravío. La adopción de elementos de mayor seguridad física (como cajas fuertes, armarios metálicos blindados o recintos con control de acceso) corresponde a determinaciones institucionales según la evaluación de riesgo de cada establecimiento, distinguiéndose de la exigencia reglamentaria base.',
+          'Registros de control: El D.S. N.º 466/1984, arts. 18 y 20, exige a las farmacias los registros oficiales y dispone que el Director Técnico anote los movimientos según el D.S. N.º 404/1983, art. 18, para estupefacientes, y el D.S. N.º 405/1983, art. 18, para psicotrópicos. Los libros deben cumplir la autorización o visación que corresponda y consignar los datos que establecen esos reglamentos.',
+          'Conciliación de inventario y diferencias: cotejar existencias físicas con los registros oficiales con la periodicidad prevista por la normativa y el procedimiento local. Ante una discrepancia, resguardar la trazabilidad, investigar y documentar conforme al procedimiento; informar a jefatura o autoridad cuando así lo indiquen la norma o el flujo aplicable. No presumir automáticamente una conducta ilícita.',
+          'Rotura o derrame: controlar el riesgo para las personas y no ocultar ni reponer informalmente la merma. Documentar y conciliar el movimiento según la normativa y el procedimiento del establecimiento; no existe un formulario único nacional denominado «acta de rotura». Manipular fragmentos con medidas de bioseguridad y seguir el plan de residuos aplicable.',
+        ],
+        examPearl: 'En dispensación ambulatoria, verificar la condición de venta, el formato vigente de receta cheque/receta retenida y su validación/registro según los D.S. 404/405 y el canal oficial aplicable (gráfico o electrónico autorizado). Los movimientos para uso interno asistencial siguen los reglamentos y registros autorizados del establecimiento; no extrapolar a ellos el flujo de expendio ambulatorio.',
+        pitfallAlert: 'Ante una rotura o derrame de un producto fiscalizado, aplicar el procedimiento del establecimiento: controlar el riesgo para las personas, informar a la jefatura responsable, documentar y conciliar el inventario conforme a la normativa y al procedimiento vigente. La segregación del residuo depende de su clasificación.',
+        quickCheck: {
+          question: 'Durante la preparación en la farmacia asistencial, a un auxiliar se le cae accidentalmente una ampolla de Morfina 10 mg/mL, fracturándose en el suelo. ¿Cuál es la conducta correcta que debe adoptarse?',
+          options: [
+            { text: 'Desechar los fragmentos a la basura asimilable a domiciliaria y no dar aviso para evitar trámites administrativos.', correct: false, explanation: 'Práctica incorrecta: destruye la trazabilidad del stock, incumple el manejo seguro de cortopunzantes y genera un descuadre en los libros de control.' },
+            { text: 'Asegurar la zona, notificar inmediatamente al Químico Farmacéutico, documentar el incidente según el POE institucional, conciliar el registro en el libro oficial y eliminar los residuos con las precauciones de bioseguridad correspondientes.', correct: true, explanation: 'Correcto. La conducta prioriza la seguridad del personal y permite documentar la diferencia conforme a la normativa y procedimiento aplicables.' },
+            { text: 'Reemplazarla de forma informal con una ampolla de otro servicio clínico sin dejar constancia escrita.', correct: false, explanation: 'El intercambio no regulado de sustancias controladas vulnera la trazabilidad de los libros oficiales de ambos servicios.' },
+          ],
+        },
+      },
+```
+
+### fefo-s6
+```ts
+      {
+        id: 'fefo-s6',
+        title: 'Trazabilidad Sanitaria, Retiros de Mercado (Recalls) y Alertas del ISP',
+        subtitle: 'Seguimiento de alertas oficiales, trazabilidad de existencias y registro de acciones',
+        content: [
+          'Trazabilidad farmacéutica: capacidad de reconstruir historial, ubicación y movimientos de un producto a partir de registros de recepción, almacenamiento, transferencia y entrega vinculados al producto y su lote; el registro ISP identifica el producto, mientras que los registros operativos permiten seguir las unidades.',
+          'Retiro de mercado: puede ser instruido por la autoridad o notificado voluntariamente por el titular ante la sospecha o confirmación de un defecto de calidad. La alerta identifica el producto y los lotes afectados, explica el motivo y comunica su clasificación e instrucciones; no todos los retiros tienen el mismo nivel de riesgo.',
+          'Respuesta a una alerta o retiro:',
+          '1. Recepción de la Alerta Sanitaria / Resolución Exenta del ISP.',
+          '2. Evitar el uso o dispensación de las unidades afectadas conforme a la alerta y al procedimiento del establecimiento.',
+          '3. Localizar y resguardar existencias del lote en las áreas bajo control del establecimiento, siguiendo las instrucciones oficiales.',
+          '4. Identificar y segregar las unidades con el estado definido en el procedimiento institucional.',
+          '5. Registrar existencias, distribución y acciones, y coordinar notificación o devolución según instrucciones del ISP, titular y distribuidor.',
+        ],
+        examPearl: 'Ante un retiro, ¿qué guía las acciones del establecimiento? La alerta oficial, que identifica producto/lotes y sus instrucciones, junto con el procedimiento de retiro institucional.',
+        pitfallAlert: 'Riesgo de trazabilidad: no limitar la búsqueda a una sola estantería; identificar las ubicaciones y existencias del lote según el alcance de la alerta y procedimiento del establecimiento.',
+        quickCheck: {
+          question: 'Caso hipotético: si el ISP publica una alerta que ordena retirar el lote A-402 de un jarabe por un defecto de calidad, ¿qué conducta corresponde según la alerta y el procedimiento del establecimiento?',
+          options: [
+            { text: 'Continuar entregando las unidades hasta que se acaben los frascos abiertos.', correct: false, explanation: 'Contradice las instrucciones de retiro y puede exponer a pacientes al producto afectado.' },
+            { text: 'Impedir el uso de las unidades afectadas, localizarlas y segregarlas según instrucciones oficiales y procedimiento institucional.', correct: true, explanation: 'Correcto. Las acciones y destino del producto se registran y coordinan según la alerta y el procedimiento aplicable.' },
+            { text: 'Ofrecer los frascos con descuento a los pacientes.', correct: false, explanation: 'No se debe ofrecer ni mantener disponible un producto afectado por un retiro.' },
+          ],
+        },
+      },
+```
+
+### st-exam-4
+```ts
+  {
+    id: 'st-exam-4',
+    area: 'Gestión e Inventario',
+    question: 'En el almacenamiento asistencial de farmacia, ¿cuál es la principal diferencia operativa entre el principio FIFO y el principio FEFO?',
+    options: [
+      'FIFO se basa en el precio de costo del producto y FEFO en el precio de venta.',
+      'FIFO despacha el producto que llegó primero al almacén; FEFO despacha el lote con la fecha de caducidad más próxima.',
+      'FIFO se aplica solo a sueros y FEFO solo a comprimidos.',
+      'No existe diferencia, son sinónimos comerciales en logística.',
+    ],
+    correctAnswerIndex: 1,
+    explanation: 'FEFO (First Expired, First Out) prioriza el stock apto con vencimiento más próximo frente al orden de recepción; la organización y trazabilidad siguen el sistema local.',
+    difficulty: 'Básico',
+  },
+```
+
+## Fuentes de control
+- Matriz: `MATRIZ_TRAZABILIDAD_ACADEMIA_2026-12-07.csv`.
+- Remediación y derechos: `ACTUALIZACION_REMEDIACION_GES303_2026-12-08.md` y `ACTUALIZACION_DERECHOS_GES303_2026-12-08.md`.
+- El procedimiento MINSAL citado aplica a productos y establecimientos PNI dentro de su alcance; no se extrapola. Los enlaces sirven para verificar hechos y no autorizan copiar recursos protegidos. Procedencia, permisos y revisión profesional siguen pendientes.
