@@ -1,18 +1,25 @@
 import { DrugItem, LasaComparisonPair } from '../types/pharmacy';
+import { getDrugSheetRegulatoryDisplay } from '../types/ispDrugSheet';
 import { ISP_ESSENTIAL_DRUGS } from './ispEssentialDrugs';
 
 /**
  * Vademécum Clínico Educativo para Técnicos en Farmacia (TENS) — Material educativo independiente · No oficial
- * Registros sanitarios, marcas comerciales, condición de venta y bioequivalencia son referenciales y requieren verificación en fuente oficial vigente (ISP / MINSAL).
+ * Registros sanitarios, marcas comerciales, condición de venta, cobertura GES y bioequivalencia sin fuente oficial
+ * verificada y fecha de consulta se presentan como "Por verificar" (ISP / MINSAL / BCN).
  */
 export const VADEMECUM_DRUGS: DrugItem[] = ISP_ESSENTIAL_DRUGS.map((isp) => {
-  let condicionVenta: 'Venta Directa (VD)' | 'Receta Médica (R)' | 'Receta Retenida (RR)' | 'Receta Cheque (RCh)' = 'Receta Médica (R)';
-  if (isp.saleCondition === 'Venta Directa (VD)') {
-    condicionVenta = 'Venta Directa (VD)';
-  } else if (isp.saleCondition.includes('Retenida')) {
-    condicionVenta = 'Receta Retenida (RR)';
-  } else if (isp.saleCondition.includes('Cheque')) {
-    condicionVenta = 'Receta Cheque (RCh)';
+  const regDisplay = getDrugSheetRegulatoryDisplay(isp);
+
+  let condicionVenta: 'Venta Directa (VD)' | 'Receta Médica (R)' | 'Receta Retenida (RR)' | 'Receta Cheque (RCh)' | 'Por verificar' = 'Por verificar';
+  if (regDisplay.isVerified) {
+    condicionVenta = 'Receta Médica (R)';
+    if (isp.saleCondition === 'Venta Directa (VD)') {
+      condicionVenta = 'Venta Directa (VD)';
+    } else if (isp.saleCondition.includes('Retenida')) {
+      condicionVenta = 'Receta Retenida (RR)';
+    } else if (isp.saleCondition.includes('Cheque')) {
+      condicionVenta = 'Receta Cheque (RCh)';
+    }
   }
 
   let route = 'Oral';
@@ -30,7 +37,7 @@ export const VADEMECUM_DRUGS: DrugItem[] = ISP_ESSENTIAL_DRUGS.map((isp) => {
   return {
     id: isp.id,
     name: isp.dci,
-    commercialName: isp.tradeNamesChile.join(', '),
+    commercialName: regDisplay.tradeNames,
     family: isp.pharmacologicalClass,
     therapeuticClass: isp.atcCode,
     standardDose: isp.posologyAdult,
@@ -40,10 +47,15 @@ export const VADEMECUM_DRUGS: DrugItem[] = ISP_ESSENTIAL_DRUGS.map((isp) => {
     blackBoxWarning: isp.blackBoxWarning,
     majorInteractionsWith: isp.criticalInteractions.map((i) => `${i.drug} (${i.clinicalEffect})`),
     condicionVentaChile: condicionVenta,
-    bioequivalenteIsp: isp.regulatoryVerificationStatus === 'verificado' ? isp.isBioequivalent : false,
-    bioequivalenteStatus: isp.regulatoryVerificationStatus === 'verificado' && isp.isBioequivalent ? 'Verificado' : 'Por verificar',
-    regulatoryVerified: isp.regulatoryVerificationStatus === 'verificado',
-    registroIsp: isp.ispRegistration,
+    bioequivalenteIsp: regDisplay.isVerified ? isp.isBioequivalent : false,
+    bioequivalenteStatus: regDisplay.isVerified && isp.isBioequivalent ? 'Verificado' : 'Por verificar',
+    gesStatus: regDisplay.isVerified ? (isp.isGesAuge ? 'Verificado' : 'No aplica') : 'Por verificar',
+    regulatoryVerified: regDisplay.isVerified,
+    regulatoryVerificationStatus: regDisplay.isVerified ? 'verificado' : 'por_verificar',
+    regulatorySourceName: isp.regulatorySourceName,
+    regulatorySourceUrl: isp.regulatorySourceUrl,
+    regulatoryVerifiedAt: isp.regulatoryVerifiedAt,
+    registroIsp: regDisplay.ispRegistration,
   };
 });
 

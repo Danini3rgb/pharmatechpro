@@ -633,7 +633,7 @@ export const CERTIFICATION_EXAM_QUESTIONS: ExamQuestion[] = [
 
 /**
  * MÓDULO 3: FÁRMACOS CRÍTICOS Y ALTO RIESGO HOSPITALARIO (20 Preguntas)
- * Basado en las 10 nuevas monografías oficiales del ISP: Acenocumarol,
+ * Material educativo referencial sobre fármacos críticos: Acenocumarol,
  * Digoxina, Cloxacilina, Litio, Valproato, Carbamazepina, Fentanilo,
  * Midazolam, Enoxaparina y Betametasona.
  */
@@ -641,16 +641,16 @@ export const CRITICAL_DRUGS_QUESTIONS: ExamQuestion[] = [
   {
     id: 'crit-1',
     category: 'Fármacos Críticos: Acenocumarol',
-    vignette: 'Un paciente anticoagulado crónico con Acenocumarol acude con un informe de laboratorio que reporta un INR de 5.8 (rango esperado 2.0 a 3.0), presentando hematomas espontáneos y gingivorragia.',
+    vignette: 'Un paciente anticoagulado crónico con Acenocumarol acude con un informe de laboratorio que reporta un INR supraterapéutico de 5.8 respecto de la meta indicada por su equipo tratante, presentando hematomas espontáneos y gingivorragia.',
     question: '¿Cuál es la interpretación clínica y la medida prioritaria?',
     options: [
       'El INR está bajo y el paciente corre riesgo inminente de infarto; debe duplicarse la dosis.',
-      'El paciente está sobreanticoagulado con riesgo crítico de hemorragia mayor; se debe suspender la toma, evaluar administración de Vitamina K (fitomenadiona) y derivar de urgencia.',
-      'El valor es óptimo y solo requiere reposo domiciliario sin tocar la dosis.',
+      'El paciente presenta anticoagulación excesiva con signos de alarma hemorrágica; requiere derivación médica urgente para evaluación clínica, manejo del anticoagulante y eventual rescate según protocolo (no automedicar ni ajustar dosis por cuenta propia).',
+      'El valor es óptimo y solo requiere reposo domiciliario sin consultar.',
       'Debe cambiarse inmediatamente a Aspirina 500 mg cada 8 horas.',
     ],
     correctAnswerIndex: 1,
-    explanation: 'Un INR > 4.5 eleva exponencialmente el riesgo de sangrado intracraneal o gastrointestinal. Requiere suspensión temporal de Acenocumarol y rescate con Vitamina K según indicación médica.',
+    explanation: 'Un INR supraterapéutico acompañado de sangrado eleva el riesgo de hemorragia mayor (y el ISP ha advertido además sobre posible nefropatía relacionada con anticoagulantes ante anticoagulación excesiva y hematuria). Exige evaluación médica urgente para definir la conducta terapéutica.',
   },
   {
     id: 'crit-2',
@@ -678,21 +678,21 @@ export const CRITICAL_DRUGS_QUESTIONS: ExamQuestion[] = [
       'Deficiencia severa de vitamina B12.',
     ],
     correctAnswerIndex: 1,
-    explanation: 'La Digoxina tiene rango terapéutico estrecho (0.8 - 2.0 ng/mL). La hipocalemia causada por furosemida potencia la unión de digoxina a la bomba Na+/K+ ATPasa, provocando arritmias y xantopsia típica.',
+    explanation: 'La Digoxina tiene un margen terapéutico estrecho cuya interpretación corresponde al equipo clínico según el protocolo y laboratorio. La hipopotasemia o hipomagnesemia asociadas a diuréticos aumentan el riesgo de toxicidad digitálica, manifestada por arritmias y alteraciones visuales.',
   },
   {
     id: 'crit-4',
     category: 'Fármacos Críticos: Digoxina',
-    vignette: 'En la dispensación de Digoxina comprimidos 0.25 mg, un estudiante en práctica pregunta qué control de laboratorio periódico es indispensable para este fármaco.',
-    question: '¿Cuáles son los parámetros analíticos fundamentales que deben monitorizarse?',
+    vignette: 'En la dispensación de Digoxina, un estudiante en práctica pregunta qué parámetros clínicos y de laboratorio monitorea periódicamente el equipo tratante para prevenir toxicidad.',
+    question: '¿Cuáles son los parámetros analíticos fundamentales que suelen monitorizarse?',
     options: [
       'Nivel de colesterol total y triglicéridos.',
-      'Digoxinemia plasmática (tomada al menos 6-8 horas post-dosis), electrolitos plasmáticos (K+, Mg++) y función renal (Creatinina/VFG).',
+      'Digoxinemia plasmática (tomada según protocolo de laboratorio y horario respecto de la dosis), electrolitos plasmáticos (potasio, magnesio) y función renal (creatinina/VFG).',
       'Hemoglobina glicosilada y ácido úrico.',
       'Pruebas cutáneas de alergia cada 15 días.',
     ],
     correctAnswerIndex: 1,
-    explanation: 'La digoxina se elimina principalmente por vía renal. La monitorización de la digoxinemia, potasio, magnesio y creatinina previene la toxicidad letal.',
+    explanation: 'La digoxina se elimina principalmente por vía renal y su margen terapéutico es estrecho. La evaluación clínica y de laboratorio (función renal, potasio, magnesio y digoxinemia cuando esté indicada) corresponde al equipo médico.',
   },
   {
     id: 'crit-5',

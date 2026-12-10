@@ -38,8 +38,8 @@ export const ANALGESICS_AINES_SHEETS: ISPDrugSheet[] = [
       {
         drug: 'Acenocumarol / Warfarina',
         severity: 'Moderada',
-        clinicalEffect: 'Dosis sostenidas de paracetamol >2g/día durante más de 4 días pueden elevar el INR y riesgo de sangrado.',
-        recommendation: 'Monitorear INR si el paciente anticoagulado toma paracetamol continuo.',
+        clinicalEffect: 'El uso continuo o reiterado de paracetamol puede elevar el INR en algunos pacientes anticoagulados.',
+        recommendation: 'Consultar al equipo tratante si el paciente anticoagulado requiere paracetamol continuo para definir monitoreo de INR.',
       },
     ],
     adverseReactionsRAM: [
@@ -104,8 +104,8 @@ export const ANALGESICS_AINES_SHEETS: ISPDrugSheet[] = [
       {
         drug: 'Anticoagulantes (Acenocumarol, Warfarina, Rivaroxabán)',
         severity: 'Alta',
-        clinicalEffect: 'Inhibición plaquetaria sumada a lesión de la mucosa gástrica: riesgo crítico de hemorragia digestiva masiva.',
-        recommendation: 'Contraindicado el uso concomitante salvo estricto control médico.',
+        clinicalEffect: 'Mayor riesgo de hemorragia gastrointestinal al combinar antiinflamatorios con anticoagulantes.',
+        recommendation: 'Evitar automedicación con AINEs; cualquier uso concomitante requiere evaluación e indicación médica expresa.',
       },
     ],
     adverseReactionsRAM: [

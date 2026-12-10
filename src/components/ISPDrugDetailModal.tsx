@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ISPDrugSheet } from '../types/ispDrugSheet';
+import { ISPDrugSheet, getDrugSheetRegulatoryDisplay } from '../types/ispDrugSheet';
 import {
   X,
   FileText,
@@ -39,37 +39,33 @@ export const ISPDrugDetailModal: React.FC<ISPDrugDetailModalProps> = ({
 
   if (!isOpen || !sheet) return null;
 
-  const isVerified = sheet.regulatoryVerificationStatus === 'verificado';
-  const regLabel = isVerified ? sheet.ispRegistration : `Por verificar (Ref.: ${sheet.ispRegistration})`;
-  const saleLabel = isVerified ? sheet.saleCondition : `Ref. ${sheet.saleCondition} (Por verificar)`;
-  const bioeqLabel = isVerified
-    ? sheet.isBioequivalent
-      ? 'Verificada (Franja Amarilla)'
-      : 'Sin bioequivalencia verificada'
-    : 'Por verificar';
-  const gesLabel = isVerified
-    ? sheet.isGesAuge
-      ? 'Garantía GES / AUGE'
-      : 'Dispensación Regular'
-    : sheet.isGesAuge
-      ? 'GES: Por verificar'
-      : 'Cobertura GES: Por verificar';
+  const reg = getDrugSheetRegulatoryDisplay(sheet);
 
   const handleCopySummary = () => {
     const textToCopy = `[MATERIAL EDUCATIVO INDEPENDIENTE · NO OFICIAL - ${sheet.dci}]
-Reg. ISP: ${regLabel}
-Condición de Venta (ref.): ${saleLabel}
-Bioequivalencia / Equivalencia Terapéutica: ${bioeqLabel}
-Marco Legal Referencial: ${sheet.regulatoryLegalBasis}
+Estado Regulatorio: ${reg.statusLabel}
+Reg. ISP: ${reg.ispRegistration}
+Condición de Venta: ${reg.saleCondition}
+Bioequivalencia / Equivalencia Terapéutica: ${reg.bioequivalence}
+Cobertura GES: ${reg.gesCoverage}
+Marcas comerciales: ${reg.tradeNames}
+Marco Normativo del Producto: ${reg.legalBasis}
+Fuente Oficial del Producto: ${reg.sourceLabel}
+Fecha de Consulta: ${reg.verifiedAt}${
+      sheet.clinicalReferenceSources && sheet.clinicalReferenceSources.length > 0
+        ? `\nFuentes Clínicas / Alertas Consultadas (Material Educativo): ${sheet.clinicalReferenceSources
+            .map((s) => `${s.name} (${s.url}) [${s.consultedAt}]`)
+            .join('; ')}`
+        : ''
+    }
 Clase Farmacológica: ${sheet.pharmacologicalClass} (${sheet.atcCode})
-Marcas Referenciales (por verificar en ISP): ${sheet.tradeNamesChile.join(', ')}
 Almacenamiento (NT 147): ${sheet.storageConditions.temperature} - ${sheet.storageConditions.isColdChain ? 'Cadena de frío (2-8°C)' : 'Temperatura ambiente controlada'}
 Riesgos / Advertencias: ${sheet.blackBoxWarning || 'Sin alerta de caja negra registrada'}
 Contraindicaciones: ${sheet.contraindications.join('; ')}
 Embarazo/Lactancia: Cat. ${sheet.pregnancyLactation.fdaCategory} - ${sheet.pregnancyLactation.summary}
 Posología Adulto (ref.): ${sheet.posologyAdult}
 Perla Clínica: ${sheet.summaryPearl}
-Nota: Verificar registros sanitarios, marcas, condición de venta y bioequivalencia en fuente oficial vigente (ISP / MINSAL / BCN).`;
+Nota: Verificar registros sanitarios, marcas, condición de venta, cobertura GES y bioequivalencia por producto en fuente oficial vigente (ISP: ispch.cl / MINSAL: minsal.cl / BCN: bcn.cl).`;
 
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
@@ -117,13 +113,11 @@ Nota: Verificar registros sanitarios, marcas, condición de venta y bioequivalen
                 <Info className="w-3 h-3" /> Material educativo independiente · No oficial
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-semibold bg-slate-800 text-slate-200 border border-slate-600">
-                Bioequivalencia: {bioeqLabel}
+                Bioequivalencia: {reg.bioequivalence}
               </span>
-              {sheet.isGesAuge && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-2xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">
-                  {gesLabel}
-                </span>
-              )}
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-2xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                Cobertura GES: {reg.gesCoverage}
+              </span>
               {sheet.storageConditions.isColdChain && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30">
                   <ThermometerSnowflake className="w-3 h-3" /> Cadena de Frío
@@ -139,7 +133,7 @@ Nota: Verificar registros sanitarios, marcas, condición de venta y bioequivalen
               {sheet.dci}
             </h2>
             <p className="text-xs sm:text-sm text-teal-200/80 font-mono">
-              ATC: {sheet.atcCode} · Reg. ISP: {regLabel} · {sheet.pharmacologicalClass}
+              ATC: {sheet.atcCode} · Reg. ISP: {reg.ispRegistration} · {sheet.pharmacologicalClass}
             </p>
           </div>
 
@@ -183,15 +177,23 @@ Nota: Verificar registros sanitarios, marcas, condición de venta y bioequivalen
         {/* Chilean Regulatory Banner Strip */}
         <div className="bg-slate-50 border-b border-slate-200 px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-slate-600 font-medium">Condición de Venta (ref.):</span>
-            <span className={`px-2.5 py-0.5 rounded-md font-semibold border ${getSaleConditionBadge(sheet.saleCondition)}`}>
-              {saleLabel}
+            <span className="text-slate-600 font-medium">Condición de Venta:</span>
+            <span
+              className={`px-2.5 py-0.5 rounded-md font-semibold border ${
+                reg.isVerified
+                  ? getSaleConditionBadge(sheet.saleCondition)
+                  : 'bg-slate-100 text-slate-700 border-slate-300'
+              }`}
+            >
+              {reg.saleCondition}
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-slate-600">
-            <span className="font-medium text-slate-800">Marco Legal Referencial:</span>
-            <span className="italic">{sheet.regulatoryLegalBasis}</span>
+            <span className="font-medium text-slate-800">Trazabilidad Regulatoria:</span>
+            <span className="italic">
+              {reg.isVerified ? `${reg.sourceLabel} · ${reg.verifiedAt}` : 'Por verificar (consultar ISP / MINSAL / BCN)'}
+            </span>
           </div>
 
           {sheet.storageConditions.isColdChain && (
@@ -319,8 +321,8 @@ Nota: Verificar registros sanitarios, marcas, condición de venta y bioequivalen
                       <dd className="font-bold text-slate-900 text-sm">{sheet.dci}</dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500 font-medium">Marcas Referenciales (por verificar en ISP):</dt>
-                      <dd className="text-slate-800 font-medium">{sheet.tradeNamesChile.join(', ')}</dd>
+                      <dt className="text-slate-500 font-medium">Marcas comerciales:</dt>
+                      <dd className="text-slate-800 font-medium">{reg.tradeNames}</dd>
                     </div>
                     <div>
                       <dt className="text-slate-500 font-medium">Código ATC OMS:</dt>
@@ -335,24 +337,34 @@ Nota: Verificar registros sanitarios, marcas, condición de venta y bioequivalen
 
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-teal-600" /> Referencia Sanitaria y Legal (Por verificar en ISP)
+                    <ShieldCheck className="w-4 h-4 text-teal-600" /> Trazabilidad Regulatoria ({reg.statusLabel})
                   </h4>
                   <dl className="space-y-2 text-xs">
                     <div>
                       <dt className="text-slate-500 font-medium">Registro Sanitario del ISP:</dt>
-                      <dd className="font-mono text-teal-800 font-bold">{regLabel}</dd>
+                      <dd className="font-mono text-teal-800 font-bold">{reg.ispRegistration}</dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500 font-medium">Condición de Venta (ref.):</dt>
-                      <dd className="font-bold text-slate-900">{saleLabel}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-slate-500 font-medium">Reglamento Sanitario Referencial:</dt>
-                      <dd className="text-slate-700">{sheet.regulatoryLegalBasis}</dd>
+                      <dt className="text-slate-500 font-medium">Condición de Venta:</dt>
+                      <dd className="font-bold text-slate-900">{reg.saleCondition}</dd>
                     </div>
                     <div>
                       <dt className="text-slate-500 font-medium">Bioequivalencia / Equivalencia Terapéutica:</dt>
-                      <dd className="text-slate-800 font-semibold">{bioeqLabel}</dd>
+                      <dd className="text-slate-800 font-semibold">{reg.bioequivalence}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-slate-500 font-medium">Cobertura GES:</dt>
+                      <dd className="text-slate-800 font-semibold">{reg.gesCoverage}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-slate-500 font-medium">Marco Normativo del Producto:</dt>
+                      <dd className="text-slate-700">{reg.legalBasis}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-slate-500 font-medium">Fuente Oficial y Fecha de Consulta:</dt>
+                      <dd className="text-slate-700">
+                        {reg.isVerified ? `${reg.sourceLabel} · Consulta: ${reg.verifiedAt}` : 'Por verificar'}
+                      </dd>
                     </div>
                   </dl>
                 </div>
@@ -366,12 +378,29 @@ Nota: Verificar registros sanitarios, marcas, condición de venta y bioequivalen
                     Material educativo independiente · No oficial — Verificación obligatoria por producto
                   </p>
                   <p className="text-amber-900 mt-0.5">
-                    {isVerified && sheet.isBioequivalent
-                      ? 'Producto marcado con verificación oficial registrada. Confirme de todas formas la vigencia en el portal del ISP.'
-                      : 'Los registros sanitarios, marcas comerciales, condiciones de venta, cobertura GES y bioequivalencia se presentan únicamente con fines docentes y figuran como «Por verificar». Consulte siempre las fuentes oficiales vigentes en ISP (ispch.cl), MINSAL (minsal.cl) y BCN (bcn.cl).'}
+                    {reg.isVerified
+                      ? `Producto verificado con fuente directa (${reg.sourceLabel}) consultada el ${reg.verifiedAt}. Confirme igualmente la vigencia actual en el portal del ISP.`
+                      : 'Los registros sanitarios, marcas comerciales, condiciones de venta, cobertura GES y bioequivalencia figuran como «Por verificar» al no contar con fuente oficial directa y fecha de consulta registradas para este producto. Consulte siempre las fuentes oficiales vigentes en ISP (ispch.cl), MINSAL (minsal.cl) y BCN (bcn.cl).'}
                   </p>
                 </div>
               </div>
+
+              {sheet.clinicalReferenceSources && sheet.clinicalReferenceSources.length > 0 && (
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                  <h4 className="font-bold text-slate-800 uppercase tracking-wider text-2xs">
+                    Fuentes Clínicas y Alertas Oficiales Consultadas (Material Educativo)
+                  </h4>
+                  <ul className="space-y-1 text-slate-700">
+                    {sheet.clinicalReferenceSources.map((src, idx) => (
+                      <li key={idx} className="leading-relaxed">
+                        <strong>{src.name}:</strong>{' '}
+                        <span className="font-mono text-teal-800 break-all">{src.url}</span>{' '}
+                        <span className="text-slate-500">(Consulta: {src.consultedAt})</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 
@@ -640,21 +669,21 @@ Nota: Verificar registros sanitarios, marcas, condición de venta y bioequivalen
                     </div>
                     <div className="text-right text-2xs text-slate-300 font-mono shrink-0">
                       <div>Documento no oficial</div>
-                      <div>Reg. ISP: {isVerified ? sheet.ispRegistration : 'Por verificar'}</div>
+                      <div>Reg. ISP: {reg.ispRegistration}</div>
                       <div>Emisión: {new Date().toLocaleDateString('es-CL')}</div>
                     </div>
                   </div>
 
                   {/* Badges strip */}
                   <div className="flex flex-wrap gap-2 text-2xs font-bold">
-                    <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300">
-                      Condición (ref.): {saleLabel}
+                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 border border-slate-300">
+                      Condición de Venta: {reg.saleCondition}
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 border border-slate-300">
-                      Bioequivalencia: {bioeqLabel}
+                      Bioequivalencia: {reg.bioequivalence}
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-blue-100 text-blue-900 border border-blue-300">
-                      {gesLabel}
+                      Cobertura GES: {reg.gesCoverage}
                     </span>
                     {sheet.storageConditions.isColdChain && (
                       <span className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-900 border border-sky-300">
@@ -668,10 +697,20 @@ Nota: Verificar registros sanitarios, marcas, condición de venta y bioequivalen
                     <div className="text-lg font-black text-slate-950">{sheet.dci}</div>
                     <div className="grid grid-cols-2 gap-2 text-2xs">
                       <div><strong>Código ATC:</strong> {sheet.atcCode}</div>
-                      <div><strong>Reg. ISP:</strong> {regLabel}</div>
+                      <div><strong>Reg. ISP:</strong> {reg.ispRegistration}</div>
                       <div><strong>Clase:</strong> {sheet.pharmacologicalClass}</div>
-                      <div><strong>Marco Legal Ref.:</strong> {sheet.regulatoryLegalBasis}</div>
-                      <div className="col-span-2"><strong>Marcas referenciales (por verificar en ISP):</strong> {sheet.tradeNamesChile.join(', ')}</div>
+                      <div><strong>Marco Normativo:</strong> {reg.legalBasis}</div>
+                      <div className="col-span-2"><strong>Marcas comerciales:</strong> {reg.tradeNames}</div>
+                      <div><strong>Fuente Oficial:</strong> {reg.sourceLabel}</div>
+                      <div><strong>Fecha de Consulta:</strong> {reg.verifiedAt}</div>
+                      {sheet.clinicalReferenceSources && sheet.clinicalReferenceSources.length > 0 && (
+                        <div className="col-span-2 pt-1 border-t border-slate-200 mt-1">
+                          <strong>Fuentes Clínicas Consultadas (Educativo):</strong>{' '}
+                          {sheet.clinicalReferenceSources
+                            .map((s) => `${s.name} (${s.url} · ${s.consultedAt})`)
+                            .join(' | ')}
+                        </div>
+                      )}
                     </div>
                   </div>
 

@@ -383,7 +383,8 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
     const q = searchTerm.toLowerCase();
     return (
       d.name.toLowerCase().includes(q) ||
-      d.commercialName.toLowerCase().includes(q) ||
+      (d.regulatoryVerified && d.commercialName.toLowerCase().includes(q)) ||
+      d.therapeuticClass.toLowerCase().includes(q) ||
       d.family.toLowerCase().includes(q)
     );
   });
@@ -598,11 +599,14 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                 <h3 className="text-base font-bold text-slate-900 font-display">
                   Calculadora Pediátrica de Jarabes y Suspensiones
                 </h3>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-slate-500 block">
                   {dosingMode === 'mg_kg_day'
-                    ? 'Dosificación por peso corporal (mg/kg/día) a mililitros por toma'
-                    : 'Dosificación por peso corporal en dosis por toma (mg/kg/dosis) a mililitros'}
+                    ? 'Cálculo aritmético por peso corporal (mg/kg/día) a mililitros por toma'
+                    : 'Cálculo aritmético por peso corporal en dosis por toma (mg/kg/dosis) a mililitros'}
                 </span>
+                <p className="text-[11px] text-amber-800 bg-amber-50/80 border border-amber-200/80 rounded-lg px-2.5 py-1.5 mt-2 leading-snug">
+                  Esta herramienta <strong>no selecciona tratamientos ni define pautas terapéuticas</strong>. Ingresa únicamente la dosis, frecuencia y concentración indicadas en una receta médica validada o en el folleto aprobado por el ISP del producto específico (la duración del tratamiento depende de la prescripción y la indicación clínica).
+                </p>
               </div>
             </div>
 
@@ -748,7 +752,7 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                   />
                   <div className="flex justify-between text-[10px] text-slate-400 mt-0.5">
                     <span>10 mg/kg/d</span>
-                    <span className="text-slate-500">Escala de apoyo: 10 a 90 mg/kg/d</span>
+                    <span className="text-slate-500">Escala numérica auxiliar: 10 a 90 mg/kg/d (no sugiere pauta clínica)</span>
                     <span>90 mg/kg/d</span>
                   </div>
                 </div>
@@ -1398,7 +1402,9 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                   className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800"
                 >
                   {VADEMECUM_DRUGS.map((d) => (
-                    <option key={d.id} value={d.id}>{d.name} ({d.commercialName})</option>
+                    <option key={d.id} value={d.id}>
+                      {d.name}{d.regulatoryVerified ? ` (${d.commercialName})` : ''}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -1411,7 +1417,9 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                   className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800"
                 >
                   {VADEMECUM_DRUGS.map((d) => (
-                    <option key={d.id} value={d.id}>{d.name} ({d.commercialName})</option>
+                    <option key={d.id} value={d.id}>
+                      {d.name}{d.regulatoryVerified ? ` (${d.commercialName})` : ''}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -1461,7 +1469,7 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Buscar principio activo o marca..."
+                  placeholder="Buscar principio activo, código ATC o familia..."
                   className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-hidden focus:ring-1 focus:ring-teal-500"
                 />
               </div>
@@ -1480,7 +1488,10 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                       }`}
                     >
                       <div className="font-bold">{d.name}</div>
-                      <div className="text-[11px] text-slate-500">{d.commercialName} · {d.family}</div>
+                      <div className="text-[11px] text-slate-500">
+                        {d.regulatoryVerified ? `${d.commercialName} · ` : ''}
+                        {d.family}
+                      </div>
                     </button>
                   );
                 })}
@@ -1501,7 +1512,9 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                 <h3 className="text-xl font-bold text-slate-900 font-display mt-0.5">
                   {selectedDrug.name}
                 </h3>
-                <span className="text-xs text-slate-500">Marcas referenciales (por verificar en ISP): {selectedDrug.commercialName}</span>
+                <span className="text-xs text-slate-500">
+                  Marcas comerciales: {selectedDrug.regulatoryVerified ? selectedDrug.commercialName : 'Por verificar'}
+                </span>
               </div>
 
               {vademecumNotice && (
@@ -1527,36 +1540,55 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                 </div>
 
                 {/* Chilean Regulatory Card */}
-                <div className="p-3 rounded-lg bg-amber-50/70 border border-amber-200/90 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-amber-200/60">
+                <div className="p-3 rounded-lg bg-amber-50/70 border border-amber-200/90 text-xs space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-amber-200/60">
                     <span className="font-bold text-amber-950 uppercase tracking-wide">
-                      Referencia Regulatoria (Por verificar en ISP / D.S. 466)
+                      Trazabilidad Regulatoria ({selectedDrug.regulatoryVerified ? 'Verificado' : 'Por verificar'})
                     </span>
                     <span className="font-mono text-[11px] font-semibold text-amber-900">
+                      Reg. ISP:{' '}
                       {selectedDrug.regulatoryVerified && selectedDrug.registroIsp
-                        ? `Reg. ISP: ${selectedDrug.registroIsp}`
-                        : `Reg. ISP: Por verificar${selectedDrug.registroIsp ? ` (Ref.: ${selectedDrug.registroIsp})` : ''}`}
+                        ? selectedDrug.registroIsp
+                        : 'Por verificar'}
                     </span>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
                     <div>
-                      <span className="text-slate-600 block text-[11px]">Condición de Venta (ref. por verificar):</span>
-                      <span className="font-bold text-slate-900">{selectedDrug.condicionVentaChile}</span>
+                      <span className="text-slate-600 block text-[11px]">Condición de Venta:</span>
+                      <span className="font-bold text-slate-900">
+                        {selectedDrug.regulatoryVerified ? selectedDrug.condicionVentaChile : 'Por verificar'}
+                      </span>
+                    </div>
+
+                    <div>
+                      <span className="text-slate-600 block text-[11px]">Cobertura GES:</span>
+                      <span className="font-bold text-slate-900">
+                        {selectedDrug.regulatoryVerified ? (selectedDrug.gesStatus ?? 'Por verificar') : 'Por verificar'}
+                      </span>
                     </div>
 
                     <div className="ml-auto flex items-center gap-1.5 bg-white border border-amber-300 px-2.5 py-1 rounded-md text-slate-800 font-semibold text-[11px]">
                       <span>
-                        Bioequivalencia / equivalencia terapéutica:{' '}
+                        Bioequivalencia:{' '}
                         <strong>
                           {selectedDrug.regulatoryVerified
                             ? selectedDrug.bioequivalenteIsp
                               ? 'Verificada'
-                              : 'No aplica'
+                              : 'Sin bioequivalencia verificada'
                             : 'Por verificar'}
                         </strong>
                       </span>
                     </div>
+                  </div>
+
+                  <div className="text-[11px] text-slate-700 pt-1 border-t border-amber-200/50">
+                    <span className="font-semibold">Fuente oficial y fecha de consulta: </span>
+                    {selectedDrug.regulatoryVerified &&
+                    selectedDrug.regulatorySourceUrl &&
+                    selectedDrug.regulatoryVerifiedAt
+                      ? `${selectedDrug.regulatorySourceName ? `${selectedDrug.regulatorySourceName} (${selectedDrug.regulatorySourceUrl})` : selectedDrug.regulatorySourceUrl} · ${selectedDrug.regulatoryVerifiedAt}`
+                      : 'Por verificar (consultar ispch.cl / minsal.cl / bcn.cl)'}
                   </div>
                 </div>
 

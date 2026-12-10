@@ -17,8 +17,8 @@ export const ANTIMICROBIALS_SHEETS: ISPDrugSheet[] = [
       'Infecciones odontogénicas agudas (abscesos dentoalveolares).',
       'Infecciones de piel y tejidos blandos causadas por gérmenes sensibles.',
     ],
-    posologyAdult: '500 mg a 1000 mg cada 8 horas vía oral, o 875 mg cada 12 horas. Duración estándar: 7 a 10 días.',
-    posologyPediatric: '50 a 90 mg/kg/día fraccionado cada 8 o 12 horas en suspensión oral según severidad de la infección.',
+    posologyAdult: 'Variable según indicación clínica, gravedad, foco infeccioso, función renal y presentación (adultos y niños ≥ 40 kg: revisar pauta autorizada en folleto ISP del producto específico, p. ej., Amoval F-5517/20). Duración dependiente del tipo de infección y respuesta clínica (Por verificar según prescripción y folleto del producto).',
+    posologyPediatric: 'En menores de 40 kg, la dosis en mg/kg/día y su fraccionamiento dependen de la indicación, gravedad, edad, función renal y presentación (p. ej., folleto ISP de referencia Amoval F-5517/20 contempla esquemas iniciales desde 20–40 mg/kg/día ajustables según cuadro y criterio médico). Pauta y duración exactas: Por verificar según prescripción médica y folleto ISP del producto específico.',
     contraindications: [
       'Hipersensibilidad a penicilinas, ampicilina o cefalosporinas.',
       'Antecedente de shock anafiláctico o angioedema previo a betalactámicos.',
@@ -36,10 +36,10 @@ export const ANTIMICROBIALS_SHEETS: ISPDrugSheet[] = [
         recommendation: 'Monitorear la piel del paciente si consume alopurinol crónico.',
       },
       {
-        drug: 'Anticonceptivos orales combinados',
+        drug: 'Anticonceptivos orales',
         severity: 'Leve',
-        clinicalEffect: 'Posible reducción en la circulación enterohepática de estrógenos con disminución teórica de eficacia.',
-        recommendation: 'Recomendar método de barrera adicional (preservativo) durante el tratamiento antibiótico.',
+        clinicalEffect: 'Según orientación oficial del NHS, la amoxicilina no reduce por sí sola la eficacia de los anticonceptivos orales; sin embargo, los vómitos o la diarrea intensa pueden afectar su absorción.',
+        recommendation: 'No se requiere método de barrera rutinario por el uso de amoxicilina. Si ocurren vómitos o diarrea intensa, seguir las instrucciones del envase del anticonceptivo o consultar a un médico o Químico Farmacéutico.',
       },
     ],
     adverseReactionsRAM: [
@@ -47,17 +47,17 @@ export const ANTIMICROBIALS_SHEETS: ISPDrugSheet[] = [
       { frequency: 'Alerta Grave RED-RAM', description: 'Reacciones anafilácticas potencialmente mortales (edema laríngeo, broncoespasmo, shock) y colitis pseudomembranosa por C. difficile.' },
     ],
     storageConditions: {
-      temperature: 'Comprimidos a menos de 25°C. Suspensiones reconstituidas: refrigerador (2°C a 8°C) por máximo 14 días.',
+      temperature: 'Polvo seco o comprimidos según rótulo del producto (habitualmente < 25°C). Suspensión reconstituida: verificar temperatura (refrigeración 2°C a 8°C o ambiente controlado según formulación) y plazo de descarte en el folleto ISP del producto específico (Por verificar según presentación).',
       isColdChain: false,
       lightProtection: false,
-      ispStandardNote: 'Desechar suspensiones reconstituidas no utilizadas pasados los 14 días.',
+      ispStandardNote: 'La estabilidad tras reconstitución varía según la especialidad farmacéutica: confirmar en el envase o folleto ISP del producto cuándo desechar el sobrante (Por verificar).',
     },
     tensDispensingRole: [
       'Exigir y retener la Receta Médica Retenida (RR) y archivarla por al menos 1 año conforme al D.S. N° 466 Art. 21 y condición de venta ISP.',
-      'Enfatizar al paciente la importancia de completar el tratamiento completo (7 a 10 días), aunque se sienta bien al tercer día, para evitar superbacterias resistentes.',
-      'Para jarabes y suspensiones infantiles, explicar cómo reconstituir con agua hervida fría hasta la marca indicada en el frasco.',
+      'Enfatizar al paciente la importancia de completar el tratamiento exactamente por los días indicados en la prescripción médica, aunque se sienta mejor antes, para reducir riesgo de fracaso terapéutico y resistencia bacteriana.',
+      'Para jarabes y suspensiones infantiles, explicar cómo reconstituir con el volumen de agua indicado hasta la marca de aforo del frasco, agitar antes de cada toma e indicar conservar y descartar según el folleto ISP del producto específico (Por verificar en rótulo).',
     ],
-    summaryPearl: 'Antibiótico betalactámico básico. Venta obligatoria bajo Receta Retenida (RR). La suspensión reconstituida dura 14 días en refrigerador.',
+    summaryPearl: 'Antibiótico betalactámico de amplio uso bajo Receta Retenida (RR). La posología, duración y conservación/descarte de la suspensión reconstituida dependen de la prescripción y del folleto ISP del producto específico (Por verificar).',
   },
   {
     id: 'amoxicilina-clavulanico',
@@ -113,10 +113,10 @@ export const ANTIMICROBIALS_SHEETS: ISPDrugSheet[] = [
       'Gastroenteritis bacteriana infecciosa severa (Salmonella, Shigella, Campylobacter, cólera).',
     ],
     posologyAdult: '500 mg a 750 mg cada 12 horas vía oral. Infecciones urinarias no complicadas: 250 a 500 mg cada 12 horas por 3 a 5 días.',
-    posologyPediatric: 'Contraindicado rutinariamente en niños y adolescentes por daño en cartílago de crecimiento, salvo en fibrosis quística o ántrax.',
+    posologyPediatric: 'No es primera línea en menores de 18 años por riesgo de artropatía y alteración del cartílago articular; cualquier uso sistémico requiere evaluación estricta riesgo-beneficio por especialista. Folletos ISP de presentaciones específicas (p. ej., solución inyectable) contemplan indicaciones pediátricas restringidas (ITU complicada/pielonefritis por E. coli, exacerbaciones pulmonares por P. aeruginosa en fibrosis quística y ántrax por inhalación), mientras que las formas oftálmicas tienen indicaciones propias; no extrapolar entre vías ni presentaciones (para el producto oral del catálogo: Por verificar en folleto ISP vigente).',
     contraindications: [
       'Antecedente de tendinitis o rotura de tendón asociada al uso de quinolonas.',
-      'Embarazo, lactancia y menores de 18 años.',
+      'Embarazo y lactancia; en menores de 18 años evitar uso sistémico rutinario por riesgo articular (restringido a indicaciones específicas autorizadas bajo evaluación especialista riesgo-beneficio según presentación y folleto ISP).',
       'Miastenia gravis (agravamiento severo de debilidad muscular).',
       'Pacientes con aneurisma aórtico o factores de riesgo de disección.',
     ],
@@ -332,8 +332,8 @@ export const ANTIMICROBIALS_SHEETS: ISPDrugSheet[] = [
       {
         drug: 'Acenocumarol / Warfarina',
         severity: 'Alta',
-        clinicalEffect: 'Inhibición del aclaramiento de anticoagulantes cumarínicos con disparo súbito del INR y riesgo de hemorragia mortal.',
-        recommendation: 'Reducir dosis de anticoagulante y chequear INR a las 48-72h.',
+        clinicalEffect: 'Puede aumentar el efecto anticoagulante y elevar el INR con riesgo hemorrágico.',
+        recommendation: 'Indicar al paciente que avise a su equipo tratante al iniciar o finalizar cotrimoxazol para que defina el control de INR y eventual ajuste médico (no modificar dosis por cuenta propia).',
       },
       {
         drug: 'IECA / Espironolactona',
@@ -509,8 +509,8 @@ export const ANTIMICROBIALS_SHEETS: ISPDrugSheet[] = [
       {
         drug: 'Acenocumarol / Warfarina',
         severity: 'Alta',
-        clinicalEffect: 'Inhibición potente de CYP2C9 aumentando drásticamente la anticoagulación con hemorragias graves.',
-        recommendation: 'Monitorear INR y reducir la dosis del anticoagulante.',
+        clinicalEffect: 'Puede aumentar significativamente el efecto anticoagulante y el INR con riesgo de sangrado.',
+        recommendation: 'Indicar al paciente que informe a su equipo tratante al iniciar fluconazol para que defina el monitoreo de INR y eventual ajuste según protocolo.',
       },
     ],
     adverseReactionsRAM: [

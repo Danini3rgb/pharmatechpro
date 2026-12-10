@@ -188,10 +188,15 @@ export interface DrugItem {
   storage: string;
   blackBoxWarning?: string;
   majorInteractionsWith: string[];
-  condicionVentaChile: 'Venta Directa (VD)' | 'Receta Médica (R)' | 'Receta Retenida (RR)' | 'Receta Cheque (RCh)';
+  condicionVentaChile: 'Venta Directa (VD)' | 'Receta Médica (R)' | 'Receta Retenida (RR)' | 'Receta Cheque (RCh)' | 'Por verificar';
   bioequivalenteIsp: boolean;
   bioequivalenteStatus?: 'Por verificar' | 'Verificado';
+  gesStatus?: 'Por verificar' | 'Verificado' | 'No aplica';
   regulatoryVerified?: boolean;
+  regulatoryVerificationStatus?: 'por_verificar' | 'verificado';
+  regulatorySourceName?: string;
+  regulatorySourceUrl?: string;
+  regulatoryVerifiedAt?: string;
   registroIsp?: string;
 }
 

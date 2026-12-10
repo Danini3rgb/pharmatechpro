@@ -1,5 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { ISPDrugSheet } from '../types/ispDrugSheet';
+import {
+  ISPDrugSheet,
+  getDrugSheetRegulatoryDisplay,
+  isProductRegulatoryVerified,
+  normalizeDrugSheetRegulatoryTraceability,
+} from '../types/ispDrugSheet';
 import { ISP_ESSENTIAL_DRUGS } from '../data/ispEssentialDrugs';
 import { ISPDrugDetailModal } from './ISPDrugDetailModal';
 import {
@@ -27,14 +32,16 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
 }) => {
   const { isSubscribed, isMasterAdmin, openSubscriptionModal } = useSubscription();
 
-  // Solo conservar fichas personalizadas que cuenten con verificación oficial por producto
+  // Solo conservar fichas personalizadas que cuenten con verificación oficial directa y fecha de consulta
   const [customSheets] = useState<ISPDrugSheet[]>(() => {
     try {
       const saved = localStorage.getItem('pharmatech_isp_custom_sheets');
       if (!saved) return [];
       const parsed = JSON.parse(saved);
       return Array.isArray(parsed)
-        ? parsed.filter((s: ISPDrugSheet) => s && s.regulatoryVerificationStatus === 'verificado')
+        ? parsed
+            .filter((s: ISPDrugSheet) => isProductRegulatoryVerified(s))
+            .map((s: ISPDrugSheet) => normalizeDrugSheetRegulatoryTraceability(s))
         : [];
     } catch {
       return [];
@@ -79,11 +86,12 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
   // Filtered sheets
   const filteredSheets = useMemo(() => {
     return allSheets.filter((sheet) => {
+      const isVerified = isProductRegulatoryVerified(sheet);
       const q = searchTerm.toLowerCase().trim();
       const matchesSearch =
         !q ||
         sheet.dci.toLowerCase().includes(q) ||
-        sheet.tradeNamesChile.some((name) => name.toLowerCase().includes(q)) ||
+        (isVerified && sheet.tradeNamesChile.some((name) => name.toLowerCase().includes(q))) ||
         sheet.pharmacologicalClass.toLowerCase().includes(q) ||
         sheet.atcCode.toLowerCase().includes(q) ||
         sheet.therapeuticIndications.some((ind) => ind.toLowerCase().includes(q));
@@ -91,28 +99,29 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
       if (!matchesSearch) return false;
 
       if (selectedFilter === 'VD') {
-        return sheet.saleCondition === 'Venta Directa (VD)';
+        return isVerified && sheet.saleCondition === 'Venta Directa (VD)';
       }
       if (selectedFilter === 'R') {
-        return sheet.saleCondition === 'Receta Médica Simple (R)';
+        return isVerified && sheet.saleCondition === 'Receta Médica Simple (R)';
       }
       if (selectedFilter === 'RR') {
-        return sheet.saleCondition === 'Receta Médica Retenida (RR)';
+        return isVerified && sheet.saleCondition === 'Receta Médica Retenida (RR)';
       }
       if (selectedFilter === 'RR-CS') {
         return (
-          sheet.saleCondition === 'Receta Médica Retenida con Control de Saldo (RR-CS)' ||
-          sheet.saleCondition === 'Receta Cheque (RCh)'
+          isVerified &&
+          (sheet.saleCondition === 'Receta Médica Retenida con Control de Saldo (RR-CS)' ||
+            sheet.saleCondition === 'Receta Cheque (RCh)')
         );
       }
       if (selectedFilter === 'cold-chain') {
         return sheet.storageConditions.isColdChain;
       }
       if (selectedFilter === 'bioequivalent') {
-        return sheet.regulatoryVerificationStatus === 'verificado' && sheet.isBioequivalent;
+        return isVerified && sheet.isBioequivalent;
       }
       if (selectedFilter === 'ges') {
-        return sheet.isGesAuge;
+        return isVerified && sheet.isGesAuge;
       }
       if (selectedFilter === 'ai-generated') {
         return sheet.generatedByAI === true;
@@ -289,7 +298,7 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Buscar por DCI, marca chilena, familia o indicación..."
+              placeholder="Buscar por DCI, código ATC, familia o indicación..."
               className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition-all bg-white"
             />
             {searchTerm && (
@@ -328,7 +337,7 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
                 : 'bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50'
             }`}
           >
-            🟢 Venta Directa (VD)
+            🟢 Venta Directa (Por verificar)
           </button>
           <button
             onClick={() => setSelectedFilter('R')}
@@ -338,7 +347,7 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
                 : 'bg-white text-blue-800 border border-blue-200 hover:bg-blue-50'
             }`}
           >
-            🔵 Receta Simple (R)
+            🔵 Receta Simple (Por verificar)
           </button>
           <button
             onClick={() => setSelectedFilter('RR')}
@@ -348,7 +357,7 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
                 : 'bg-white text-amber-800 border border-amber-200 hover:bg-amber-50'
             }`}
           >
-            🟠 Receta Retenida (RR)
+            🟠 Receta Retenida (Por verificar)
           </button>
           <button
             onClick={() => setSelectedFilter('RR-CS')}
@@ -358,7 +367,7 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
                 : 'bg-white text-purple-800 border border-purple-200 hover:bg-purple-50'
             }`}
           >
-            🟣 Psicotrópicos D.S. 405
+            🟣 Controlados D.S. 404/405 (Por verificar)
           </button>
           <button
             onClick={() => setSelectedFilter('cold-chain')}
@@ -388,7 +397,7 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
                 : 'bg-white text-teal-800 border border-teal-200 hover:bg-teal-50'
             }`}
           >
-            🏥 Ref. GES (Por verificar)
+            🏥 Cobertura GES (Por verificar)
           </button>
           {customSheets.length > 0 && (
             <button
@@ -451,13 +460,23 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
           </div>
           <div className="space-y-1">
             <h4 className="font-bold text-slate-900 text-base">
-              {selectedFilter === 'bioequivalent'
-                ? 'Sin registros con bioequivalencia verificada por producto'
+              {selectedFilter === 'VD' ||
+              selectedFilter === 'R' ||
+              selectedFilter === 'RR' ||
+              selectedFilter === 'RR-CS' ||
+              selectedFilter === 'bioequivalent' ||
+              selectedFilter === 'ges'
+                ? 'Sin registros con verificación oficial directa para este filtro'
                 : 'No se encontraron medicamentos con los filtros actuales'}
             </h4>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              {selectedFilter === 'bioequivalent'
-                ? 'En este material educativo independiente la bioequivalencia figura como «Por verificar» hasta contar con consulta oficial por producto en el ISP.'
+              {selectedFilter === 'VD' ||
+              selectedFilter === 'R' ||
+              selectedFilter === 'RR' ||
+              selectedFilter === 'RR-CS' ||
+              selectedFilter === 'bioequivalent' ||
+              selectedFilter === 'ges'
+                ? 'En este material educativo independiente, la condición de venta, el registro ISP, las marcas, la cobertura GES y la bioequivalencia figuran como «Por verificar» mientras cada producto no cuente con fuente oficial directa y fecha de consulta registradas (ispch.cl / minsal.cl / bcn.cl).'
                 : 'Intenta con otro término de búsqueda en el catálogo educativo curado. La generación automática está pausada hasta contar con respaldo oficial por producto.'}
             </p>
           </div>
@@ -465,7 +484,7 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredSheets.map((sheet) => {
-            const isVerified = sheet.regulatoryVerificationStatus === 'verificado';
+            const reg = getDrugSheetRegulatoryDisplay(sheet);
             return (
             <div
               key={sheet.id}
@@ -476,30 +495,26 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
                 {/* Badges Strip */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
-                    className={`px-2 py-0.5 rounded-md text-3xs font-bold border ${getConditionColor(
-                      sheet.saleCondition
-                    )}`}
+                    className={`px-2 py-0.5 rounded-md text-3xs font-bold border ${
+                      reg.isVerified
+                        ? getConditionColor(sheet.saleCondition)
+                        : 'bg-slate-100 text-slate-700 border-slate-300'
+                    }`}
                   >
-                    {isVerified ? sheet.saleCondition : `Ref. ${sheet.saleCondition} · Por verificar`}
+                    Condición de venta: {reg.saleCondition}
                   </span>
 
                   <span className="px-2 py-0.5 rounded-md text-3xs font-bold bg-slate-100 text-slate-700 border border-slate-300">
-                    {isVerified
-                      ? sheet.isBioequivalent
-                        ? 'Bioequivalencia verificada'
-                        : 'Sin bioequivalencia verificada'
-                      : 'Bioequivalencia: Por verificar'}
+                    Bioequivalencia: {reg.bioequivalence}
+                  </span>
+
+                  <span className="px-1.5 py-0.5 rounded-md text-3xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                    Cobertura GES: {reg.gesCoverage}
                   </span>
 
                   {sheet.storageConditions.isColdChain && (
                     <span className="px-1.5 py-0.5 rounded-md text-3xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 flex items-center gap-1">
                       <ThermometerSnowflake className="w-3 h-3 text-sky-600" /> 2-8°C
-                    </span>
-                  )}
-
-                  {sheet.isGesAuge && (
-                    <span className="px-1.5 py-0.5 rounded-md text-3xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                      {isVerified ? 'GES' : 'GES: Por verificar'}
                     </span>
                   )}
 
@@ -516,17 +531,25 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
                     {sheet.dci}
                   </h3>
                   <p className="text-2xs text-slate-500 font-mono mt-0.5">
-                    ATC: {sheet.atcCode} · {isVerified ? `Reg. ISP: ${sheet.ispRegistration}` : `Reg. ISP: Por verificar (Ref.: ${sheet.ispRegistration})`}
+                    ATC: {sheet.atcCode} · Reg. ISP: {reg.ispRegistration}
                   </p>
                   <p className="text-xs text-teal-900 font-medium mt-1">
                     {sheet.pharmacologicalClass}
                   </p>
                 </div>
 
-                {/* Brands in Chile */}
+                {/* Traceability & Brands */}
                 <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-100 text-2xs space-y-1">
-                  <span className="font-semibold text-slate-600">Marcas referenciales (por verificar en ISP):</span>
-                  <p className="text-slate-800 line-clamp-1">{sheet.tradeNamesChile.join(', ')}</p>
+                  <div>
+                    <span className="font-semibold text-slate-600">Marcas comerciales: </span>
+                    <span className="text-slate-800">{reg.tradeNames}</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-600">Fuente y fecha de consulta: </span>
+                    <span className="text-slate-700">
+                      {reg.isVerified ? `${reg.sourceLabel} · ${reg.verifiedAt}` : 'Por verificar'}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Summary Pearl */}

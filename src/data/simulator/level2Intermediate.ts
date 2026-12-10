@@ -563,7 +563,7 @@ export const LEVEL_2_QUESTIONS: ProgressiveCaseQuestion[] = [
     ],
     hint: 'Los productos refrigerados que salen del establecimiento pierden la custodia de temperatura y JAMÁS pueden ser reincorporados a la venta.',
     explanation: {
-      clinical: 'Las insulinas expuestas a temperatura corporal (37°C) durante horas sufren degradación proteica y formación de fibrillas que anulan su acción biológica.',
+      clinical: 'La exposición a calor (como la temperatura corporal) o la pérdida de custodia térmica fuera de las condiciones especificadas por el fabricante compromete la estabilidad y acción de la insulina, por lo que no puede garantizarse su potencia.',
       technical: 'La trazabilidad de la cadena de frío se rompe en el instante en que el producto sale del control verificado del establecimiento.',
       chileanNormative: 'La reglamentación sanitaria chilena y el D.S. 466 prohíben estrictamente el reingreso a la venta de productos farmacéuticos dispensados, con especial rigor en aquellos sujetos a conservación en frío.',
       risksSummary: 'Si esa pluma se revende a otro paciente con diabetes, este sufrirá hiperglicemias descontroladas o cetoacidosis creyendo que está administrándose insulina activa.',

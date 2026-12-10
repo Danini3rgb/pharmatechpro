@@ -62,7 +62,7 @@ export const TECHNICAL_GLOSSARY: GlossaryTerm[] = [
     category: 'Farmacología',
     shortDef: 'Rango de concentraciones plasmáticas comprendido entre la dosis mínima eficaz y la dosis mínima tóxica.',
     fullDef: 'Espacio de seguridad farmacológica. Fármacos de "estrecho margen terapéutico" (NTI - Narrow Therapeutic Index) requieren monitorización rigurosa de niveles plasmáticos porque pequeñas variaciones de dosis pueden provocar toxicidad severa o ineficacia.',
-    clinicalExample: 'Digoxina (0.5 a 2.0 ng/mL), Litio (0.6 a 1.2 mEq/L) y Fenitoína poseen estrecho margen y riesgo de toxicidad mortal ante errores posológicos.',
+    clinicalExample: 'Digoxina (margen terapéutico estrecho interpretado según indicación y protocolo clínico), Litio (0.6 a 1.2 mEq/L) y Fenitoína poseen estrecho margen y riesgo de toxicidad mortal ante errores posológicos.',
     regulatoryRef: 'Guía de Medicamentos de Alto Riesgo ISMP / MINSAL',
     tensRole: 'Doble chequeo riguroso en la preparación y dispensación de fármacos NTI; jamás alterar miligramos ni presentaciones.',
     tags: ['toxicidad', 'dosis', 'seguridad', 'monitorización']

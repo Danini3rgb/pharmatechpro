@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import { ISPDrugSheet } from '../types/ispDrugSheet';
+import { ISPDrugSheet, getDrugSheetRegulatoryDisplay } from '../types/ispDrugSheet';
 
 /**
  * Generador de Fichas Educativas de Medicamentos en Formato PDF
@@ -26,21 +26,11 @@ export function cleanPdfText(text: string | undefined | null): string {
  * Genera y descarga directamente un archivo PDF educativo listo para imprimir.
  */
 export function generateDrugSheetPDF(sheet: ISPDrugSheet): void {
-  const isVerified = sheet.regulatoryVerificationStatus === 'verificado';
-  const regText = isVerified ? sheet.ispRegistration : `Por verificar (Ref.: ${sheet.ispRegistration})`;
-  const saleText = isVerified ? sheet.saleCondition : `Ref. ${sheet.saleCondition} (Por verificar)`;
-  const bioeqText = isVerified
-    ? sheet.isBioequivalent
-      ? 'Verificada (Franja Amarilla)'
-      : 'Sin bioequivalencia verificada'
-    : 'Por verificar';
-  const gesText = isVerified
-    ? sheet.isGesAuge
-      ? 'Canasta GES / AUGE'
-      : 'Dispensacion Regular'
-    : sheet.isGesAuge
-      ? 'GES: Por verificar'
-      : 'Por verificar';
+  const reg = getDrugSheetRegulatoryDisplay(sheet);
+  const regText = reg.ispRegistration;
+  const saleText = reg.saleCondition;
+  const bioeqText = reg.bioequivalence;
+  const gesText = reg.gesCoverage;
 
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -112,15 +102,15 @@ export function generateDrugSheetPDF(sheet: ISPDrugSheet): void {
   doc.setTextColor(255, 255, 255);
   doc.text(`Emision: ${nowFormatted}`, pageWidth - margin - 4, y + 6, { align: 'right' });
   doc.text('Material no oficial', pageWidth - margin - 4, y + 11, { align: 'right' });
-  doc.text(`Reg. ISP: ${isVerified ? cleanPdfText(sheet.ispRegistration) : 'Por verificar'}`, pageWidth - margin - 4, y + 16, { align: 'right' });
+  doc.text(`Reg. ISP: ${cleanPdfText(regText)}`, pageWidth - margin - 4, y + 16, { align: 'right' });
 
   y += 30;
 
-  // --- 1. CLASIFICACION REFERENCIAL Y FARMACOLOGICA ---
+  // --- 1. CLASIFICACION REFERENCIAL Y TRAZABILIDAD ---
   doc.setFillColor(241, 245, 249);
-  doc.roundedRect(margin, y, contentWidth, 30, 2, 2, 'F');
+  doc.roundedRect(margin, y, contentWidth, 35, 2, 2, 'F');
   doc.setDrawColor(203, 213, 225);
-  doc.roundedRect(margin, y, contentWidth, 30, 2, 2, 'D');
+  doc.roundedRect(margin, y, contentWidth, 35, 2, 2, 'D');
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
@@ -152,50 +142,59 @@ export function generateDrugSheetPDF(sheet: ISPDrugSheet): void {
 
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(100, 116, 139);
-  doc.text('MARCAS REF. (POR VERIFICAR):', margin + 4, y + 25);
+  doc.text('MARCAS COMERCIALES:', margin + 4, y + 25);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(15, 23, 42);
-  const tradeNames = cleanPdfText(sheet.tradeNamesChile.join(', '));
-  const tradeLines = doc.splitTextToSize(tradeNames, contentWidth - 58);
-  doc.text(tradeLines[0] || '', margin + 58, y + 25);
+  const tradeLines = doc.splitTextToSize(cleanPdfText(reg.tradeNames), contentWidth - 45);
+  doc.text(tradeLines[0] || '', margin + 44, y + 25);
 
-  y += 34;
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(100, 116, 139);
+  doc.text('FUENTE Y FECHA CONSULTA:', margin + 4, y + 31);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(15, 23, 42);
+  const sourceSummary = reg.isVerified ? `${reg.sourceLabel} (${reg.verifiedAt})` : 'Por verificar';
+  const sourceLines = doc.splitTextToSize(cleanPdfText(sourceSummary), contentWidth - 52);
+  doc.text(sourceLines[0] || '', margin + 50, y + 31);
 
-  // --- SELLOS REFERENCIALES (Condicion de Venta, Bioequivalencia, GES) ---
+  y += 39;
+
+  // --- SELLOS DE TRAZABILIDAD (Condicion de Venta, Bioequivalencia, GES) ---
   const badgeY = y;
   const badgeH = 10;
 
-  // Badge 1: Condición de Venta (Referencial)
-  doc.setFillColor(254, 243, 199);
-  doc.setDrawColor(245, 158, 11);
-  doc.roundedRect(margin, badgeY, 68, badgeH, 1.5, 1.5, 'FD');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(6.8);
-  doc.setTextColor(146, 64, 14);
-  doc.text('CONDICION DE VENTA (REF.):', margin + 2, badgeY + 4);
-  doc.setFontSize(7);
-  doc.text(cleanPdfText(saleText).substring(0, 40), margin + 2, badgeY + 8);
-
-  // Badge 2: Bioequivalencia (Por verificar cuando no hay fuente oficial por producto)
+  // Badge 1: Condición de Venta
   doc.setFillColor(241, 245, 249);
   doc.setDrawColor(148, 163, 184);
-  doc.roundedRect(margin + 71, badgeY, 54, badgeH, 1.5, 1.5, 'FD');
+  doc.roundedRect(margin, badgeY, 64, badgeH, 1.5, 1.5, 'FD');
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(6.8);
   doc.setTextColor(51, 65, 85);
-  doc.text('BIOEQUIVALENCIA:', margin + 73, badgeY + 4);
+  doc.text('CONDICION DE VENTA:', margin + 2, badgeY + 4);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
-  doc.text(cleanPdfText(bioeqText), margin + 73, badgeY + 8);
+  doc.text(cleanPdfText(saleText).substring(0, 38), margin + 2, badgeY + 8);
 
-  // Badge 3: Cobertura GES (Referencial)
+  // Badge 2: Bioequivalencia
+  doc.setFillColor(241, 245, 249);
+  doc.setDrawColor(148, 163, 184);
+  doc.roundedRect(margin + 67, badgeY, 58, badgeH, 1.5, 1.5, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.8);
+  doc.setTextColor(51, 65, 85);
+  doc.text('BIOEQUIVALENCIA:', margin + 69, badgeY + 4);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.text(cleanPdfText(bioeqText), margin + 69, badgeY + 8);
+
+  // Badge 3: Cobertura GES
   doc.setFillColor(239, 246, 255);
   doc.setDrawColor(59, 130, 246);
   doc.roundedRect(margin + 128, badgeY, contentWidth - 128, badgeH, 1.5, 1.5, 'FD');
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(6.8);
   doc.setTextColor(30, 64, 175);
-  doc.text('COBERTURA GES (REF.):', margin + 130, badgeY + 4);
+  doc.text('COBERTURA GES:', margin + 130, badgeY + 4);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.text(cleanPdfText(gesText), margin + 130, badgeY + 8);
@@ -410,6 +409,27 @@ export function generateDrugSheetPDF(sheet: ISPDrugSheet): void {
 
   y += 14;
 
+  if (sheet.clinicalReferenceSources && sheet.clinicalReferenceSources.length > 0) {
+    checkPageBreak(16);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(51, 65, 85);
+    doc.text('FUENTES CLINICAS Y ALERTAS CONSULTADAS (MATERIAL EDUCATIVO):', margin, y + 3);
+    y += 5.5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    sheet.clinicalReferenceSources.forEach((src) => {
+      const refLines = doc.splitTextToSize(
+        `- ${cleanPdfText(src.name)}: ${cleanPdfText(src.url)} (Consulta: ${cleanPdfText(src.consultedAt)})`,
+        contentWidth - 2
+      );
+      checkPageBreak(refLines.length * 3.2 + 2);
+      doc.text(refLines, margin + 2, y);
+      y += refLines.length * 3.2;
+    });
+    y += 3;
+  }
+
   // --- 9. AVISO EDUCATIVO Y VERIFICACION EN FUENTE OFICIAL ---
   checkPageBreak(22);
   y = Math.max(y, pageHeight - margin - 20);
@@ -444,21 +464,11 @@ export function generateDrugSheetPDF(sheet: ISPDrugSheet): void {
  * Retorna el documento HTML estructurado para vista previa y renderizado de impresión A4.
  */
 export function getDrugSheetPrintHtml(sheet: ISPDrugSheet): string {
-  const isVerified = sheet.regulatoryVerificationStatus === 'verificado';
-  const regText = isVerified ? sheet.ispRegistration : `Por verificar (Ref.: ${sheet.ispRegistration})`;
-  const saleText = isVerified ? sheet.saleCondition : `Ref. ${sheet.saleCondition} (Por verificar)`;
-  const bioeqText = isVerified
-    ? sheet.isBioequivalent
-      ? 'Verificada (Franja Amarilla)'
-      : 'Sin bioequivalencia verificada'
-    : 'Por verificar';
-  const gesText = isVerified
-    ? sheet.isGesAuge
-      ? 'Cobertura GES / AUGE / APS'
-      : 'Dispensación Regular'
-    : sheet.isGesAuge
-      ? 'GES: Por verificar'
-      : 'Cobertura GES: Por verificar';
+  const reg = getDrugSheetRegulatoryDisplay(sheet);
+  const regText = reg.ispRegistration;
+  const saleText = reg.saleCondition;
+  const bioeqText = reg.bioequivalence;
+  const gesText = reg.gesCoverage;
 
   return `
 <!DOCTYPE html>
@@ -677,15 +687,15 @@ export function getDrugSheetPrintHtml(sheet: ISPDrugSheet): string {
     </div>
     <div class="meta-box">
       <div><strong>Emisión:</strong> ${new Date().toLocaleDateString('es-CL')}</div>
-      <div><strong>Reg. ISP:</strong> ${isVerified ? sheet.ispRegistration : 'Por verificar'}</div>
-      <div><strong>Estado:</strong> Material no oficial</div>
+      <div><strong>Reg. ISP:</strong> ${regText}</div>
+      <div><strong>Estado:</strong> Material no oficial (${reg.statusLabel})</div>
     </div>
   </div>
 
   <div class="badge-strip">
-    <span class="badge badge-sale">Condición (ref.): ${saleText}</span>
+    <span class="badge" style="background:#f1f5f9;color:#334155;border:1px solid #94a3b8;">Condición de Venta: ${saleText}</span>
     <span class="badge" style="background:#f1f5f9;color:#334155;border:1px solid #94a3b8;">Bioequivalencia: ${bioeqText}</span>
-    <span class="badge badge-ges">${gesText}</span>
+    <span class="badge badge-ges">Cobertura GES: ${gesText}</span>
     ${sheet.storageConditions.isColdChain ? '<span class="badge badge-cold">❄ CADENA DE FRÍO (2°C - 8°C)</span>' : ''}
   </div>
 
@@ -695,8 +705,17 @@ export function getDrugSheetPrintHtml(sheet: ISPDrugSheet): string {
       <div><span class="label">Código ATC:</span> ${sheet.atcCode}</div>
       <div><span class="label">Registro Sanitario ISP:</span> ${regText}</div>
       <div><span class="label">Clase Farmacológica:</span> ${sheet.pharmacologicalClass}</div>
-      <div><span class="label">Marco Legal Ref.:</span> ${sheet.regulatoryLegalBasis}</div>
-      <div style="grid-column: 1 / -1;"><span class="label">Marcas referenciales (por verificar en ISP):</span> ${sheet.tradeNamesChile.join(', ')}</div>
+      <div><span class="label">Marco Normativo:</span> ${reg.legalBasis}</div>
+      <div style="grid-column: 1 / -1;"><span class="label">Marcas comerciales:</span> ${reg.tradeNames}</div>
+      <div><span class="label">Fuente Oficial del Producto:</span> ${reg.sourceLabel}</div>
+      <div><span class="label">Fecha de Consulta:</span> ${reg.verifiedAt}</div>
+      ${
+        sheet.clinicalReferenceSources && sheet.clinicalReferenceSources.length > 0
+          ? `<div style="grid-column: 1 / -1; margin-top: 2px;"><span class="label">Fuentes Clínicas Consultadas (Educativo):</span> ${sheet.clinicalReferenceSources
+              .map((s) => `${s.name} (${s.url} · ${s.consultedAt})`)
+              .join(' | ')}</div>`
+          : ''
+      }
     </div>
   </div>
 

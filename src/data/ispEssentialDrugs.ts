@@ -1,4 +1,8 @@
-import { ISPDrugSheet } from '../types/ispDrugSheet';
+import {
+  ISPDrugSheet,
+  isProductRegulatoryVerified,
+  normalizeDrugSheetRegulatoryTraceability,
+} from '../types/ispDrugSheet';
 import { ALL_MODULAR_DRUG_SHEETS } from './drugSheets';
 
 /**
@@ -50,8 +54,8 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
       {
         "drug": "Acenocumarol / Warfarina",
         "severity": "Moderada",
-        "clinicalEffect": "El uso crónico de paracetamol (>2 g/día por más de 5 días) puede potenciar el efecto anticoagulante elevando el INR.",
-        "recommendation": "Monitorear INR con mayor frecuencia si el paciente anticoagulado requiere paracetamol continuo."
+        "clinicalEffect": "El uso frecuente o prolongado de paracetamol puede asociarse a elevación del INR en algunos pacientes anticoagulados.",
+        "recommendation": "Orientar al paciente a informar a su equipo tratante si requiere paracetamol continuo para que evalúe el monitoreo de INR."
       }
     ],
     "adverseReactionsRAM": [
@@ -125,8 +129,8 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
       {
         "drug": "Acenocumarol / Warfarina / Anticoagulantes orales",
         "severity": "Alta",
-        "clinicalEffect": "Inhibición de la agregación plaquetaria sumada a daño en mucosa gástrica; cuadruplica el riesgo de hemorragia digestiva severa.",
-        "recommendation": "Contraindicado salvo indicación médica expresa y monitoreo estrecho."
+        "clinicalEffect": "Aumenta el riesgo de hemorragia gastrointestinal al combinar efectos sobre plaquetas, mucosa gástrica y coagulación.",
+        "recommendation": "Evitar automedicación con AINEs; cualquier uso conjunto requiere indicación y supervisión médica expresa."
       }
     ],
     "adverseReactionsRAM": [
@@ -742,8 +746,8 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
       "Infecciones respiratorias bajas no complicadas",
       "Erradicación de Helicobacter pylori en terapia triple"
     ],
-    "posologyAdult": "500 mg a 1000 mg cada 8 horas o 875 mg cada 12 horas vía oral por 7 a 10 días.",
-    "posologyPediatric": "50 a 90 mg/kg/día fraccionado cada 8 o 12 horas. Respetar estrictamente los días de tratamiento indicados.",
+    "posologyAdult": "Variable según indicación clínica, gravedad, foco infeccioso, función renal y presentación (adultos y niños ≥ 40 kg: revisar pauta autorizada en folleto ISP del producto específico, p. ej., Amoval F-5517/20). Duración dependiente del tipo de infección y respuesta clínica (Por verificar según prescripción y folleto del producto).",
+    "posologyPediatric": "En menores de 40 kg, la dosis en mg/kg/día y su fraccionamiento dependen de la indicación, gravedad, edad, función renal y presentación (p. ej., folleto ISP de referencia Amoval F-5517/20 contempla esquemas iniciales desde 20–40 mg/kg/día ajustables según cuadro y criterio médico). Pauta y duración exactas: Por verificar según prescripción médica y folleto ISP del producto específico.",
     "contraindications": [
       "Hipersensibilidad confirmada a penicilinas o betalactámicos (riesgo de anafilaxia)",
       "Mononucleosis infecciosa (riesgo muy elevado de exantema maculopapular difuso)"
@@ -764,6 +768,12 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
         "severity": "Moderada",
         "clinicalEffect": "Aumento significativo de la incidencia de erupciones cutáneas eritematosas.",
         "recommendation": "Informar al paciente sobre posibles sarpullidos."
+      },
+      {
+        "drug": "Anticonceptivos orales",
+        "severity": "Leve",
+        "clinicalEffect": "Según orientación oficial del NHS, la amoxicilina no reduce por sí sola la eficacia de los anticonceptivos orales; sin embargo, los vómitos o la diarrea intensa pueden afectar su absorción.",
+        "recommendation": "No se requiere método de barrera rutinario por el uso de amoxicilina. Si ocurren vómitos o diarrea intensa, seguir las instrucciones del envase del anticonceptivo o consultar a un médico o Químico Farmacéutico."
       }
     ],
     "adverseReactionsRAM": [
@@ -781,17 +791,17 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
       }
     ],
     "storageConditions": {
-      "temperature": "Polvo seco <25°C. Tras reconstituir suspensión: refrigerar 2°C a 8°C (descartar a los 7-14 días).",
+      "temperature": "Polvo seco según rótulo del producto (habitualmente <25°C). Suspensión reconstituida: verificar temperatura (refrigeración 2°C a 8°C o ambiente controlado según formulación) y plazo de descarte en el folleto ISP del producto específico (Por verificar según presentación).",
       "isColdChain": false,
       "lightProtection": false,
-      "ispStandardNote": "Norma Técnica N° 147."
+      "ispStandardNote": "Norma Técnica N° 147. La vigencia y conservación tras reconstitución varían según la especialidad farmacéutica (Por verificar en folleto ISP)."
     },
     "tensDispensingRole": [
       "Retener obligatoriamente la receta médica original y archivarla según el D.S. 466.",
-      "Recomendar completar los días prescritos aunque el paciente se sienta bien para evitar resistencia bacteriana.",
-      "En suspensiones pediátricas, instruir a los padres sobre el volumen exacto de agua hervida fría para reconstituir y agitar siempre antes de cada toma."
+      "Recomendar completar los días exactamente prescritos aunque el paciente se sienta bien antes, para evitar fracaso terapéutico y resistencia bacteriana.",
+      "En suspensiones pediátricas, instruir a los padres sobre el volumen exacto de agua indicado para reconstituir hasta la marca de aforo, agitar antes de cada toma y conservar/desechar según el folleto ISP del producto específico (Por verificar en rótulo)."
     ],
-    "summaryPearl": "Antibiótico de 1ª línea en Chile; la suspensión pediátrica reconstituida debe refrigerarse y agitarse enérgicamente antes de dosificar."
+    "summaryPearl": "Antibiótico de amplio uso bajo Receta Retenida (RR); posología, duración y conservación/descarte de la suspensión reconstituida dependen de la prescripción y del folleto ISP del producto específico (Por verificar)."
   },
   {
     "id": "amoxicilina-clavulanico",
@@ -1003,11 +1013,11 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
       "Gastroenteritis bacteriana grave por Salmonella o Shigella"
     ],
     "posologyAdult": "500 mg cada 12 horas vía oral por 7 a 14 días (o 250 mg c/12h en ITU no complicada).",
-    "posologyPediatric": "Contraindicado en pediatría ambulatoria salvo fibrosis quística o indicación infectológica estricta.",
+    "posologyPediatric": "No es primera línea en menores de 18 años por riesgo de artropatía y lesión del cartílago articular; su uso sistémico requiere evaluación estricta riesgo-beneficio por especialista. Folletos ISP de presentaciones específicas (p. ej., solución inyectable) contemplan indicaciones pediátricas restringidas (ITU complicada/pielonefritis por E. coli, exacerbaciones pulmonares por P. aeruginosa en fibrosis quística y ántrax por inhalación), mientras que las formas oftálmicas tienen indicaciones propias; no extrapolar entre vías ni presentaciones (pauta oral/específica para el producto del catálogo: Por verificar en folleto ISP vigente).",
     "contraindications": [
       "Antecedente de tendinitis o rotura tendinosa por fluoroquinolonas",
       "Miastenia gravis",
-      "Embarazo, lactancia y niños en crecimiento"
+      "Embarazo y lactancia; en menores de 18 años evitar uso sistémico rutinario por riesgo articular (restringido a indicaciones específicas autorizadas tras evaluación especialista riesgo-beneficio según presentación y folleto ISP)"
     ],
     "pregnancyLactation": {
       "fdaCategory": "C",
@@ -1327,8 +1337,8 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
       {
         "drug": "Acenocumarol / Warfarina",
         "severity": "Alta",
-        "clinicalEffect": "Inhibición del metabolismo del anticoagulante elevando bruscamente el INR con alto riesgo de hemorragia.",
-        "recommendation": "Reducir la dosis del anticoagulante y monitorear INR a las 48-72 horas."
+        "clinicalEffect": "Puede potenciar significativamente el efecto anticoagulante y elevar el INR con riesgo de sangrado.",
+        "recommendation": "Informar al equipo tratante al iniciar o finalizar cotrimoxazol para que defina el control de INR y eventual ajuste médico."
       }
     ],
     "adverseReactionsRAM": [
@@ -2427,39 +2437,40 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
       "Insulatard",
       "Bioin NPH"
     ],
-    "atcCode": "A10AE01",
+    "atcCode": "A10AC01",
     "pharmacologicalClass": "Insulinas de acción intermedia (Suspensión turbia con protamina)",
     "ispRegistration": "F-10770/16",
     "saleCondition": "Receta Médica Simple (R)",
-    "regulatoryLegalBasis": "D.S. N° 466. Pilar GES Diabetes Tipo 1 y 2. Medicamento termolábil bajo estricta Norma Técnica N° 147 del ISP.",
+    "regulatoryLegalBasis": "D.S. N° 466. Pilar GES Diabetes Tipo 1 y 2. Conservación de cadena de frío bajo Normas Técnicas N° 147 y N° 208 MINSAL/ISP (Por verificar condiciones particulares en folleto ISP vigente del producto).",
     "isBioequivalent": false,
     "isGesAuge": true,
     "therapeuticIndications": [
-      "Diabetes Mellitus Tipo 1 y Tipo 2 con falla a terapia oral",
-      "Diabetes gestacional que no responde a dieta"
+      "Diabetes Mellitus Tipo 1 y Tipo 2 que requieren insulinoterapia según indicación médica y folleto ISP del producto",
+      "Diabetes gestacional cuando está indicado tratamiento con insulina"
     ],
-    "posologyAdult": "Dosis individualizada en Unidades Internacionales (UI) vía subcutánea (inicio habitual 0.2 a 0.4 UI/kg/día) administrada 1 o 2 veces al día.",
-    "posologyPediatric": "Ajustada por endocrinólogo infantil según automonitoreo glicémico.",
+    "posologyAdult": "Dosis individualizada en Unidades Internacionales (UI) exclusivamente por vía SUBCUTÁNEA según esquema médico y presentación (vial o pluma; Por verificar según folleto ISP vigente del producto).",
+    "posologyPediatric": "Ajustada por especialista según esquema clínico y folleto ISP del producto.",
     "contraindications": [
       "Episodio agudo de hipoglicemia en curso",
-      "Hipersensibilidad a metacresol o protamina"
+      "Hipersensibilidad al principio activo, protamina o excipientes del producto",
+      "Vía intravenosa: las suspensiones NPH son de uso exclusivamente subcutáneo y NO deben administrarse por vía intravenosa"
     ],
     "pregnancyLactation": {
       "fdaCategory": "B",
-      "summary": "Tratamiento de primera línea y más seguro para la diabetes durante el embarazo."
+      "summary": "Insulina humana ampliamente utilizada durante el embarazo bajo indicación y control médico (Por verificar folleto ISP del producto específico)."
     },
     "criticalInteractions": [
       {
         "drug": "Betabloqueadores no selectivos (Propranolol, Carvedilol)",
         "severity": "Alta",
-        "clinicalEffect": "Enmascaran los signos autonómicos de la hipoglicemia (taquicardia, temblores) y prolongan la recuperación de la glucosa.",
-        "recommendation": "Instruir al paciente que la sudoración profusa es el signo más confiable de hipoglicemia."
+        "clinicalEffect": "Pueden enmascarar los signos autonómicos de la hipoglicemia (taquicardia, temblores) y dificultar su reconocimiento oportuno.",
+        "recommendation": "Instruir al paciente sobre signos de hipoglicemia no adrenérgicos (como sudoración) y monitoreo glicémico."
       }
     ],
     "adverseReactionsRAM": [
       {
         "frequency": "Muy frecuente (>10%)",
-        "description": "Hipoglicemia sintomática (pico de acción a las 4-8 horas de la inyección)."
+        "description": "Hipoglicemia sintomática si no se coordinan dosis, comidas y actividad física."
       },
       {
         "frequency": "Frecuente (1-10%)",
@@ -2467,17 +2478,34 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
       }
     ],
     "storageConditions": {
-      "temperature": "Cadena de Frío: 2°C a 8°C (NO congelar). Frasco o lapicero en uso: temperatura ambiente (<25°C) por máximo 28 a 30 días.",
+      "temperature": "Envase sin abrir: 2°C a 8°C (NO congelar; si se congela, no usar). Envase en uso (vial o pluma): duración tras apertura, temperatura máxima y si debe o no refrigerarse dependen del producto y presentación: Por verificar según folleto ISP vigente.",
       "isColdChain": true,
       "lightProtection": true,
-      "ispStandardNote": "Norma Técnica N° 147 del ISP para almacenamiento y conservación de medicamentos termolábiles."
+      "ispStandardNote": "Normas Técnicas N° 147 y N° 208 MINSAL/ISP. En traslado, mantener la temperatura especificada por el producto y evitar la congelación; no recomendar métodos ni acumuladores congelados sin acondicionar que puedan congelar la insulina."
     },
     "tensDispensingRole": [
-      "Entregar siempre en bolsa isotérmica con unidad refrigerante (gel pack) sin que toque directamente el frasco.",
-      "Instruir al paciente que nunca debe guardar la insulina en el congelador ni en la puerta del refrigerador (debe ir en el estante central).",
-      "Recordar que la insulina NPH es lechosa/turbia y debe homogenizarse rodándola suavemente entre las palmas de las manos (nunca agitar violentamente)."
+      "Orientar a mantener durante el traslado el rango térmico especificado por el producto evitando estrictamente la congelación (<0°C); no recomendar hielo ni geles congelados en contacto directo o sin acondicionar que puedan congelar la insulina.",
+      "Instruir al paciente que nunca debe guardar la insulina en el congelador ni en la puerta del refrigerador; si se congela o expone a calor extremo, no utilizar.",
+      "Verificar en el folleto ISP vigente del producto y presentación (vial o pluma) el plazo y temperatura máxima tras abrir (Por verificar según especialidad), y explicar que la suspensión NPH debe homogeneizarse suavemente según instructivo del dispositivo/vial."
     ],
-    "summaryPearl": "¡Cadena de frío obligatoria (2°C a 8°C)! Aspecto lechoso que debe rodarse entre las manos; el frasco en uso dura 28 días a temperatura ambiente."
+    "summaryPearl": "Cadena de frío sin abrir (2°C a 8°C; NO congelar). Uso exclusivamente subcutáneo; NO administrar IV. Aspecto lechoso que debe homogeneizarse suavemente; vigencia y conservación tras abrir dependen del producto y presentación (Por verificar según folleto ISP).",
+    "clinicalReferenceSources": [
+      {
+        "name": "ISP Chile — Portal oficial y recomendaciones sobre conservación de insulina (no congelar)",
+        "url": "https://www.ispch.gob.cl/",
+        "consultedAt": "2026-12-07"
+      },
+      {
+        "name": "MINSAL / BCN — Norma Técnica N° 208 (Almacenamiento y Transporte de Productos Refrigerados y Congelados)",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1137021",
+        "consultedAt": "2026-12-07"
+      },
+      {
+        "name": "EMA — EPAR referencial Insulatard (insulina humana isófana NPH)",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/insulatard",
+        "consultedAt": "2026-12-07"
+      }
+    ]
   },
   {
     "id": "insulina-cristalina",
@@ -2491,47 +2519,65 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
     "pharmacologicalClass": "Insulinas de acción rápida (Solución transparente)",
     "ispRegistration": "F-10771/16",
     "saleCondition": "Receta Médica Simple (R)",
-    "regulatoryLegalBasis": "D.S. N° 466. GES Diabetes / Urgencias.",
+    "regulatoryLegalBasis": "D.S. N° 466. GES Diabetes / Urgencias y Normas Técnicas N° 147 y N° 208 MINSAL/ISP (Por verificar condiciones particulares en folleto ISP vigente).",
     "isBioequivalent": false,
     "isGesAuge": true,
     "therapeuticIndications": [
-      "Tratamiento de la cetoacidosis diabética y estado hiperosmolar (única administrable por vía endovenosa)",
-      "Control de picos prandiales"
+      "Tratamiento de la cetoacidosis diabética y estado hiperosmolar según protocolo clínico y folleto autorizado de la especialidad",
+      "Control glucémico en Diabetes Mellitus (incluyendo uso prandial según indicación médica)"
     ],
-    "posologyAdult": "Dosis SC 30 minutos antes de las comidas o infusión IV continua en UCI según escala móvil.",
-    "posologyPediatric": "Individualizada según carbohidratos consumidos.",
+    "posologyAdult": "Dosis individualizada por vía subcutánea (confirmar horario respecto de las comidas en prescripción y folleto ISP: Por verificar) o vía intravenosa administrada exclusivamente por profesionales de la salud en contexto clínico cuando la presentación autorizada lo contemple (Por verificar según especialidad).",
+    "posologyPediatric": "Individualizada según indicación médica y folleto ISP del producto.",
     "contraindications": [
-      "Hipoglicemia"
+      "Hipoglicemia activa",
+      "Hipersensibilidad al principio activo o excipientes"
     ],
     "pregnancyLactation": {
       "fdaCategory": "B",
-      "summary": "Segura en el embarazo."
+      "summary": "Insulina humana utilizable en el embarazo bajo indicación y supervisión médica (Por verificar folleto ISP del producto específico)."
     },
     "criticalInteractions": [
       {
         "drug": "Alcohol",
         "severity": "Alta",
-        "clinicalEffect": "Hipoglicemia severa tardía.",
-        "recommendation": "Evitar alcohol."
+        "clinicalEffect": "Puede potenciar el efecto hipoglucemiante y dificultar la detección o recuperación de hipoglicemia.",
+        "recommendation": "Advertir sobre el riesgo de hipoglicemia y orientar a evitar el consumo de alcohol o consultar con el equipo tratante."
       }
     ],
     "adverseReactionsRAM": [
       {
         "frequency": "Muy frecuente (>10%)",
-        "description": "Hipoglicemia rápida (inicio de acción a los 30 minutos)."
+        "description": "Hipoglicemia (el inicio y duración dependen de la vía y presentación)."
       }
     ],
     "storageConditions": {
-      "temperature": "Cadena de Frío: 2°C a 8°C. En uso: <25°C por 28 días.",
+      "temperature": "Envase sin abrir: 2°C a 8°C (NO congelar; si se congela, no usar). Envase en uso (vial, cartucho o pluma): plazo máximo y temperatura permitida tras abrir dependen del producto y presentación: Por verificar según folleto ISP vigente.",
       "isColdChain": true,
       "lightProtection": true,
-      "ispStandardNote": "Norma Técnica N° 147 del ISP."
+      "ispStandardNote": "Normas Técnicas N° 147 y N° 208 MINSAL/ISP. En traslado, mantener la temperatura indicada por el producto evitando congelación; no recomendar métodos que puedan congelar la insulina."
     },
     "tensDispensingRole": [
-      "Diferenciar visualmente: La cristalina es completamente transparente, mientras la NPH es turbia lechosa.",
-      "Recordar que es la única insulina humana que puede inyectarse por vía endovenosa."
+      "Diferenciar visualmente: La insulina humana regular es una solución transparente; si se observa turbia, con partículas o se sospecha congelación, no utilizar y consultar en farmacia.",
+      "Diferenciar envase y rotulado respecto de la NPH (suspensión turbia) y confirmar en el folleto ISP vigente del producto la vía autorizada, horario respecto de las comidas y conservación tras apertura (Por verificar según especialidad; recordar que la vía IV en clínica corresponde a presentaciones autorizadas y profesionales de la salud, sin ser la única insulina usada IV en protocolos hospitalarios)."
     ],
-    "summaryPearl": "Insulina transparente de acción rápida; es la única que se puede administrar por vía intravenosa en cetoacidosis."
+    "summaryPearl": "Insulina humana regular transparente de acción rápida. Vía SC y, en presentaciones/entornos clínicos autorizados, vía IV por profesionales de la salud. Conservación tras abrir y horario exacto: Por verificar según folleto ISP.",
+    "clinicalReferenceSources": [
+      {
+        "name": "ISP Chile — Portal oficial y recomendaciones sobre conservación de insulina (no congelar)",
+        "url": "https://www.ispch.gob.cl/",
+        "consultedAt": "2026-12-07"
+      },
+      {
+        "name": "MINSAL / BCN — Norma Técnica N° 208 (Almacenamiento y Transporte de Productos Refrigerados y Congelados)",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1137021",
+        "consultedAt": "2026-12-07"
+      },
+      {
+        "name": "EMA — EPAR referencial Actrapid (insulina humana soluble / regular)",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/actrapid",
+        "consultedAt": "2026-12-07"
+      }
+    ]
   },
   {
     "id": "insulina-glargina",
@@ -2542,49 +2588,68 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
       "Toujeo"
     ],
     "atcCode": "A10AE04",
-    "pharmacologicalClass": "Análogos de insulina de acción prolongada ultra-plana",
+    "pharmacologicalClass": "Análogo de insulina humana de acción prolongada (basal)",
     "ispRegistration": "F-15220/19",
     "saleCondition": "Receta Médica Simple (R)",
-    "regulatoryLegalBasis": "D.S. N° 466. GES Diabetes Tipo 1 y Tipo 2 con hipoglicemias severas.",
+    "regulatoryLegalBasis": "D.S. N° 466. GES Diabetes y Normas Técnicas N° 147 y N° 208 MINSAL/ISP (Por verificar condiciones particulares en folleto ISP vigente del producto).",
     "isBioequivalent": false,
     "isGesAuge": true,
     "therapeuticIndications": [
-      "Tratamiento basal de la Diabetes Mellitus Tipo 1 y 2 con cobertura de 24 horas continuas sin pico de acción"
+      "Tratamiento basal de la Diabetes Mellitus en adultos y población pediátrica autorizada según edad mínima, concentración (ej. 100 UI/mL vs 300 UI/mL) y folleto ISP del producto específico (Por verificar)"
     ],
-    "posologyAdult": "Una sola inyección subcutánea diaria a la misma hora del día (generalmente por la noche).",
-    "posologyPediatric": "En mayores de 2 años bajo endocrinología.",
+    "posologyAdult": "Una inyección subcutánea diaria a la misma hora del día según prescripción médica y concentración/dispositivo específico (no extrapolar dosis entre presentaciones como 100 UI/mL y 300 UI/mL; Por verificar según folleto ISP).",
+    "posologyPediatric": "En población pediátrica autorizada según folleto ISP del producto específico (Por verificar).",
     "contraindications": [
-      "Hipoglicemia"
+      "Hipoglicemia activa",
+      "Hipersensibilidad a la insulina glargina o sus excipientes",
+      "NO administrar por vía intravenosa (riesgo de hipoglicemia grave)"
     ],
     "pregnancyLactation": {
       "fdaCategory": "C",
-      "summary": "Aceptada en el embarazo si ya estaba prescrita."
+      "summary": "Uso en el embarazo bajo indicación y supervisión médica especializada según folleto ISP del producto."
     },
     "criticalInteractions": [
       {
-        "drug": "Otras insulinas en la misma jeringa",
+        "drug": "Otras insulinas o diluyentes en la misma jeringa",
         "severity": "Alta",
-        "clinicalEffect": "Glargina tiene pH ácido (pH 4.0); si se mezcla con otras insulinas neutras precipita inmediatamente alterando el perfil farmacocinético.",
-        "recommendation": "JAMÁS mezclar en la misma jeringa con ninguna otra insulina."
+        "clinicalEffect": "Mezclar o diluir insulina glargina con otras insulinas o soluciones puede alterar su perfil de acción y provocar precipitación o variabilidad impredecible de respuesta.",
+        "recommendation": "NO mezclar ni diluir en la misma jeringa con ninguna otra insulina ni solución."
       }
     ],
     "adverseReactionsRAM": [
       {
         "frequency": "Frecuente (1-10%)",
-        "description": "Dolor o escozor transitorio en el sitio de inyección por su pH ácido."
+        "description": "Hipoglicemia y reacciones en el sitio de inyección (dolor, enrojecimiento o lipodistrofia si no se rotan los sitios)."
       }
     ],
     "storageConditions": {
-      "temperature": "Cadena de Frío: 2°C a 8°C. Lapicero en uso: temperatura ambiente (<30°C) por 28 días.",
+      "temperature": "Envase sin abrir: 2°C a 8°C (NO congelar; si se congela, no usar). Envase en uso (vial o pluma, diferenciando concentraciones como 100 UI/mL y 300 UI/mL): plazo máximo, temperatura límite y si se conserva fuera del refrigerador dependen del producto y presentación: Por verificar según folleto ISP vigente.",
       "isColdChain": true,
       "lightProtection": true,
-      "ispStandardNote": "Norma Técnica N° 147."
+      "ispStandardNote": "Normas Técnicas N° 147 y N° 208 MINSAL/ISP. En traslado, resguardar la temperatura indicada por el producto y evitar la congelación; no recomendar métodos que puedan congelar la insulina."
     },
     "tensDispensingRole": [
-      "Alerta técnica: Glargina es una solución transparente pero de acción prolongada de 24 horas (no confundir con la cristalina).",
-      "Jamás mezclarla en la misma jeringa con otras insulinas."
+      "Alerta técnica: Glargina es una solución transparente de acción prolongada de uso exclusivamente subcutáneo (nunca IV); no confundir con insulina rápida.",
+      "No mezclar ni diluir con otras insulinas en la misma jeringa, y no extrapolar plazo tras apertura ni manejo entre marcas o concentraciones distintas (Por verificar en folleto ISP vigente del producto dispensado)."
     ],
-    "summaryPearl": "Insulina basal de 24 horas sin picos; tiene pH ácido y está prohibido mezclarla con otras insulinas en la misma jeringa."
+    "summaryPearl": "Insulina basal de acción prolongada en solución transparente. Uso exclusivamente subcutáneo (nunca IV) y no mezclar ni diluir con otras insulinas. Conservación tras abrir depende de la marca y presentación (Por verificar según folleto ISP).",
+    "clinicalReferenceSources": [
+      {
+        "name": "ISP Chile — Portal oficial y recomendaciones sobre conservación de insulina (no congelar)",
+        "url": "https://www.ispch.gob.cl/",
+        "consultedAt": "2026-12-07"
+      },
+      {
+        "name": "MINSAL / BCN — Norma Técnica N° 208 (Almacenamiento y Transporte de Productos Refrigerados y Congelados)",
+        "url": "https://www.bcn.cl/leychile/navegar?idNorma=1137021",
+        "consultedAt": "2026-12-07"
+      },
+      {
+        "name": "EMA — EPAR referencial Lantus (insulina glargina)",
+        "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/lantus",
+        "consultedAt": "2026-12-07"
+      }
+    ]
   },
   {
     "id": "omeprazol",
@@ -4676,8 +4741,8 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
       {
         "drug": "Acenocumarol / Warfarina",
         "severity": "Alta",
-        "clinicalEffect": "Inhibición potente del CYP2C9 duplicando el efecto anticoagulante con grave riesgo de hemorragia.",
-        "recommendation": "Reducir dosis de anticoagulante y chequear INR."
+        "clinicalEffect": "Puede elevar de forma relevante el efecto anticoagulante y el INR con riesgo hemorrágico.",
+        "recommendation": "Informar al equipo tratante al iniciar fluconazol para que defina el monitoreo de INR y eventual ajuste según protocolo."
       }
     ],
     "adverseReactionsRAM": [
@@ -4976,10 +5041,12 @@ const BASE_ISP_ESSENTIAL_DRUGS: ISPDrugSheet[] = [
 
 // Unificación integral de fichas educativas referenciales (material educativo independiente, no oficial)
 const drugSheetsMap = new Map<string, ISPDrugSheet>();
-BASE_ISP_ESSENTIAL_DRUGS.forEach((drug) => drugSheetsMap.set(drug.id, drug));
+BASE_ISP_ESSENTIAL_DRUGS.forEach((drug) =>
+  drugSheetsMap.set(drug.id, normalizeDrugSheetRegulatoryTraceability(drug))
+);
 ALL_MODULAR_DRUG_SHEETS.forEach((drug) => {
   if (!drugSheetsMap.has(drug.id)) {
-    drugSheetsMap.set(drug.id, drug);
+    drugSheetsMap.set(drug.id, normalizeDrugSheetRegulatoryTraceability(drug));
   }
 });
 
@@ -4998,7 +5065,7 @@ export function createClientISPDrugSheet(drugName: string): ISPDrugSheet | null 
   const existing = ISP_ESSENTIAL_DRUGS.find(
     (d) =>
       d.dci.toLowerCase().includes(lower) ||
-      d.tradeNamesChile.some((t) => t.toLowerCase().includes(lower))
+      (isProductRegulatoryVerified(d) && d.tradeNamesChile.some((t) => t.toLowerCase().includes(lower)))
   );
 
   return existing ?? null;

@@ -284,7 +284,7 @@ export const LessonsAcademy: React.FC<LessonsAcademyProps> = ({
                   </p>
                   <ul className="space-y-1 text-slate-600 text-[11px]">
                     <li>• Temperatura ambiente controlada: 15°C a 25°C (máximo 30°C excursiones cortas).</li>
-                    <li>• <strong>Indicaciones del Fabricante:</strong> Prevalecen las especificaciones particulares aprobadas en el registro sanitario ISP (ej. insulinas abiertas a &lt;30°C por 28 días vs reservas a 2-8°C).</li>
+                    <li>• <strong>Indicaciones del Fabricante:</strong> Prevalecen las especificaciones particulares aprobadas en el registro sanitario ISP (ej. en insulinas en uso, el plazo tras apertura y temperatura límite dependen del producto y presentación —vial o pluma— según su folleto ISP vigente [Por verificar], frente a reservas sin abrir a 2-8°C sin congelar).</li>
                     <li>• Humedad relativa recomendada: &lt; 60-65% RH.</li>
                     <li>• Ventilación forzada y protección de luz solar directa.</li>
                   </ul>
