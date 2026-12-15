@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   CheckCircle2,
@@ -13,21 +13,30 @@ import trophyEvaluationSvg from '../../assets/trophies/trophy-evaluation.svg';
 import type { GoogleUser } from '../../types/auth.ts';
 import {
   buildDefaultCollectionMilestones,
-  detectNewlyConfirmedTrophyIds,
   fetchTrophyShowcaseState,
   formatShowcaseTrophyDate,
+  readConsumedCelebrationKeys,
   readReducedMotionPreference,
-  shouldAnimateConfirmedTrophy,
+  recordConsumedCelebrationKey,
+  resolveSingleTrophyCelebration,
   writeReducedMotionPreference,
   type ShowcaseTrophyItem,
   type TrophyShowcaseViewModel,
+  type TrustedNewTrophyConfirmationEvent,
 } from '../../services/trophyShowcaseClient.ts';
+import { TrophyUnlockCelebration } from './TrophyUnlockCelebration.tsx';
 
 export interface TrophyShowcaseSectionProps {
   readonly user: GoogleUser | null;
   readonly isGoogleSession: boolean;
   readonly getFirebaseIdToken: () => Promise<string | null>;
   readonly onOpenLoginModal: () => void;
+  /**
+   * Punto de conexión preparado para recibir un evento confiable de concesión nueva
+   * (`sourceType: 'server_graded_attempt'`) cuando el servidor habilite la emisión.
+   * En producción actual permanece null/ausente para mantener la vitrina estática.
+   */
+  readonly trustedConfirmationEvent?: TrustedNewTrophyConfirmationEvent | null;
 }
 
 const INITIAL_LOADING_MODEL: TrophyShowcaseViewModel = {
@@ -56,6 +65,7 @@ export const TrophyShowcaseSection: React.FC<TrophyShowcaseSectionProps> = ({
   isGoogleSession,
   getFirebaseIdToken,
   onOpenLoginModal,
+  trustedConfirmationEvent = null,
 }) => {
   const [viewModel, setViewModel] = useState<TrophyShowcaseViewModel>(INITIAL_LOADING_MODEL);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
@@ -68,10 +78,13 @@ export const TrophyShowcaseSection: React.FC<TrophyShowcaseSectionProps> = ({
     }
     return false;
   });
-  const [newlyConfirmedIds, setNewlyConfirmedIds] = useState<string[]>([]);
+  const [consumedCelebrationKeys, setConsumedCelebrationKeys] = useState<ReadonlySet<string>>(() =>
+    readConsumedCelebrationKeys()
+  );
+  const [dismissedEventIds, setDismissedEventIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [activeCelebrationEventId, setActiveCelebrationEventId] = useState<string | null>(null);
 
   const isFirstFetchRef = useRef<boolean>(true);
-  const previousTrophiesRef = useRef<readonly ShowcaseTrophyItem[]>([]);
   const previousUserKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -91,9 +104,7 @@ export const TrophyShowcaseSection: React.FC<TrophyShowcaseSectionProps> = ({
     const currentUserKey = isGoogleSession && user?.id ? user.id : user?.provider === 'demo' ? 'demo' : 'anon';
     if (previousUserKeyRef.current !== currentUserKey) {
       isFirstFetchRef.current = true;
-      previousTrophiesRef.current = [];
       previousUserKeyRef.current = currentUserKey;
-      setNewlyConfirmedIds([]);
     }
 
     setIsRefreshing(true);
@@ -107,15 +118,7 @@ export const TrophyShowcaseSection: React.FC<TrophyShowcaseSectionProps> = ({
       getIdToken: getFirebaseIdToken,
     });
 
-    const confirmed = detectNewlyConfirmedTrophyIds(
-      previousTrophiesRef.current,
-      result.activeTrophies,
-      isFirstFetchRef.current
-    );
-
     isFirstFetchRef.current = false;
-    previousTrophiesRef.current = result.activeTrophies;
-    setNewlyConfirmedIds(confirmed);
     setViewModel(result);
     setIsRefreshing(false);
   }, [getFirebaseIdToken, isGoogleSession, user?.id, user?.isDemo, user?.provider]);
@@ -124,17 +127,63 @@ export const TrophyShowcaseSection: React.FC<TrophyShowcaseSectionProps> = ({
     void loadShowcase();
   }, [loadShowcase]);
 
+  const resolvedCelebration = useMemo(() => {
+    // Si ya se está mostrando este mismo evento en memoria, evitar que el guardado
+    // de su clave como consumida lo oculte antes de que el usuario lo cierre o continúe.
+    const keysForCheck =
+      trustedConfirmationEvent && activeCelebrationEventId === trustedConfirmationEvent.eventId
+        ? new Set(
+            [...consumedCelebrationKeys].filter(
+              (k) => k !== `${trustedConfirmationEvent.userId}::${trustedConfirmationEvent.assessmentId}`
+            )
+          )
+        : consumedCelebrationKeys;
+
+    return resolveSingleTrophyCelebration({
+      viewModel,
+      confirmationEvent: trustedConfirmationEvent,
+      consumedCelebrationKeys: keysForCheck,
+      dismissedEventIds,
+      isUserReducedMotion: userReducedMotion,
+      systemPrefersReducedMotion,
+    });
+  }, [
+    activeCelebrationEventId,
+    consumedCelebrationKeys,
+    dismissedEventIds,
+    systemPrefersReducedMotion,
+    trustedConfirmationEvent,
+    userReducedMotion,
+    viewModel,
+  ]);
+
+  // Al confirmarse y mostrarse la celebración por primera vez, marcarla consumida en almacenamiento
+  // para impedir repeticiones en recargas futuras, manteniendo visible el aviso hasta cierre manual.
+  useEffect(() => {
+    if (!resolvedCelebration) return;
+    if (activeCelebrationEventId !== resolvedCelebration.eventId) {
+      setActiveCelebrationEventId(resolvedCelebration.eventId);
+      const updated = recordConsumedCelebrationKey(resolvedCelebration.celebrationKey);
+      setConsumedCelebrationKeys(updated);
+    }
+  }, [activeCelebrationEventId, resolvedCelebration]);
+
+  const handleDismissCelebration = useCallback((eventId: string, celebrationKey: string) => {
+    setDismissedEventIds((prev) => {
+      const next = new Set(prev);
+      next.add(eventId);
+      return next;
+    });
+    const updated = recordConsumedCelebrationKey(celebrationKey);
+    setConsumedCelebrationKeys(updated);
+    setActiveCelebrationEventId(null);
+  }, []);
+
   const handleToggleReducedMotion = () => {
     const next = !userReducedMotion;
     setUserReducedMotion(next);
     writeReducedMotionPreference(next);
   };
-
-  const allowConfirmedAnimation = shouldAnimateConfirmedTrophy({
-    isUserReducedMotion: userReducedMotion,
-    systemPrefersReducedMotion,
-    newlyConfirmedAssessmentIds: newlyConfirmedIds,
-  });
 
   const effectiveReducedMotion = userReducedMotion || systemPrefersReducedMotion;
 
@@ -344,6 +393,14 @@ export const TrophyShowcaseSection: React.FC<TrophyShowcaseSectionProps> = ({
         </div>
       )}
 
+      {/* Celebración única y accesible ante confirmación confiable de trofeo nuevo */}
+      {resolvedCelebration && (
+        <TrophyUnlockCelebration
+          celebration={resolvedCelebration}
+          onDismiss={handleDismissCelebration}
+        />
+      )}
+
       {/* Showcase Collection Area (Empty or Populated) */}
       {viewModel.kind !== 'loading' && viewModel.kind !== 'error' && (
         <div className="space-y-5">
@@ -352,6 +409,7 @@ export const TrophyShowcaseSection: React.FC<TrophyShowcaseSectionProps> = ({
               <img
                 src={trophyEvaluationSvg}
                 alt="Trofeo de evaluación aún por obtener"
+                referrerPolicy="no-referrer"
                 className="w-24 h-24 shrink-0 opacity-45 grayscale"
               />
               <div className="space-y-1.5">
@@ -365,57 +423,52 @@ export const TrophyShowcaseSection: React.FC<TrophyShowcaseSectionProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {viewModel.activeTrophies.map((trophy) => {
-                const isNew =
-                  allowConfirmedAnimation && newlyConfirmedIds.includes(trophy.assessmentId);
-
-                return (
-                  <article
-                    key={trophy.assessmentId}
-                    className={`p-4 rounded-xl border border-slate-200 bg-white flex items-start gap-4 ${
-                      isNew ? 'trophy-reveal-once ring-1 ring-amber-400' : ''
-                    }`}
-                  >
-                    <img
-                      src={trophyEvaluationSvg}
-                      alt={`Trofeo de ${trophy.assessmentTitle}`}
-                      className="w-16 h-16 shrink-0"
-                    />
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <h4 className="text-sm font-bold text-slate-900 font-display leading-snug">
-                          {trophy.assessmentTitle}
-                        </h4>
-                        <CheckCircle2
-                          className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
-                          aria-label="Trofeo vigente"
-                        />
-                      </div>
-
-                      <div className="text-xs text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono tabular-nums">
-                        <span>{formatShowcaseTrophyDate(trophy.evaluatedAt)}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-semibold text-teal-800">
-                          {formatTrophyScore(trophy)}
-                        </span>
-                      </div>
-
-                      {(trophy.supportingAttemptId || trophy.supportingVerificationId) && (
-                        <p className="text-[11px] text-slate-500 font-mono truncate">
-                          Origen: {trophy.supportingAttemptId ?? 'intento'}
-                          {trophy.supportingVerificationId
-                            ? ` · Verif. ${trophy.supportingVerificationId}`
-                            : ''}
-                        </p>
-                      )}
-
-                      <p className="text-[11px] text-slate-500">
-                        Categoría visual: sin asignar (pendiente GAM-DOC-06 DEC-01)
-                      </p>
+              {viewModel.activeTrophies.map((trophy) => (
+                <article
+                  key={trophy.assessmentId}
+                  tabIndex={0}
+                  className="group p-4 rounded-xl border border-slate-200 bg-white flex items-start gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+                >
+                  <img
+                    src={trophyEvaluationSvg}
+                    alt={`Trofeo de ${trophy.assessmentTitle}`}
+                    referrerPolicy="no-referrer"
+                    className="trophy-showcase-card-art w-16 h-16 shrink-0"
+                  />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="text-sm font-bold text-slate-900 font-display leading-snug">
+                        {trophy.assessmentTitle}
+                      </h4>
+                      <CheckCircle2
+                        className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
+                        aria-label="Trofeo vigente"
+                      />
                     </div>
-                  </article>
-                );
-              })}
+
+                    <div className="text-xs text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono tabular-nums">
+                      <span>{formatShowcaseTrophyDate(trophy.evaluatedAt)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-semibold text-teal-800">
+                        {formatTrophyScore(trophy)}
+                      </span>
+                    </div>
+
+                    {(trophy.supportingAttemptId || trophy.supportingVerificationId) && (
+                      <p className="text-[11px] text-slate-500 font-mono truncate">
+                        Origen: {trophy.supportingAttemptId ?? 'intento'}
+                        {trophy.supportingVerificationId
+                          ? ` · Verif. ${trophy.supportingVerificationId}`
+                          : ''}
+                      </p>
+                    )}
+
+                    <p className="text-[11px] text-slate-500">
+                      Categoría visual: sin asignar (pendiente GAM-DOC-06 DEC-01)
+                    </p>
+                  </div>
+                </article>
+              ))}
             </div>
           )}
 

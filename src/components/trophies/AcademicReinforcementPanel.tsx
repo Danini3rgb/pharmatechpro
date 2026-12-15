@@ -4,6 +4,8 @@ import academicReinforcementSvg from '../../assets/trophies/academic-reinforceme
 import {
   buildAcademicReinforcementModel,
   readReducedMotionPreference,
+  TROPHY_MOTION_CHANGE_EVENT,
+  TROPHY_MOTION_PREF_KEY,
   type ReinforcementModuleSource,
   type ReviewDestinationId,
 } from '../../services/trophyShowcaseClient.ts';
@@ -27,6 +29,9 @@ export const AcademicReinforcementPanel: React.FC<AcademicReinforcementPanelProp
   retryLabel = 'Volver a intentarlo',
   onSelectReviewDestination,
 }) => {
+  const [userReducedMotion, setUserReducedMotion] = useState<boolean>(() =>
+    readReducedMotionPreference()
+  );
   const [systemPrefersReducedMotion, setSystemPrefersReducedMotion] = useState<boolean>(() => {
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -35,15 +40,39 @@ export const AcademicReinforcementPanel: React.FC<AcademicReinforcementPanelProp
   });
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    if (typeof window === 'undefined') {
       return;
     }
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = (event: MediaQueryListEvent) => {
+
+    const mediaQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    const onMediaChange = (event: MediaQueryListEvent) => {
       setSystemPrefersReducedMotion(event.matches);
     };
-    mediaQuery.addEventListener('change', onChange);
-    return () => mediaQuery.removeEventListener('change', onChange);
+    if (mediaQuery) {
+      setSystemPrefersReducedMotion(mediaQuery.matches);
+      mediaQuery.addEventListener('change', onMediaChange);
+    }
+
+    const onMotionPrefChange = () => {
+      setUserReducedMotion(readReducedMotionPreference());
+    };
+    const onStorageChange = (event: StorageEvent) => {
+      if (event.key === TROPHY_MOTION_PREF_KEY) {
+        setUserReducedMotion(readReducedMotionPreference());
+      }
+    };
+
+    window.addEventListener(TROPHY_MOTION_CHANGE_EVENT, onMotionPrefChange);
+    window.addEventListener('storage', onStorageChange);
+
+    return () => {
+      mediaQuery?.removeEventListener('change', onMediaChange);
+      window.removeEventListener(TROPHY_MOTION_CHANGE_EVENT, onMotionPrefChange);
+      window.removeEventListener('storage', onStorageChange);
+    };
   }, []);
 
   const model = buildAcademicReinforcementModel({
@@ -57,7 +86,6 @@ export const AcademicReinforcementPanel: React.FC<AcademicReinforcementPanelProp
     return null;
   }
 
-  const userReducedMotion = readReducedMotionPreference();
   const isReducedMotion = userReducedMotion || systemPrefersReducedMotion;
 
   return (
@@ -70,6 +98,7 @@ export const AcademicReinforcementPanel: React.FC<AcademicReinforcementPanelProp
         <img
           src={academicReinforcementSvg}
           alt="Refuerzo académico"
+          referrerPolicy="no-referrer"
           className="w-20 h-20 sm:w-24 sm:h-24 shrink-0"
         />
 
@@ -83,7 +112,7 @@ export const AcademicReinforcementPanel: React.FC<AcademicReinforcementPanelProp
               <span className="text-slate-600">{model.passingReferenceDisplay}</span>
             </div>
 
-            <h4 className="text-base sm:text-lg font-bold text-slate-900 font-display">
+            <h4 className="text-base sm:text-lg font-bold text-slate-900 font-display text-balance">
               {model.message}
             </h4>
 
@@ -100,7 +129,7 @@ export const AcademicReinforcementPanel: React.FC<AcademicReinforcementPanelProp
                   key={link.destinationId}
                   type="button"
                   onClick={() => onSelectReviewDestination(link.destinationId)}
-                  className="p-3 rounded-lg border border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/40 text-left transition-colors cursor-pointer group"
+                  className="p-3 rounded-lg border border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/40 text-left transition-colors cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
                 >
                   <div className="flex items-center justify-between gap-1.5 text-xs font-bold text-slate-900 group-hover:text-teal-800">
                     <span className="inline-flex items-center gap-1.5 truncate">
@@ -121,7 +150,7 @@ export const AcademicReinforcementPanel: React.FC<AcademicReinforcementPanelProp
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{retryLabel}</span>
@@ -132,3 +161,4 @@ export const AcademicReinforcementPanel: React.FC<AcademicReinforcementPanelProp
     </section>
   );
 };
+

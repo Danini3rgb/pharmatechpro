@@ -3,13 +3,20 @@ import assert from 'node:assert/strict';
 import {
   ACADEMIC_REINFORCEMENT_MESSAGE,
   buildAcademicReinforcementModel,
+  buildDefaultCollectionMilestones,
   detectNewlyConfirmedTrophyIds,
   fetchTrophyShowcaseState,
+  readConsumedCelebrationKeys,
   readReducedMotionPreference,
+  recordConsumedCelebrationKey,
+  resolveSingleTrophyCelebration,
   shouldAnimateConfirmedTrophy,
+  TROPHY_CELEBRATED_STORAGE_KEY,
   TROPHY_MOTION_PREF_KEY,
   writeReducedMotionPreference,
   type ShowcaseTrophyItem,
+  type TrophyShowcaseViewModel,
+  type TrustedNewTrophyConfirmationEvent,
 } from './trophyShowcaseClient.ts';
 import type { TrophyServicePublicStatus } from '../server/trophies/trophyService.ts';
 import type { StoredUserTrophyRecordDoc, StoredUserTrophySnapshot } from '../server/trophies/trophyStore.ts';
@@ -219,48 +226,218 @@ describe('trophyShowcaseClient — Vitrina autentica y estado seguro', () => {
 });
 
 describe('trophyShowcaseClient — Animación única y preferencia de movimiento reducido', () => {
-  it('no anima en carga inicial ni cuando está activado prefers-reduced-motion o el interruptor', () => {
-    const t1: ShowcaseTrophyItem = {
-      assessmentId: 'shift',
-      assessmentTitle: 'Check Rápido',
-      evaluatedAt: '2026-12-15T10:00:00.000Z',
-      supportingAttemptId: 'att-1',
-      supportingVerificationId: 'srv-1',
-      scale: 'percentage',
-      effectiveScore: 85,
-      passingScore: 75,
-      visualCategory: null,
-      visualCategoryStatus: 'unassigned_pending_dec_01',
+  const sampleTrophy: ShowcaseTrophyItem = {
+    assessmentId: 'shift',
+    assessmentTitle: 'Check Rápido de Turno & BPD',
+    evaluatedAt: '2026-12-15T10:00:00.000Z',
+    supportingAttemptId: 'att-shift-1',
+    supportingVerificationId: 'srv_ver_shift_1',
+    scale: 'percentage',
+    effectiveScore: 85,
+    passingScore: 75,
+    visualCategory: null,
+    visualCategoryStatus: 'unassigned_pending_dec_01',
+  };
+
+  function makeReadyViewModel(trophies: readonly ShowcaseTrophyItem[] = [sampleTrophy]): TrophyShowcaseViewModel {
+    return {
+      kind: 'ready',
+      status: makeStatus(),
+      userId: 'uid-real-1',
+      activeTrophyCount: trophies.length,
+      distinctPassedAssessmentsCount: trophies.length,
+      activeTrophies: trophies,
+      revokedTrophies: [],
+      milestones: buildDefaultCollectionMilestones(trophies.length),
+      dec01Pending: true,
+      errorMessage: null,
+      infoNotice: null,
     };
-    const t2: ShowcaseTrophyItem = { ...t1, assessmentId: 'cert', assessmentTitle: 'Simulacro Integral' };
+  }
 
-    // Carga inicial: nunca anima
-    assert.deepEqual(detectNewlyConfirmedTrophyIds([], [t1], true), []);
-    // Transición posterior con trofeo nuevo confirmado: solo marca t2
-    const newlyConfirmed = detectNewlyConfirmedTrophyIds([t1], [t1, t2], false);
-    assert.deepEqual(newlyConfirmed, ['cert']);
+  function makeTrustedEvent(
+    overrides: Partial<TrustedNewTrophyConfirmationEvent> = {}
+  ): TrustedNewTrophyConfirmationEvent {
+    return {
+      sourceType: 'server_graded_attempt',
+      eventId: 'evt-unlock-1',
+      userId: 'uid-real-1',
+      assessmentId: 'shift',
+      attemptId: 'att-shift-1',
+      verificationId: 'srv_ver_shift_1',
+      confirmedAt: '2026-12-15T10:00:01.000Z',
+      isNewTrophyGrant: true,
+      ...overrides,
+    };
+  }
 
+  it('dispara la celebración una sola vez ante evento confiable y bloquea recargas posteriores', () => {
+    const store = new Map<string, string>();
+    const fakeStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+    };
+
+    const viewModel = makeReadyViewModel();
+    const initialConsumed = readConsumedCelebrationKeys(fakeStorage);
+    assert.equal(initialConsumed.size, 0);
+
+    const first = resolveSingleTrophyCelebration({
+      viewModel,
+      confirmationEvent: makeTrustedEvent(),
+      consumedCelebrationKeys: initialConsumed,
+      isUserReducedMotion: false,
+      systemPrefersReducedMotion: false,
+    });
+
+    assert.ok(first);
+    assert.equal(first.shouldAnimate, true);
+    assert.equal(first.trophy.assessmentId, 'shift');
+
+    // Guardar como consumido (como ocurre al mostrarse o cerrarse sin esperar el fin)
+    const afterConsumed = recordConsumedCelebrationKey(first.celebrationKey, fakeStorage);
+    assert.ok(store.get(TROPHY_CELEBRATED_STORAGE_KEY)?.includes('uid-real-1::shift'));
+
+    // Recarga o segundo evento por el mismo par (usuario, evaluación): nunca vuelve a disparar
+    const afterReload = resolveSingleTrophyCelebration({
+      viewModel,
+      confirmationEvent: makeTrustedEvent({ eventId: 'evt-unlock-2' }),
+      consumedCelebrationKeys: afterConsumed,
+      isUserReducedMotion: false,
+      systemPrefersReducedMotion: false,
+    });
+    assert.equal(afterReload, null);
+
+    // Cierre inmediato mientras el evento está activo en memoria: desaparece al instante
+    const dismissed = resolveSingleTrophyCelebration({
+      viewModel,
+      confirmationEvent: makeTrustedEvent(),
+      consumedCelebrationKeys: initialConsumed,
+      dismissedEventIds: new Set(['evt-unlock-1']),
+      isUserReducedMotion: false,
+      systemPrefersReducedMotion: false,
+    });
+    assert.equal(dismissed, null);
+  });
+
+  it('no dispara en carga inicial, duplicados, repeticiones, mejoras ni sin fuente confiable', () => {
+    const viewModel = makeReadyViewModel();
+    const emptyConsumed = new Set<string>();
+
+    // Sin evento confiable (como ocurre hoy en carga/recarga real de GET /api/trophies/me)
     assert.equal(
-      shouldAnimateConfirmedTrophy({
+      resolveSingleTrophyCelebration({
+        viewModel,
+        confirmationEvent: null,
+        consumedCelebrationKeys: emptyConsumed,
         isUserReducedMotion: false,
         systemPrefersReducedMotion: false,
-        newlyConfirmedAssessmentIds: newlyConfirmed,
       }),
-      true
+      null
     );
+
+    // Carga inicial explícita
+    assert.equal(
+      resolveSingleTrophyCelebration({
+        viewModel,
+        confirmationEvent: makeTrustedEvent({ isInitialLoad: true }),
+        consumedCelebrationKeys: emptyConsumed,
+        isUserReducedMotion: false,
+        systemPrefersReducedMotion: false,
+      }),
+      null
+    );
+
+    // Repetición de evaluación o mejora de nota sobre el mismo trofeo
+    assert.equal(
+      resolveSingleTrophyCelebration({
+        viewModel,
+        confirmationEvent: makeTrustedEvent({ isRepeatedAssessment: true }),
+        consumedCelebrationKeys: emptyConsumed,
+        isUserReducedMotion: false,
+        systemPrefersReducedMotion: false,
+      }),
+      null
+    );
+    assert.equal(
+      resolveSingleTrophyCelebration({
+        viewModel,
+        confirmationEvent: makeTrustedEvent({ isScoreUpgrade: true }),
+        consumedCelebrationKeys: emptyConsumed,
+        isUserReducedMotion: false,
+        systemPrefersReducedMotion: false,
+      }),
+      null
+    );
+
+    // Bandera afirmada solo por cliente o evidencia no coincidente
+    assert.equal(
+      resolveSingleTrophyCelebration({
+        viewModel,
+        confirmationEvent: makeTrustedEvent({ clientVerifiedOnly: true }),
+        consumedCelebrationKeys: emptyConsumed,
+        isUserReducedMotion: false,
+        systemPrefersReducedMotion: false,
+      }),
+      null
+    );
+    assert.equal(
+      resolveSingleTrophyCelebration({
+        viewModel,
+        confirmationEvent: makeTrustedEvent({ verificationId: 'srv_ver_other' }),
+        consumedCelebrationKeys: emptyConsumed,
+        isUserReducedMotion: false,
+        systemPrefersReducedMotion: false,
+      }),
+      null
+    );
+    assert.equal(
+      resolveSingleTrophyCelebration({
+        viewModel,
+        confirmationEvent: makeTrustedEvent({ userId: 'uid-other' }),
+        consumedCelebrationKeys: emptyConsumed,
+        isUserReducedMotion: false,
+        systemPrefersReducedMotion: false,
+      }),
+      null
+    );
+  });
+
+  it('respeta prefers-reduced-motion e interruptor desactivado mostrando texto e ilustración sin movimiento', () => {
+    const viewModel = makeReadyViewModel();
+    const emptyConsumed = new Set<string>();
+
+    const withSystemReduced = resolveSingleTrophyCelebration({
+      viewModel,
+      confirmationEvent: makeTrustedEvent(),
+      consumedCelebrationKeys: emptyConsumed,
+      isUserReducedMotion: false,
+      systemPrefersReducedMotion: true,
+    });
+    assert.ok(withSystemReduced);
+    assert.equal(withSystemReduced.shouldAnimate, false);
+
+    const withToggleDisabled = resolveSingleTrophyCelebration({
+      viewModel,
+      confirmationEvent: makeTrustedEvent(),
+      consumedCelebrationKeys: emptyConsumed,
+      isUserReducedMotion: true,
+      systemPrefersReducedMotion: false,
+    });
+    assert.ok(withToggleDisabled);
+    assert.equal(withToggleDisabled.shouldAnimate, false);
+
+    // Compatibilidad de helpers previos de detección
+    assert.deepEqual(detectNewlyConfirmedTrophyIds([], [sampleTrophy], true), []);
+    const t2: ShowcaseTrophyItem = { ...sampleTrophy, assessmentId: 'cert', assessmentTitle: 'Simulacro Integral' };
+    assert.deepEqual(detectNewlyConfirmedTrophyIds([sampleTrophy], [sampleTrophy, t2], false), ['cert']);
     assert.equal(
       shouldAnimateConfirmedTrophy({
         isUserReducedMotion: true,
         systemPrefersReducedMotion: false,
-        newlyConfirmedAssessmentIds: newlyConfirmed,
-      }),
-      false
-    );
-    assert.equal(
-      shouldAnimateConfirmedTrophy({
-        isUserReducedMotion: false,
-        systemPrefersReducedMotion: true,
-        newlyConfirmedAssessmentIds: newlyConfirmed,
+        newlyConfirmedAssessmentIds: ['cert'],
       }),
       false
     );

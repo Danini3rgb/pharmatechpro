@@ -10,8 +10,26 @@ import type {
 } from '../server/trophies/trophyStore.ts';
 
 export const TROPHY_MOTION_PREF_KEY = 'pharmatech_trophy_reduced_motion';
+export const TROPHY_CELEBRATED_STORAGE_KEY = 'pharmatech_trophy_celebrations_seen_v1';
+export const TROPHY_MOTION_CHANGE_EVENT = 'pharmatech:trophy-motion-change';
 
 export const ACADEMIC_REINFORCEMENT_MESSAGE = 'Sigue practicando. Puedes volver a intentarlo';
+
+/**
+ * Documentación explícita del punto de conexión pendiente para emitir eventos confiables
+ * de desbloqueo de trofeo nuevo desde el servidor.
+ *
+ * Hoy `GET /api/trophies/me` devuelve únicamente la foto actual (`StoredUserTrophySnapshot`)
+ * y `POST /api/trophies/attempts` permanece deshabilitado en producción (`AUTO_GRANT_DISABLED`).
+ * Cuando el servidor habilite calificación confiable + almacenamiento IAM, `POST /api/trophies/attempts`
+ * deberá devolver un evento explícito `newlyGrantedTrophyEvent` (verificado por `server_graded_attempt`)
+ * únicamente cuando el `assessmentId` pase de ausente a `active` por primera vez para ese usuario.
+ */
+export const PENDING_TROPHY_UNLOCK_EVENT_CONTRACT = {
+  endpoint: 'POST /api/trophies/attempts',
+  requiredSourceType: 'server_graded_attempt',
+  currentProductionState: 'disabled_static_showcase',
+} as const;
 
 export type ShowcaseTrophyStateKind =
   | 'loading'
@@ -53,6 +71,33 @@ export interface TrophyShowcaseViewModel {
   readonly dec01Pending: boolean;
   readonly errorMessage: string | null;
   readonly infoNotice: string | null;
+}
+
+/**
+ * Evento explícito emitido exclusivamente tras una concesión nueva verificada en servidor.
+ * Nunca debe construirse a partir de carga inicial, recarga, repetición ni mejora de nota.
+ */
+export interface TrustedNewTrophyConfirmationEvent {
+  readonly sourceType: 'server_graded_attempt';
+  readonly eventId: string;
+  readonly userId: string;
+  readonly assessmentId: string;
+  readonly attemptId: string;
+  readonly verificationId: string;
+  readonly confirmedAt: string;
+  readonly isNewTrophyGrant: boolean;
+  readonly isInitialLoad?: boolean;
+  readonly isRepeatedAssessment?: boolean;
+  readonly isScoreUpgrade?: boolean;
+  readonly clientVerifiedOnly?: boolean;
+}
+
+export interface ResolvedTrophyCelebration {
+  readonly celebrationKey: string;
+  readonly eventId: string;
+  readonly trophy: ShowcaseTrophyItem;
+  readonly shouldAnimate: boolean;
+  readonly announcementText: string;
 }
 
 export function buildDefaultCollectionMilestones(
@@ -101,9 +146,135 @@ export function writeReducedMotionPreference(
     const target = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
     if (!target) return;
     target.setItem(TROPHY_MOTION_PREF_KEY, reduced ? 'true' : 'false');
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new CustomEvent(TROPHY_MOTION_CHANGE_EVENT, { detail: { reduced } }));
+    }
   } catch {
     // Ignorar errores de almacenamiento restringido
   }
+}
+
+export function buildTrophyCelebrationKey(userId: string, assessmentId: string): string {
+  return `${userId.trim()}::${assessmentId.trim()}`;
+}
+
+export function readConsumedCelebrationKeys(
+  storage?: Pick<Storage, 'getItem'> | null
+): Set<string> {
+  try {
+    const target = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
+    if (!target) return new Set();
+    const raw = target.getItem(TROPHY_CELEBRATED_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.filter((item): item is string => typeof item === 'string' && item.length > 0));
+  } catch {
+    return new Set();
+  }
+}
+
+export function recordConsumedCelebrationKey(
+  celebrationKey: string,
+  storage?: Pick<Storage, 'getItem' | 'setItem'> | null
+): Set<string> {
+  const existing = readConsumedCelebrationKeys(storage);
+  if (!celebrationKey.trim()) {
+    return existing;
+  }
+  const next = new Set(existing);
+  next.add(celebrationKey.trim());
+  try {
+    const target = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
+    if (target) {
+      target.setItem(TROPHY_CELEBRATED_STORAGE_KEY, JSON.stringify([...next].slice(-100)));
+    }
+  } catch {
+    // Ignorar errores de almacenamiento restringido
+  }
+  return next;
+}
+
+/**
+ * Resuelve de forma pura y estricta si debe mostrarse la celebración de trofeo nuevo.
+ * Rechaza carga inicial, recarga, repeticiones, mejoras de nota, datos de cliente sin servidor
+ * y eventos ya consumidos para el mismo par (usuario, evaluación).
+ */
+export function resolveSingleTrophyCelebration(params: {
+  readonly viewModel: TrophyShowcaseViewModel;
+  readonly confirmationEvent: TrustedNewTrophyConfirmationEvent | null | undefined;
+  readonly consumedCelebrationKeys: ReadonlySet<string>;
+  readonly dismissedEventIds?: ReadonlySet<string>;
+  readonly isUserReducedMotion: boolean;
+  readonly systemPrefersReducedMotion: boolean;
+}): ResolvedTrophyCelebration | null {
+  const {
+    viewModel,
+    confirmationEvent,
+    consumedCelebrationKeys,
+    dismissedEventIds,
+    isUserReducedMotion,
+    systemPrefersReducedMotion,
+  } = params;
+
+  if (viewModel.kind !== 'ready' || !viewModel.userId || !confirmationEvent) {
+    return null;
+  }
+
+  if (
+    confirmationEvent.sourceType !== 'server_graded_attempt' ||
+    confirmationEvent.clientVerifiedOnly === true ||
+    confirmationEvent.isNewTrophyGrant !== true ||
+    confirmationEvent.isInitialLoad === true ||
+    confirmationEvent.isRepeatedAssessment === true ||
+    confirmationEvent.isScoreUpgrade === true
+  ) {
+    return null;
+  }
+
+  const eventId = confirmationEvent.eventId?.trim();
+  const userId = confirmationEvent.userId?.trim();
+  const assessmentId = confirmationEvent.assessmentId?.trim();
+  const attemptId = confirmationEvent.attemptId?.trim();
+  const verificationId = confirmationEvent.verificationId?.trim();
+
+  if (!eventId || !userId || !assessmentId || !attemptId || !verificationId) {
+    return null;
+  }
+
+  if (userId !== viewModel.userId) {
+    return null;
+  }
+
+  if (dismissedEventIds?.has(eventId)) {
+    return null;
+  }
+
+  const celebrationKey = buildTrophyCelebrationKey(userId, assessmentId);
+  if (consumedCelebrationKeys.has(celebrationKey)) {
+    return null;
+  }
+
+  const matchingTrophy = viewModel.activeTrophies.find(
+    (item) =>
+      item.assessmentId === assessmentId &&
+      item.supportingAttemptId === attemptId &&
+      item.supportingVerificationId === verificationId
+  );
+
+  if (!matchingTrophy) {
+    return null;
+  }
+
+  const shouldAnimate = !isUserReducedMotion && !systemPrefersReducedMotion;
+
+  return {
+    celebrationKey,
+    eventId,
+    trophy: matchingTrophy,
+    shouldAnimate,
+    announcementText: `Reconocimiento confirmado: ${matchingTrophy.assessmentTitle}. Puedes cerrar este aviso o continuar.`,
+  };
 }
 
 export function detectNewlyConfirmedTrophyIds(

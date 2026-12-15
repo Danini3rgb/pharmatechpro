@@ -5,6 +5,10 @@
       <stop offset="45%" stop-color="#f59e0b" />
       <stop offset="100%" stop-color="#b45309" />
     </linearGradient>
+    <linearGradient id="tealAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2dd4bf" />
+      <stop offset="100%" stop-color="#0d9488" />
+    </linearGradient>
     <linearGradient id="baseSlate" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#1e293b" />
       <stop offset="100%" stop-color="#0f172a" />
@@ -15,9 +19,9 @@
     </radialGradient>
   </defs>
 
-  <!-- Navy background circle -->
-  <circle cx="120" cy="120" r="108" fill="url(#navyHalo)" stroke="#334155" stroke-width="2" />
-  <circle cx="120" cy="120" r="94" fill="none" stroke="#f59e0b" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="4 6" />
+  <!-- Navy background circle with subtle Pharmatech turquoise ring -->
+  <circle cx="120" cy="120" r="108" fill="url(#navyHalo)" stroke="#0d9488" stroke-opacity="0.55" stroke-width="2.5" />
+  <circle cx="120" cy="120" r="95" fill="none" stroke="#f59e0b" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="4 6" />
 
   <!-- Handles -->
   <path d="M78 72 H58 C50 72 46 80 48 90 C51 106 64 114 78 112" fill="none" stroke="url(#cupGold)" stroke-width="7" stroke-linecap="round" />
@@ -30,13 +34,13 @@
   <!-- Rim -->
   <rect x="68" y="54" width="104" height="10" rx="5" fill="#fde047" stroke="#b45309" stroke-width="1.5" />
 
-  <!-- Emblem crest inside cup -->
-  <circle cx="120" cy="96" r="17" fill="#102b44" fill-opacity="0.22" stroke="#fef9c3" stroke-opacity="0.65" stroke-width="1.5" />
-  <path d="M120 85 V107 M109 96 H131" stroke="#fef9c3" stroke-width="3.2" stroke-linecap="round" />
+  <!-- Star crest inside cup -->
+  <circle cx="120" cy="98" r="18" fill="#102b44" fill-opacity="0.26" stroke="#2dd4bf" stroke-opacity="0.7" stroke-width="1.5" />
+  <path d="M120 84 L123.7 92.2 L132.6 93.1 L125.9 99 L127.8 107.7 L120 103.1 L112.2 107.7 L114.1 99 L107.4 93.1 L116.3 92.2 Z" fill="#fef9c3" stroke="#92400e" stroke-width="0.9" stroke-linejoin="round" />
 
-  <!-- Stem and pedestal -->
+  <!-- Stem and pedestal base -->
   <path d="M111 147 H129 L133 170 H107 Z" fill="url(#cupGold)" />
   <rect x="92" y="168" width="56" height="9" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="1" />
   <path d="M82 177 H158 L164 195 H76 Z" fill="url(#baseSlate)" stroke="#475569" stroke-width="1.2" />
-  <rect x="96" y="183" width="48" height="5" rx="2.5" fill="#f59e0b" fill-opacity="0.7" />
+  <rect x="96" y="183" width="48" height="5" rx="2.5" fill="url(#tealAccent)" />
 </svg>
