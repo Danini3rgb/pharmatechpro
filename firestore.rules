@@ -2,11 +2,30 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
+    // Red de seguridad global: denegación por defecto para cualquier ruta no declarada explícitamente
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
     // Función de seguridad: Verifica si el usuario autenticado es el Fundador / Administrador Maestro
     function isMasterAdmin() {
       return request.auth != null && 
         'email' in request.auth.token && 
         request.auth.token.email.lower() == 'dgonzalezcampos03@gmail.com';
+    }
+
+    // Verificación estricta de administrador para consultas de trofeos oficiales (requiere email_verified == true)
+    function isVerifiedTrophyAdmin() {
+      return isMasterAdmin() &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidTrophyDocId(id) {
+      return id is string &&
+        id.size() > 0 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
     match /test/connection {
@@ -267,6 +286,67 @@ service cloud.firestore {
       // Resúmenes públicos agregados y anonimizados (ej. inPreparationTopics con id, topic, updatedAt)
       allow read: if true;
       allow write: if isMasterAdmin();
+    }
+
+    // =========================================================================
+    // TROFEOS POR EVALUACIONES — COLECCIONES OFICIALES PROTEGIDAS (SOLO SERVIDOR)
+    // Ningún cliente puede crear, modificar o eliminar documentos aquí;
+    // solo el backend autorizado con Firebase Admin SDK puede escribir.
+    // =========================================================================
+
+    match /verifiedAssessmentAttempts/{attemptDocId} {
+      allow get: if isVerifiedTrophyAdmin() || (
+        isValidTrophyDocId(attemptDocId) &&
+        request.auth != null &&
+        resource != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow list: if isVerifiedTrophyAdmin() || (
+        request.auth != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow write: if false;
+    }
+
+    match /userTrophies/{userId} {
+      allow get: if isVerifiedTrophyAdmin() || (
+        isValidTrophyDocId(userId) &&
+        request.auth != null &&
+        request.auth.uid == userId
+      );
+      allow list: if isVerifiedTrophyAdmin() || (
+        request.auth != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow write: if false;
+
+      match /trophies/{assessmentId} {
+        allow get: if isVerifiedTrophyAdmin() || (
+          isValidTrophyDocId(userId) &&
+          isValidTrophyDocId(assessmentId) &&
+          request.auth != null &&
+          request.auth.uid == userId
+        );
+        allow list: if isVerifiedTrophyAdmin() || (
+          request.auth != null &&
+          request.auth.uid == userId
+        );
+        allow write: if false;
+      }
+    }
+
+    match /trophyAdjustments/{adjustmentDocId} {
+      allow get: if isVerifiedTrophyAdmin() || (
+        isValidTrophyDocId(adjustmentDocId) &&
+        request.auth != null &&
+        resource != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow list: if isVerifiedTrophyAdmin() || (
+        request.auth != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow write: if false;
     }
   }
 }

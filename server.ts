@@ -8,6 +8,8 @@ import path from 'path';
 import fs from 'fs';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
+import { createDefaultProductionTrophyService } from './src/server/trophies/trophyService';
+import { createTrophyRouter } from './src/server/trophies/trophyRouter';
 
 dotenv.config();
 
@@ -51,13 +53,15 @@ app.set('trust proxy', trustProxyHops);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Enable CORS for all incoming client devices and external origins
+// Enable CORS for public non-trophy endpoints; authenticated trophy endpoints do not emit wildcard CORS
 app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
-  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(200);
+  if (!req.path.startsWith('/api/trophies')) {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+    if (req.method === 'OPTIONS') {
+      return res.sendStatus(200);
+    }
   }
   next();
 });
@@ -738,6 +742,10 @@ app.get('/api/science/compound-lookup', async (req: Request, res: Response) => {
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', hasGeminiKey: !!apiKey });
 });
+
+// Registro seguro de trofeos en servidor (deshabilitado por defecto en producción hasta cumplir guard)
+const trophyService = createDefaultProductionTrophyService();
+app.use('/api/trophies', createTrophyRouter(trophyService));
 
 // Endpoint: APK binary distribution disabled (no prebuilt .apk binary exists; use PWA/WebAPK or Android Studio template)
 app.get('/api/download/apk', (_req: Request, res: Response) => {

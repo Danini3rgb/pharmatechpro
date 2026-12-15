@@ -47,3 +47,36 @@ La constante `TROPHY_INTEGRATION_GUARD` (`autoGrantEnabledInProduction: false`) 
 2. **Colección oficial de trofeos protegida en `firestore.rules`:** crear colecciones dedicadas (por ejemplo `/verifiedAttempts/{attemptId}` y `/userTrophies/{userId}/trophies/{assessmentId}`) con `allow write: if false;` para clientes (escritura exclusiva desde backend/Admin SDK) y `allow read: if isMasterAdmin() || (request.auth != null && request.auth.uid == userId);`, sin relajar las reglas existentes de `/evaluations` ni `/users`.
 3. **Auditoría de correcciones y revocaciones:** canalizar cualquier corrección o revocación mediante endpoint administrativo autenticado (`sourceType: 'trusted_admin_audit'`) que registre `referenceId`, `reason`, `authorizedBy` y `authorizedAt`.
 4. **Definición documental pendiente (`GAM-DOC-06 DEC-01`):** incorporar el documento oficial antes de asignar categorías visuales o renderizar vitrina en UI; no realizar backfill automático de documentos históricos no verificados en `/evaluations`.
+
+---
+
+## 4. Capa Segura de Servidor (Estado y Fronteras Implementadas)
+
+### Módulos de servidor (`src/server/trophies/`, no importados desde el cliente)
+- `firebaseAdminApp.ts`: inicializa Firebase Admin SDK con `projectId` desde `firebase-applet-config.json` (o entorno) y ADC/identidad de servicio sin credenciales en código ni en Vite (`VITE_*`).
+- `firebaseAuthVerifier.ts`: verifica Firebase ID tokens (`verifyIdToken(token, false)`), rechaza tokens ausentes/inválidos/vencidos (`401`) y nunca registra tokens ni confía en `userId` o roles enviados por el cliente.
+- `serverGradingAdapter.ts`: define el contrato `ServerAssessmentGrader`.
+  - **Limitación documentada de bancos actuales:** las preguntas y respuestas de `src/data/assessmentsData.ts`, `src/data/studentAcademyData.ts` y `src/data/clinicalCasesData.ts` ya están incluidas en el bundle del navegador, por lo que **no constituyen un examen de alta seguridad**. No se inventó un banco privado ni se copiaron claves a nuevos módulos cliente.
+  - Por ello, en producción permanece activo `DisabledProductionGrader` (`isEnabled: false`), mientras `ServerKeySetGrader` permite probar la calificación confiable en servidor mediante claves inyectadas exclusivamente en pruebas/servidor.
+- `trophyStore.ts`: define esquemas, IDs deterministas (`att_<sha256>`, `adj_<sha256>`) y transacciones atómicas para:
+  - `/verifiedAssessmentAttempts/{attemptDocId}`
+  - `/userTrophies/{userId}`
+  - `/userTrophies/{userId}/trophies/{assessmentId}`
+  - `/trophyAdjustments/{adjustmentDocId}`
+  - Incluye `InMemoryTrophyStore` (exclusivo para pruebas) y `FirestoreAdminTrophyStore` (deshabilitado por defecto si `TROPHY_SERVER_STORAGE_ENABLED != "true"` o `TROPHY_FIREBASE_IAM_CONFIRMED != "true"`).
+  - **Nota sobre proyectos Starter Tier vs proyecto propio:** la verificación `verifyIdToken` no requiere IAM; en cambio, las lecturas/escrituras de `firebase-admin/firestore` **requieren un proyecto Google Cloud/Firebase propio con facturación y el rol `roles/datastore.user`** asignado a la cuenta de servicio del entorno (no están disponibles en proyectos Starter Tier administrados por Google).
+- `trophyService.ts` y `trophyRouter.ts` (montado en `/api/trophies`):
+  - Rechazan explícitamente campos enviados por cliente (`userId`, `score`, `grade`, `passed`, `visualCategory`, `sourceType`, `issuer`, `evidence`, `role`, `isAdmin`, etc.).
+  - Mantienen desactivada la concesión automática (`autoGrantEnabled: false`) y la ruta administrativa (`adminRouteEnabled: false`) en producción.
+
+### Reglas de seguridad (`firestore.rules` + `firebase-blueprint.json`)
+- Las cuatro rutas oficiales nuevas (`verifiedAssessmentAttempts`, `userTrophies`, `userTrophies/{userId}/trophies/{assessmentId}`, `trophyAdjustments`) tienen `allow write: if false;` (bloqueo total a escrituras directas del navegador) y lecturas acotadas al propietario (`request.auth.uid`) o administrador verificado (`isVerifiedTrophyAdmin()` con `email_verified == true`).
+- Se añadió la red global de denegación por defecto `match /{document=**} { allow read, write: if false; }` y se conservaron intactas todas las colecciones existentes.
+
+### Condiciones exactas requeridas antes de habilitar producción
+1. Confirmar que el proyecto Firebase (`ringed-yeti-c6tvw`) es un proyecto propio con IAM habilitado y otorgar `roles/datastore.user` a la identidad de servicio de ejecución (sin credenciales en código/Git).
+2. Desplegar `firestore.rules` actualizadas y verificar mediante emulador o entorno de staging que las escrituras directas del cliente están bloqueadas.
+3. Conectar `ServerAssessmentGrader` a un banco de evaluaciones privado controlado exclusivamente por el servidor (no expuesto en el bundle cliente), o aceptar explícitamente el alcance formativo si se habilita con bancos internos.
+4. Configurar identidad administrativa verificable (`TROPHY_ADMIN_EMAIL` / custom claims verificados por servidor) antes de habilitar `/api/trophies/adjustments`.
+5. Mantener cero migración automática de puntajes históricos desde `localStorage` o `/evaluations` y esperar `GAM-DOC-06 DEC-01` antes de asignar categorías visuales.
+

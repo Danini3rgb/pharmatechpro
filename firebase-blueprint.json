@@ -299,6 +299,87 @@
         },
         "updatedAt": { "type": "string" }
       }
+    },
+    "VerifiedAssessmentAttempt": {
+      "title": "Verified Assessment Attempt",
+      "description": "Server-graded and cryptographically verified assessment attempt record (server write only)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "attemptId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "catalogVersion": { "type": "string", "maxLength": 40 },
+        "scale": { "type": "string", "enum": ["percentage", "chilean_grade_1_to_7"] },
+        "score": { "type": "number" },
+        "effectiveScore": { "type": "number" },
+        "passingScore": { "type": "number" },
+        "passed": { "type": "boolean" },
+        "isRevoked": { "type": "boolean" },
+        "evaluatedAt": { "type": "string", "maxLength": 40 },
+        "evidence": { "type": "object" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["userId", "assessmentId", "attemptId", "scale", "score", "effectiveScore", "passingScore", "passed", "isRevoked", "evaluatedAt", "evidence"]
+    },
+    "UserTrophySummary": {
+      "title": "User Trophy Summary",
+      "description": "Server-computed official trophy count and derived 10/20 collection milestones per user (server write only)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activeTrophyCount": { "type": "number" },
+        "distinctPassedAssessmentsCount": { "type": "number" },
+        "collectionMilestones": { "type": "array" },
+        "visualCategoryStatus": { "type": "string", "enum": ["unassigned_pending_dec_01"] },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["userId", "activeTrophyCount", "distinctPassedAssessmentsCount", "collectionMilestones", "visualCategoryStatus", "updatedAt"]
+    },
+    "UserTrophyRecord": {
+      "title": "User Trophy Record",
+      "description": "Single official trophy state per (userId, assessmentId) linked to verified attempt evidence (server write only)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessmentTitle": { "type": "string", "maxLength": 200 },
+        "kind": { "type": "string", "enum": ["assessment_module", "degree_exam", "case_simulation"] },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "supportingAttemptId": { "type": "string", "maxLength": 64 },
+        "supportingVerificationId": { "type": "string", "maxLength": 128 },
+        "scale": { "type": "string", "enum": ["percentage", "chilean_grade_1_to_7"] },
+        "effectiveScore": { "type": "number" },
+        "passingScore": { "type": "number" },
+        "evaluatedAt": { "type": "string", "maxLength": 40 },
+        "visualCategoryStatus": { "type": "string", "enum": ["unassigned_pending_dec_01"] },
+        "history": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["userId", "assessmentId", "status", "scale", "effectiveScore", "passingScore", "visualCategoryStatus", "history", "updatedAt"]
+    },
+    "TrophyAdjustmentRecord": {
+      "title": "Trophy Adjustment Audit Record",
+      "description": "Server-authorized correction or revocation audit record with referenceId and reason (server write only)",
+      "type": "object",
+      "properties": {
+        "adjustmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetAttemptId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "enum": ["correction", "revocation"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "authorizedAt": { "type": "string", "maxLength": 40 },
+        "authorizedBy": { "type": "string", "maxLength": 128 },
+        "evidence": { "type": "object" },
+        "previousScore": { "type": "number" },
+        "newScore": { "type": "number" },
+        "previousPassed": { "type": "boolean" },
+        "newPassed": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["adjustmentId", "userId", "assessmentId", "targetAttemptId", "action", "reason", "referenceId", "authorizedAt", "authorizedBy", "evidence"]
     }
   },
   "firestore": {
@@ -349,6 +430,22 @@
     "/communityPublicSummaries/{summaryId}": {
       "schema": "CommunityInPreparationSummary",
       "description": "Public aggregated metadata summaries for community tracking"
+    },
+    "/verifiedAssessmentAttempts/{attemptDocId}": {
+      "schema": "VerifiedAssessmentAttempt",
+      "description": "Server-graded verified assessment attempts (client writes strictly blocked)"
+    },
+    "/userTrophies/{userId}": {
+      "schema": "UserTrophySummary",
+      "description": "Official user trophy summary and derived 10/20 milestones (client writes strictly blocked)"
+    },
+    "/userTrophies/{userId}/trophies/{assessmentId}": {
+      "schema": "UserTrophyRecord",
+      "description": "Per-assessment official trophy record per user (client writes strictly blocked)"
+    },
+    "/trophyAdjustments/{adjustmentDocId}": {
+      "schema": "TrophyAdjustmentRecord",
+      "description": "Server-authorized trophy correction and revocation audit log (client writes strictly blocked)"
     }
   }
 }
