@@ -1,6 +1,6 @@
 import crypto from 'crypto';
-import { Firestore } from 'firebase-admin/firestore';
-import {
+import type { Firestore } from 'firebase-admin/firestore';
+import type {
   ActiveTrophyRecord,
   AssessmentCatalogEntry,
   AuthorizedAssessmentAdjustmentInput,
@@ -8,9 +8,9 @@ import {
   RevokedTrophyRecord,
   UserTrophyState,
   VerifiedAssessmentAttemptInput,
-} from '../../types/trophies';
-import { evaluateTrophiesForUser } from '../../services/trophyRules';
-import { getFirebaseAdminFirestoreIfEnabled } from './firebaseAdminApp';
+} from '../../types/trophies.ts';
+import { evaluateTrophiesForUser } from '../../services/trophyRules.ts';
+import { getFirebaseAdminFirestoreIfEnabled } from './firebaseAdminApp.ts';
 
 export const TROPHY_COLLECTIONS = {
   verifiedAttempts: 'verifiedAssessmentAttempts',
@@ -254,7 +254,11 @@ function buildTrophyRecordDocs(
  * Almacén explícitamente deshabilitado cuando no hay almacenamiento configurado/compatible.
  */
 export class DisabledTrophyStore implements TrophyStore {
-  constructor(private readonly reason: string) {}
+  private readonly reason: string;
+
+  constructor(reason: string) {
+    this.reason = reason;
+  }
 
   isEnabled(): boolean {
     return false;
@@ -552,7 +556,11 @@ export class InMemoryTrophyStore implements TrophyStore {
  * Requiere confirmación explícita de entorno compatible con IAM (proyecto propio con roles/datastore.user).
  */
 export class FirestoreAdminTrophyStore implements TrophyStore {
-  constructor(private readonly db: Firestore) {}
+  private readonly db: Firestore;
+
+  constructor(db: Firestore) {
+    this.db = db;
+  }
 
   isEnabled(): boolean {
     return true;

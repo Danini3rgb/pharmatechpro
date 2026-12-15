@@ -1,4 +1,4 @@
-import { AssessmentCatalogEntry } from '../types/trophies';
+import type { AssessmentCatalogEntry } from '../types/trophies.ts';
 
 /**
  * Catálogo explícito de evaluaciones académicas reales del repositorio Pharmatech.

@@ -1,6 +1,6 @@
 import express from 'express';
 import type { Request, Response } from 'express';
-import { TrophyServerService } from './trophyService';
+import type { TrophyServerService } from './trophyService.ts';
 
 export function createTrophyRouter(service: TrophyServerService) {
   const router = express.Router();

@@ -1,28 +1,30 @@
 import crypto from 'crypto';
-import {
+import type {
   AssessmentCatalogEntry,
   AuthorizedAssessmentAdjustmentInput,
   TrophyIntegrationGuardStatus,
   UserTrophyState,
   VerifiedAssessmentAttemptInput,
-} from '../../types/trophies';
-import { TROPHY_INTEGRATION_GUARD } from '../../services/trophyRules';
+} from '../../types/trophies.ts';
+import { TROPHY_INTEGRATION_GUARD } from '../../services/trophyRules.ts';
 import {
   FirebaseAdminTokenVerifier,
-  FirebaseTokenVerifier,
   TokenVerificationError,
-} from './firebaseAuthVerifier';
+} from './firebaseAuthVerifier.ts';
+import type { FirebaseTokenVerifier } from './firebaseAuthVerifier.ts';
 import {
   DisabledProductionGrader,
-  ServerAssessmentGrader,
   ServerGradingError,
-} from './serverGradingAdapter';
+} from './serverGradingAdapter.ts';
+import type { ServerAssessmentGrader } from './serverGradingAdapter.ts';
 import {
   createProductionTrophyStore,
+  TrophyStoreError,
+} from './trophyStore.ts';
+import type {
   StoredUserTrophySnapshot,
   TrophyStore,
-  TrophyStoreError,
-} from './trophyStore';
+} from './trophyStore.ts';
 
 const FORBIDDEN_CLIENT_ATTEMPT_FIELDS = new Set([
   'userId',

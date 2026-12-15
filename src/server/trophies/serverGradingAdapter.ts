@@ -1,6 +1,6 @@
 import crypto from 'crypto';
-import { AssessmentCatalogEntry, AssessmentScale } from '../../types/trophies';
-import { buildAssessmentCatalogMap, PHARMATECH_ASSESSMENT_CATALOG } from '../../services/trophyCatalog';
+import type { AssessmentCatalogEntry, AssessmentScale } from '../../types/trophies.ts';
+import { buildAssessmentCatalogMap, PHARMATECH_ASSESSMENT_CATALOG } from '../../services/trophyCatalog.ts';
 
 export interface ServerGradingRequest {
   readonly assessmentId: string;

@@ -38,6 +38,8 @@ import {
 } from 'lucide-react';
 
 import { useSubscription } from '../context/SubscriptionContext';
+import { AcademicReinforcementPanel } from './trophies/AcademicReinforcementPanel';
+import type { ReviewDestinationId } from '../services/trophyShowcaseClient';
 
 interface StudentAcademyProps {
   completedStudentLessons: string[];
@@ -809,6 +811,26 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
                     <Printer className="w-3.5 h-3.5" /> Imprimir Registro del Simulacro
                   </button>
                 </div>
+
+                {finalGrade < 4.0 && (
+                  <AcademicReinforcementPanel
+                    sourceModule="StudentAcademy"
+                    assessmentTitle="Simulacro de Examen de Grado (Práctica)"
+                    isFinished={isExamFinished}
+                    score={finalGrade}
+                    onRetry={handleRestartExam}
+                    retryLabel="Reintentar Simulacro"
+                    onSelectReviewDestination={(destinationId: ReviewDestinationId) => {
+                      if (destinationId === 'student_lessons') {
+                        setActiveSubTab('lecciones');
+                      } else if (destinationId === 'student_flashcards') {
+                        setActiveSubTab('flashcards');
+                      } else if (destinationId === 'student_glossary') {
+                        setActiveSubTab('glosario');
+                      }
+                    }}
+                  />
+                )}
               </div>
 
               {/* Printable Digital Certificate / Constancia de Rendimiento Formativo */}

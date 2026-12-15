@@ -419,7 +419,12 @@ function AppContent() {
               completedCount={completedCases.length}
               totalCount={6}
             />
-            <CasesSimulator onCaseCompleted={handleCaseCompleted} />
+            <CasesSimulator
+              onCaseCompleted={handleCaseCompleted}
+              onNavigateToLessons={() => setActiveTab('lecciones')}
+              onNavigateToStudents={() => setActiveTab('estudiantes')}
+              onNavigateToTools={() => setActiveTab('herramientas')}
+            />
           </div>
         )}
 
@@ -463,7 +468,11 @@ function AppContent() {
               onOpenAIPrecautions={() => setIsAIPrecautionsOpen(true)}
               onOpenChileanStandards={() => setIsChileanStandardsOpen(true)}
             />
-            <AssessmentsHub />
+            <AssessmentsHub
+              onNavigateToLessons={() => setActiveTab('lecciones')}
+              onNavigateToStudents={() => setActiveTab('estudiantes')}
+              onNavigateToCases={() => setActiveTab('casos')}
+            />
           </div>
         )}
 

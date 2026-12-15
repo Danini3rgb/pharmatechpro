@@ -38,14 +38,24 @@ import {
 } from 'lucide-react';
 import { useSubscription } from '../context/SubscriptionContext';
 import counterImage from '../assets/images/sim_clinical_counter_1791764816692.jpg';
+import { AcademicReinforcementPanel } from './trophies/AcademicReinforcementPanel';
+import type { ReviewDestinationId } from '../services/trophyShowcaseClient';
 
 interface CasesSimulatorProps {
   onCaseCompleted: (caseId: string, score: number) => void;
+  onNavigateToLessons?: () => void;
+  onNavigateToStudents?: () => void;
+  onNavigateToTools?: () => void;
 }
 
 const STORAGE_KEY = 'pharmatech_sim_progressive_state_v2';
 
-export const CasesSimulator: React.FC<CasesSimulatorProps> = ({ onCaseCompleted }) => {
+export const CasesSimulator: React.FC<CasesSimulatorProps> = ({
+  onCaseCompleted,
+  onNavigateToLessons,
+  onNavigateToStudents,
+  onNavigateToTools,
+}) => {
   const { isSubscribed, isMasterAdmin, openSubscriptionModal } = useSubscription();
 
   // Mode switcher: 'progressive' (Simulador Crítico 2.0) vs 'explorer' (Casos Libres)
@@ -1424,6 +1434,28 @@ export const CasesSimulator: React.FC<CasesSimulatorProps> = ({ onCaseCompleted 
                     </div>
                     <p className="leading-relaxed">{selectedCase.criticalRisk}</p>
                   </div>
+
+                  {explorerFinalScore < 70 && (
+                    <div className="mb-6">
+                      <AcademicReinforcementPanel
+                        sourceModule="CasesSimulator"
+                        assessmentTitle={selectedCase.title}
+                        isFinished={isExplorerCompleted}
+                        score={explorerFinalScore}
+                        onRetry={handleRestartExplorerCase}
+                        retryLabel="Volver a Intentar Caso"
+                        onSelectReviewDestination={(destinationId: ReviewDestinationId) => {
+                          if (destinationId === 'lessons_bpd') {
+                            onNavigateToLessons?.();
+                          } else if (destinationId === 'student_lessons') {
+                            onNavigateToStudents?.();
+                          } else if (destinationId === 'clinical_tools') {
+                            onNavigateToTools?.();
+                          }
+                        }}
+                      />
+                    </div>
+                  )}
 
                   <div className="flex items-center justify-between pt-4 border-t border-slate-100">
                     <button

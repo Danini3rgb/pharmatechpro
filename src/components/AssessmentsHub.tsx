@@ -26,10 +26,22 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { saveEvaluationToFirestore } from '../services/firebaseSync';
+import { AcademicReinforcementPanel } from './trophies/AcademicReinforcementPanel';
+import type { ReviewDestinationId } from '../services/trophyShowcaseClient';
 
 type AssessmentModuleId = 'shift' | 'cert' | 'critical' | 'legal';
 
-export const AssessmentsHub: React.FC = () => {
+interface AssessmentsHubProps {
+  readonly onNavigateToLessons?: () => void;
+  readonly onNavigateToStudents?: () => void;
+  readonly onNavigateToCases?: () => void;
+}
+
+export const AssessmentsHub: React.FC<AssessmentsHubProps> = ({
+  onNavigateToLessons,
+  onNavigateToStudents,
+  onNavigateToCases,
+}) => {
   const { user } = useAuth();
   const [examType, setExamType] = useState<AssessmentModuleId>('shift');
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
@@ -526,6 +538,27 @@ export const AssessmentsHub: React.FC = () => {
                   </button>
                 </div>
               </div>
+            )}
+
+            {/* Academic reinforcement for failed assessments (<75%) */}
+            {!isPassed && (
+              <AcademicReinforcementPanel
+                sourceModule="AssessmentsHub"
+                assessmentTitle={getModuleTitle(examType)}
+                isFinished={isExamSubmitted}
+                score={scorePercent}
+                onRetry={() => handleRestartExam(examType)}
+                retryLabel="Volver a intentar simulacro"
+                onSelectReviewDestination={(destinationId: ReviewDestinationId) => {
+                  if (destinationId === 'lessons_bpd') {
+                    onNavigateToLessons?.();
+                  } else if (destinationId === 'student_lessons') {
+                    onNavigateToStudents?.();
+                  } else if (destinationId === 'clinical_cases') {
+                    onNavigateToCases?.();
+                  }
+                }}
+              />
             )}
 
             {/* Restart action */}

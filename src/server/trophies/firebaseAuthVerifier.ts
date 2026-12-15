@@ -1,5 +1,5 @@
-import { Auth } from 'firebase-admin/auth';
-import { getFirebaseAdminAuth } from './firebaseAdminApp';
+import type { Auth } from 'firebase-admin/auth';
+import { getFirebaseAdminAuth } from './firebaseAdminApp.ts';
 
 export interface AuthenticatedTrophyPrincipal {
   readonly uid: string;

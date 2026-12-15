@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Refuerzo académico">
+  <defs>
+    <linearGradient id="shieldTeal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2dd4bf" />
+      <stop offset="50%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#115e59" />
+    </linearGradient>
+    <linearGradient id="amberBadge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+  </defs>
+
+  <!-- Soft neutral slate ring -->
+  <circle cx="120" cy="120" r="106" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" />
+  <circle cx="120" cy="120" r="94" fill="none" stroke="#0d9488" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="5 5" />
+
+  <!-- Shield body -->
+  <path d="M120 44 L178 66 V118 C178 156 152 184 120 198 C88 184 62 156 62 118 V66 Z" fill="url(#shieldTeal)" stroke="#0f766e" stroke-width="2" />
+  <path d="M120 53 L169 72 V117 C169 150 147 174 120 187 C93 174 71 150 71 117 V72 Z" fill="none" stroke="#ccfbf1" stroke-opacity="0.45" stroke-width="1.5" />
+
+  <!-- Open study book -->
+  <path d="M78 100 C92 94 107 96 120 104 C133 96 148 94 162 100 V146 C148 140 133 142 120 150 C107 142 92 140 78 146 Z" fill="#ffffff" stroke="#0f766e" stroke-width="2" stroke-linejoin="round" />
+  <path d="M120 104 V150" stroke="#0f766e" stroke-width="2" stroke-linecap="round" />
+  <path d="M88 113 H110 M88 123 H110 M88 133 H105" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M130 113 H152 M130 123 H152 M135 133 H152" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+
+  <!-- Amber encouragement badge -->
+  <circle cx="166" cy="158" r="24" fill="url(#amberBadge)" stroke="#ffffff" stroke-width="3" />
+  <path d="M158 158 C158 152 163 147 169 148 C174 149 177 153 177 158 C177 164 172 168 166 168 C163 168 160 167 158 164" fill="none" stroke="#451a03" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M155 154 L158 159 L163 156" fill="none" stroke="#451a03" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

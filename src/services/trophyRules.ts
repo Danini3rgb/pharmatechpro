@@ -1,4 +1,4 @@
-import {
+import type {
   ActiveTrophyRecord,
   AdjustmentHistoryEntry,
   AssessmentCatalogEntry,
@@ -12,8 +12,8 @@ import {
   TrustedVerificationEvidence,
   UserTrophyState,
   VerifiedAssessmentAttemptInput,
-} from '../types/trophies';
-import { buildAssessmentCatalogMap, PHARMATECH_ASSESSMENT_CATALOG } from './trophyCatalog';
+} from '../types/trophies.ts';
+import { buildAssessmentCatalogMap, PHARMATECH_ASSESSMENT_CATALOG } from './trophyCatalog.ts';
 
 /**
  * Guardia explícita de integración en producción.

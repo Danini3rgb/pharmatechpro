@@ -8,8 +8,8 @@ import path from 'path';
 import fs from 'fs';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
-import { createDefaultProductionTrophyService } from './src/server/trophies/trophyService';
-import { createTrophyRouter } from './src/server/trophies/trophyRouter';
+import { createDefaultProductionTrophyService } from './src/server/trophies/trophyService.ts';
+import { createTrophyRouter } from './src/server/trophies/trophyRouter.ts';
 
 dotenv.config();
 

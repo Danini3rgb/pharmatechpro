@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { auth } from '../firebase/config';
+import { TrophyShowcaseSection } from './trophies/TrophyShowcaseSection';
 import { GoogleIcon } from './GoogleLoginModal';
 import {
   User,
@@ -996,6 +998,19 @@ export const UserProfile: React.FC<UserProfileProps> = ({
         completedCases={completedCases}
         caseScores={caseScores}
         studentExamScore={studentExamScore}
+      />
+
+      {/* Vitrina Oficial de Trofeos por Evaluaciones (aislada de datos locales y medallas) */}
+      <TrophyShowcaseSection
+        user={user}
+        isGoogleSession={isGoogleSession}
+        getFirebaseIdToken={useCallback(async () => {
+          if (!isGoogleSession || !auth.currentUser) {
+            return null;
+          }
+          return auth.currentUser.getIdToken();
+        }, [isGoogleSession])}
+        onOpenLoginModal={openLoginModal}
       />
 
       {/* Main Two-Column Body: Competencies Breakdown & Badges Shelf */}

@@ -4,32 +4,38 @@ import fs from 'fs';
 import path from 'path';
 import http from 'http';
 import express from 'express';
-import { AssessmentCatalogEntry } from '../../types/trophies';
-import { PHARMATECH_ASSESSMENT_CATALOG } from '../../services/trophyCatalog';
-import { getFirebaseAdminConfigStatus } from './firebaseAdminApp';
+import type { AssessmentCatalogEntry } from '../../types/trophies.ts';
+import { PHARMATECH_ASSESSMENT_CATALOG } from '../../services/trophyCatalog.ts';
+import { getFirebaseAdminConfigStatus } from './firebaseAdminApp.ts';
 import {
-  AuthenticatedTrophyPrincipal,
   FirebaseAdminTokenVerifier,
-  FirebaseTokenVerifier,
   TokenVerificationError,
-} from './firebaseAuthVerifier';
+} from './firebaseAuthVerifier.ts';
+import type {
+  AuthenticatedTrophyPrincipal,
+  FirebaseTokenVerifier,
+} from './firebaseAuthVerifier.ts';
 import {
   DisabledProductionGrader,
-  ServerAnswerKeyDefinition,
   ServerKeySetGrader,
-} from './serverGradingAdapter';
+} from './serverGradingAdapter.ts';
+import type { ServerAnswerKeyDefinition } from './serverGradingAdapter.ts';
 import {
   createProductionTrophyStore,
   InMemoryTrophyStore,
-} from './trophyStore';
+} from './trophyStore.ts';
 import {
   createDefaultProductionTrophyService,
   TrophyServerService,
-} from './trophyService';
-import { createTrophyRouter } from './trophyRouter';
+} from './trophyService.ts';
+import { createTrophyRouter } from './trophyRouter.ts';
 
 class TestTokenVerifier implements FirebaseTokenVerifier {
-  constructor(private readonly principalsByToken: Readonly<Record<string, AuthenticatedTrophyPrincipal | 'expired'>>) {}
+  private readonly principalsByToken: Readonly<Record<string, AuthenticatedTrophyPrincipal | 'expired'>>;
+
+  constructor(principalsByToken: Readonly<Record<string, AuthenticatedTrophyPrincipal | 'expired'>>) {
+    this.principalsByToken = principalsByToken;
+  }
 
   isConfigured(): boolean {
     return true;
