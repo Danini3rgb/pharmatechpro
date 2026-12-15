@@ -117,7 +117,8 @@
   }
 }
 
-.trophy-unlock-cup {
+.trophy-unlock-cup,
+.subject-medal-unlock-art {
   animation: trophyUnlockCup 2200ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
   transform-origin: center 75%;
 }
@@ -135,12 +136,15 @@
   animation: trophyUnlockCopy 360ms ease-out 1 both;
 }
 
-.trophy-showcase-card-art {
+.trophy-showcase-card-art,
+.subject-medal-card-art {
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .group:hover .trophy-showcase-card-art,
-.group:focus-within .trophy-showcase-card-art {
+.group:focus-within .trophy-showcase-card-art,
+.group:hover .subject-medal-card-art,
+.group:focus-within .subject-medal-card-art {
   transform: translateY(-2px);
 }
 
@@ -149,14 +153,18 @@
 }
 
 .reduce-motion .trophy-unlock-cup,
+.reduce-motion .subject-medal-unlock-art,
 .reduce-motion .trophy-unlock-sparkle,
 .reduce-motion .trophy-unlock-copy,
 .reduce-motion .trophy-showcase-card-art,
+.reduce-motion .subject-medal-card-art,
 .reduce-motion .reinforcement-enter,
 [data-reduced-motion="true"] .trophy-unlock-cup,
+[data-reduced-motion="true"] .subject-medal-unlock-art,
 [data-reduced-motion="true"] .trophy-unlock-sparkle,
 [data-reduced-motion="true"] .trophy-unlock-copy,
 [data-reduced-motion="true"] .trophy-showcase-card-art,
+[data-reduced-motion="true"] .subject-medal-card-art,
 [data-reduced-motion="true"] .reinforcement-enter {
   animation: none !important;
   transition: none !important;
@@ -170,9 +178,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .trophy-unlock-cup,
+  .subject-medal-unlock-art,
   .trophy-unlock-sparkle,
   .trophy-unlock-copy,
   .trophy-showcase-card-art,
+  .subject-medal-card-art,
   .reinforcement-enter {
     animation: none !important;
     transition: none !important;

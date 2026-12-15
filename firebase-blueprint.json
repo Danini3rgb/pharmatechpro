@@ -380,6 +380,85 @@
         "createdAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["adjustmentId", "userId", "assessmentId", "targetAttemptId", "action", "reason", "referenceId", "authorizedAt", "authorizedBy", "evidence"]
+    },
+    "VerifiedSubjectApproval": {
+      "title": "Verified Subject Approval",
+      "description": "Server-verified final approval record for a complete curriculum subject (server write only)",
+      "type": "object",
+      "properties": {
+        "approvalDocId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "approvalReferenceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["approved", "rejected"] },
+        "passed": { "type": "boolean" },
+        "isRevoked": { "type": "boolean" },
+        "effectiveScore": { "type": "number" },
+        "evaluatedAt": { "type": "string", "maxLength": 40 },
+        "evidence": { "type": "object" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["approvalDocId", "approvalReferenceId", "userId", "subjectId", "status", "passed", "isRevoked", "evaluatedAt", "evidence"]
+    },
+    "UserSubjectMedalSummary": {
+      "title": "User Subject Medal Summary",
+      "description": "Server-computed summary of approved subject medals per user, independent from evaluation trophies (server write only)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activeSubjectMedalCount": { "type": "number" },
+        "approvedSubjectIds": { "type": "array" },
+        "incrementsEvaluationTrophyCount": { "type": "boolean" },
+        "affectsTrophyMilestones": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["userId", "activeSubjectMedalCount", "approvedSubjectIds", "incrementsEvaluationTrophyCount", "affectsTrophyMilestones", "updatedAt"]
+    },
+    "UserSubjectMedalRecord": {
+      "title": "User Subject Medal Record",
+      "description": "Single official subject medal per (userId, subjectId) linked to verified final subject approval (server write only)",
+      "type": "object",
+      "properties": {
+        "medalId": { "type": "string", "maxLength": 192 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseLessonId": { "type": "string", "maxLength": 80 },
+        "subjectCode": { "type": "string", "maxLength": 32 },
+        "subjectTitle": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["approved", "revoked"] },
+        "supportingApprovalReferenceId": { "type": "string", "maxLength": 64 },
+        "supportingVerificationId": { "type": "string", "maxLength": 128 },
+        "evaluatedAt": { "type": "string", "maxLength": 40 },
+        "effectiveScore": { "type": "number" },
+        "lastReferenceId": { "type": "string", "maxLength": 128 },
+        "history": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["medalId", "userId", "subjectId", "subjectCode", "subjectTitle", "status", "evaluatedAt", "lastReferenceId", "history", "updatedAt"]
+    },
+    "SubjectMedalAdjustmentRecord": {
+      "title": "Subject Medal Adjustment Audit Record",
+      "description": "Server-authorized correction or revocation audit record for subject medals (server write only)",
+      "type": "object",
+      "properties": {
+        "adjustmentDocId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adjustmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetApprovalReferenceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "enum": ["correction", "revocation"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "authorizedAt": { "type": "string", "maxLength": 40 },
+        "authorizedBy": { "type": "string", "maxLength": 128 },
+        "evidence": { "type": "object" },
+        "previousStatus": { "type": "string", "enum": ["approved", "rejected"] },
+        "newStatus": { "type": "string", "enum": ["approved", "rejected"] },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["adjustmentDocId", "adjustmentId", "userId", "subjectId", "targetApprovalReferenceId", "action", "reason", "referenceId", "authorizedAt", "authorizedBy", "evidence"]
     }
   },
   "firestore": {
@@ -446,6 +525,22 @@
     "/trophyAdjustments/{adjustmentDocId}": {
       "schema": "TrophyAdjustmentRecord",
       "description": "Server-authorized trophy correction and revocation audit log (client writes strictly blocked)"
+    },
+    "/verifiedSubjectApprovals/{approvalDocId}": {
+      "schema": "VerifiedSubjectApproval",
+      "description": "Server-verified final subject approval records (client writes strictly blocked)"
+    },
+    "/userSubjectMedals/{userId}": {
+      "schema": "UserSubjectMedalSummary",
+      "description": "Official approved subject medals summary per user, independent from evaluation trophies (client writes strictly blocked)"
+    },
+    "/userSubjectMedals/{userId}/medals/{subjectId}": {
+      "schema": "UserSubjectMedalRecord",
+      "description": "Per-subject official medal record per user (client writes strictly blocked)"
+    },
+    "/subjectMedalAdjustments/{adjustmentDocId}": {
+      "schema": "SubjectMedalAdjustmentRecord",
+      "description": "Server-authorized subject medal correction and revocation audit log (client writes strictly blocked)"
     }
   }
 }

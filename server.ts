@@ -10,6 +10,8 @@ import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import { createDefaultProductionTrophyService } from './src/server/trophies/trophyService.ts';
 import { createTrophyRouter } from './src/server/trophies/trophyRouter.ts';
+import { createDefaultProductionSubjectMedalService } from './src/server/subjectMedals/subjectMedalService.ts';
+import { createSubjectMedalRouter } from './src/server/subjectMedals/subjectMedalRouter.ts';
 
 dotenv.config();
 
@@ -53,9 +55,9 @@ app.set('trust proxy', trustProxyHops);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Enable CORS for public non-trophy endpoints; authenticated trophy endpoints do not emit wildcard CORS
+// Enable CORS for public non-trophy endpoints; authenticated trophy/medal endpoints do not emit wildcard CORS
 app.use((req, res, next) => {
-  if (!req.path.startsWith('/api/trophies')) {
+  if (!req.path.startsWith('/api/trophies') && !req.path.startsWith('/api/subject-medals')) {
     res.header('Access-Control-Allow-Origin', '*');
     res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
@@ -746,6 +748,10 @@ app.get('/api/health', (_req, res) => {
 // Registro seguro de trofeos en servidor (deshabilitado por defecto en producción hasta cumplir guard)
 const trophyService = createDefaultProductionTrophyService();
 app.use('/api/trophies', createTrophyRouter(trophyService));
+
+// Registro seguro de medallas por asignatura en servidor (deshabilitado por defecto en producción)
+const subjectMedalService = createDefaultProductionSubjectMedalService();
+app.use('/api/subject-medals', createSubjectMedalRouter(subjectMedalService));
 
 // Endpoint: APK binary distribution disabled (no prebuilt .apk binary exists; use PWA/WebAPK or Android Studio template)
 app.get('/api/download/apk', (_req: Request, res: Response) => {

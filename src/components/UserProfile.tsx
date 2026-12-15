@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { auth } from '../firebase/config';
 import { TrophyShowcaseSection } from './trophies/TrophyShowcaseSection';
+import { SubjectMedalShowcaseSection } from './trophies/SubjectMedalShowcaseSection';
 import { GoogleIcon } from './GoogleLoginModal';
 import {
   User,
@@ -141,6 +142,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({
   const [badgeRarityFilter, setBadgeRarityFilter] = useState<'all' | BadgeRarity>('all');
   const [badgeSearchTerm, setBadgeSearchTerm] = useState<string>('');
   const [selectedBadgeModal, setSelectedBadgeModal] = useState<BadgeItem | null>(null);
+
+  const getFirebaseIdToken = useCallback(async () => {
+    if (!isGoogleSession || !auth.currentUser) {
+      return null;
+    }
+    return auth.currentUser.getIdToken();
+  }, [isGoogleSession]);
 
   const handleSaveProfile = () => {
     setIsEditing(false);
@@ -1004,12 +1012,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({
       <TrophyShowcaseSection
         user={user}
         isGoogleSession={isGoogleSession}
-        getFirebaseIdToken={useCallback(async () => {
-          if (!isGoogleSession || !auth.currentUser) {
-            return null;
-          }
-          return auth.currentUser.getIdToken();
-        }, [isGoogleSession])}
+        getFirebaseIdToken={getFirebaseIdToken}
+        onOpenLoginModal={openLoginModal}
+      />
+
+      {/* Medallas de Asignaturas Aprobadas (dominio independiente de trofeos y práctica local) */}
+      <SubjectMedalShowcaseSection
+        user={user}
+        isGoogleSession={isGoogleSession}
+        getFirebaseIdToken={getFirebaseIdToken}
         onOpenLoginModal={openLoginModal}
       />
 

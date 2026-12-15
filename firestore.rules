@@ -348,5 +348,67 @@ service cloud.firestore {
       );
       allow write: if false;
     }
+
+    // =========================================================================
+    // MEDALLAS DE ASIGNATURAS — COLECCIONES OFICIALES PROTEGIDAS (SOLO SERVIDOR)
+    // Independientes de trofeos por evaluación y de perfiles locales/demo.
+    // Ningún cliente puede crear, modificar o eliminar documentos aquí.
+    // =========================================================================
+
+    match /verifiedSubjectApprovals/{approvalDocId} {
+      allow get: if isVerifiedTrophyAdmin() || (
+        isValidTrophyDocId(approvalDocId) &&
+        request.auth != null &&
+        resource != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow list: if isVerifiedTrophyAdmin() || (
+        request.auth != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow write: if false;
+    }
+
+    match /userSubjectMedals/{userId} {
+      allow get: if isVerifiedTrophyAdmin() || (
+        isValidTrophyDocId(userId) &&
+        request.auth != null &&
+        request.auth.uid == userId
+      );
+      allow list: if isVerifiedTrophyAdmin() || (
+        request.auth != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow write: if false;
+
+      match /medals/{subjectId} {
+        allow get: if isVerifiedTrophyAdmin() || (
+          isValidTrophyDocId(userId) &&
+          isValidTrophyDocId(subjectId) &&
+          request.auth != null &&
+          request.auth.uid == userId
+        );
+        allow list: if isVerifiedTrophyAdmin() || (
+          isValidTrophyDocId(userId) &&
+          request.auth != null &&
+          request.auth.uid == userId
+        );
+        allow write: if false;
+      }
+    }
+
+    match /subjectMedalAdjustments/{adjustmentDocId} {
+      allow get: if isVerifiedTrophyAdmin() || (
+        isValidTrophyDocId(adjustmentDocId) &&
+        request.auth != null &&
+        resource != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow list: if isVerifiedTrophyAdmin() || (
+        request.auth != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow write: if false;
+    }
   }
 }
