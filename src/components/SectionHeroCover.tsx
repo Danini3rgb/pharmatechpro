@@ -90,14 +90,14 @@ export const SectionHeroCover: React.FC<SectionHeroCoverProps> = ({
       eyebrow: 'Academia · Formación complementaria abierta',
       title: 'Zona Estudiantes TENS en Farmacia',
       subtitle:
-        'Espacio gratuito de estudio y práctica sobre farmacia: resúmenes farmacológicos, farmacotecnia de mostrador, glosario técnico y simulacro formativo con escala referencial (1.0 a 7.0). No otorga títulos ni certificados.',
+        'Estudia farmacia gratis por semestre. Cada capítulo incluye una explicación, un ejemplo y un ejercicio. No otorga títulos ni certificados.',
       icon: <GraduationCap className="w-6 h-6 text-teal-400" />,
       highlights: [
-        `${STUDENT_LESSONS.length} asignaturas formativas actuales`,
+        `${STUDENT_LESSONS.length} asignaturas de repaso`,
         'Simulacro referencial (1.0 a 7.0)',
         'Glosario técnico y tarjetas de repaso',
       ],
-      statsText: `${STUDENT_LESSONS.length} asignaturas del catálogo vigente`,
+      statsText: 'Ruta de cuatro semestres con evaluaciones por asignatura',
     },
     evaluaciones: {
       eyebrow: 'Academia · Simulacros Formativos',

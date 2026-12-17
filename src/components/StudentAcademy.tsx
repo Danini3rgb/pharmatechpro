@@ -41,6 +41,8 @@ import { useSubscription } from '../context/SubscriptionContext';
 import { AcademicReinforcementPanel } from './trophies/AcademicReinforcementPanel';
 import type { ReviewDestinationId } from '../services/trophyShowcaseClient';
 import { saveStudyCheckpoint } from '../services/studyResumeHelper';
+import { CurriculumStudy } from './CurriculumStudy';
+import { STUDY_COURSES } from '../data/curriculum';
 
 interface StudentAcademyProps {
   completedStudentLessons: string[];
@@ -83,7 +85,7 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
   onOpenInstallModal,
 }) => {
   const { isMasterAdmin } = useSubscription();
-  const [activeSubTab, setActiveSubTab] = useState<'lecciones' | 'examen' | 'flashcards' | 'glosario' | 'practica'>('lecciones');
+  const [activeSubTab, setActiveSubTab] = useState<'ruta' | 'lecciones' | 'examen' | 'flashcards' | 'glosario' | 'practica'>('ruta');
 
   // Lessons State (dynamic list supporting pre-seeded + AI generated slides)
   const [lessonsList, setLessonsList] = useState<StudentLesson[]>(STUDENT_LESSONS);
@@ -264,24 +266,34 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
             </div>
 
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-display text-white tracking-tight leading-tight">
-              Prepara tu Práctica Profesional y Simulacros de Grado
+              Ruta de estudio de Técnico en Farmacia
             </h2>
 
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-              Módulos académicos de práctica para estudiantes de Técnico de Nivel Superior en Farmacia:
-              farmacocinética LADME, farmacotecnia en recetario magistral, almacenamiento FEFO/FIFO,
-              simulacro de examen de grado con escala referencial (1.0 a 7.0) y flashcards clínicas.
+              Explora los capítulos de cada semestre y evalúa lo aprendido en cada asignatura.
+              También puedes repasar el material anterior, practicar con tarjetas y hacer el simulacro de grado.
             </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSubTab('ruta');
+                requestAnimationFrame(() => document.getElementById('ruta-estudio')?.scrollIntoView({ behavior: 'smooth' }));
+              }}
+              className="rounded-lg bg-teal-400 px-4 py-2 font-semibold text-slate-950 hover:bg-teal-300"
+            >
+              Abrir ruta de estudio
+            </button>
 
             {/* Quick KPI stats strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs border-t border-white/10">
               <div>
-                <span className="block font-mono font-bold text-lg text-teal-300">{lessonsList.length}</span>
-                <span className="text-slate-300">Asignaturas Clave</span>
+                <span className="block font-mono font-bold text-lg text-teal-300">{STUDY_COURSES.length}</span>
+                <span className="text-slate-300">Asignaturas de estudio</span>
               </div>
               <div>
-                <span className="block font-mono font-bold text-lg text-teal-300">{totalSlidesInCurriculum} Diapos</span>
-                <span className="text-slate-300">Diapositivas en Malla</span>
+                <span className="block font-mono font-bold text-lg text-teal-300">{STUDY_COURSES.reduce((sum, course) => sum + course.chapters.length, 0)}</span>
+                <span className="text-slate-300">Capítulos de estudio</span>
               </div>
               <div>
                 <span className="block font-mono font-bold text-lg text-teal-300">{STUDENT_EXAM_QUESTIONS.length} Pregs</span>
@@ -309,6 +321,14 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
         {/* Sub-tab Navigation */}
         <div className="bg-[#071324]/95 border-t border-slate-800 px-4 sm:px-8 py-2.5 flex flex-wrap items-center gap-2">
           <button
+            type="button"
+            aria-pressed={activeSubTab === 'ruta'}
+            onClick={() => setActiveSubTab('ruta')}
+            className="px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer text-slate-300 hover:bg-white/10 aria-pressed:bg-teal-400 aria-pressed:text-slate-950"
+          >
+            Ruta de estudio
+          </button>
+          <button
             onClick={() => setActiveSubTab('lecciones')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeSubTab === 'lecciones'
@@ -316,7 +336,7 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
                 : 'text-slate-300 hover:text-white hover:bg-white/10'
             }`}
           >
-            <span>Malla de Asignaturas ({lessonsList.length})</span>
+            <span>Material anterior de repaso ({lessonsList.length})</span>
             <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${activeSubTab === 'lecciones' ? 'bg-slate-950/15 text-slate-950' : 'bg-teal-500/25 text-teal-200'}`}>
               {totalSlidesInCurriculum} diapos
             </span>
@@ -365,6 +385,10 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
         </div>
       </div>
 
+      <div hidden={activeSubTab !== 'ruta'}>
+        <CurriculumStudy />
+      </div>
+
       {/* SUB-TAB 1: LECCIONES CRUCIALES */}
       {activeSubTab === 'lecciones' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -373,7 +397,7 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
             <div className="flex items-center justify-between pb-1 border-b border-slate-100">
               <h3 className="text-sm font-bold text-slate-900 font-display uppercase tracking-wider flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-teal-600" />
-                Malla de Asignaturas Clave
+                Material anterior de repaso
               </h3>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 font-bold">
                 {filteredLessons.length} Activas

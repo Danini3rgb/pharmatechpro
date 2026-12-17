@@ -55,7 +55,7 @@ export const MainWebCover: React.FC<MainWebCoverProps> = ({
           </h1>
 
           <p className="mt-3 text-lg text-[#1e3a5f] leading-relaxed">
-            Fortalece tu criterio farmacéutico y complementa tu formación.
+            Estudia farmacia gratis en la Academia con capítulos, ejercicios y evaluaciones por asignatura a lo largo de cuatro semestres.
           </p>
 
           <div className="mt-7">
@@ -144,7 +144,7 @@ export const MainWebCover: React.FC<MainWebCoverProps> = ({
                 Formación complementaria
               </p>
               <p className="text-base lg:text-lg text-[#1e3a5f] leading-relaxed">
-                Fortalece tu criterio farmacéutico y complementa tu formación.
+                Estudia farmacia gratis en la Academia con capítulos, ejercicios y evaluaciones por asignatura a lo largo de cuatro semestres.
               </p>
             </div>
 
