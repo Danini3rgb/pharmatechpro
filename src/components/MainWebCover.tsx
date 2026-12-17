@@ -94,9 +94,9 @@ export const MainWebCover: React.FC<MainWebCoverProps> = ({
       badgeColor: 'bg-purple-50 text-purple-800 border-purple-200',
       title: 'Zona Estudiantes de Farmacia',
       description:
-        'Espacio abierto sin costo para estudiantes y público interesado: 12 temas formativos clave, farmacología básica, fórmulas de conversión y simulacro formativo de práctica con escala referencial (1.0 a 7.0).',
+        'Espacio abierto sin costo para estudiantes y público interesado: 8 asignaturas formativas clave, farmacología básica, fórmulas de conversión y simulacro formativo de práctica con escala referencial (1.0 a 7.0).',
       icon: <GraduationCap className="w-5 h-5 text-purple-600" />,
-      features: ['Simulacro formativo (1.0-7.0)', '12 Temas de estudio clave', 'Acceso 100% Gratuito y Libre'],
+      features: ['Simulacro formativo (1.0-7.0)', '8 Asignaturas de estudio clave', 'Acceso 100% Gratuito y Libre'],
       cta: 'Entrar a Zona Estudiantes',
       borderHover: 'hover:border-purple-500 hover:shadow-purple-100/50',
       image: studentImage,

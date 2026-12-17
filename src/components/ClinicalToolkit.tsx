@@ -37,6 +37,16 @@ import { ISPDrugDetailModal } from './ISPDrugDetailModal';
 import { AIPrecautionBanner } from './AIPrecautionBanner';
 import { FAQToolkit } from './FAQToolkit';
 import { FlashcardsRepaso } from './FlashcardsRepaso';
+import {
+  calculateCockcroftGault,
+  calculateInfusionRate,
+  calculatePediatricDosing,
+  COCKCROFT_GAULT_LIMITATIONS,
+  CockcroftGaultFactor,
+  formatExactDecimal,
+  parseNumericInput,
+  PediatricDosingMode,
+} from '../services/pharmaceuticalCalculations';
 
 interface ClinicalToolkitProps {
   onOpenInteractions?: () => void;
@@ -117,19 +127,19 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
     setIsVademecumIspModalOpen(true);
   };
 
-  // Pediatric Calc State
-  const [dosingMode, setDosingMode] = useState<'mg_kg_day' | 'mg_kg_dose'>('mg_kg_day');
-  const [weightKg, setWeightKg] = useState<number | ''>(14);
-  const [doseMgPerKgDay, setDoseMgPerKgDay] = useState<number | ''>(50);
-  const [doseMgPerKgDose, setDoseMgPerKgDose] = useState<number | ''>(15);
-  const [dosesPerDay, setDosesPerDay] = useState<number>(3); // every 8 hours
-  const [syrupMgPer5ml, setSyrupMgPer5ml] = useState<number>(250);
-  const [bottleTotalMl, setBottleTotalMl] = useState<number>(120);
+  // Pediatric Calc State (sin pautas clínicas precargadas)
+  const [dosingMode, setDosingMode] = useState<PediatricDosingMode>('mg_kg_day');
+  const [weightKgInput, setWeightKgInput] = useState<string>('');
+  const [doseMgPerKgDayInput, setDoseMgPerKgDayInput] = useState<string>('');
+  const [doseMgPerKgDoseInput, setDoseMgPerKgDoseInput] = useState<string>('');
+  const [dosesPerDayInput, setDosesPerDayInput] = useState<string>('');
+  const [syrupMgPer5MlInput, setSyrupMgPer5MlInput] = useState<string>('');
+  const [bottleTotalMlInput, setBottleTotalMlInput] = useState<string>('');
 
-  // Infusion Calc State
-  const [infusionVolumeMl, setInfusionVolumeMl] = useState<number | ''>(500);
-  const [infusionHours, setInfusionHours] = useState<number | ''>(6);
-  const [dropFactor, setDropFactor] = useState<number>(20); // 20 = macro, 60 = micro
+  // Infusion Calc State (sin valores clínicos precargados)
+  const [infusionVolumeMlInput, setInfusionVolumeMlInput] = useState<string>('');
+  const [infusionHoursInput, setInfusionHoursInput] = useState<string>('');
+  const [dropFactorInput, setDropFactorInput] = useState<string>('');
 
   // Vademecum State
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -158,225 +168,67 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
     } catch {}
   }, [rxType, rxDaysAgo]);
 
-  // Pediatric Calculations con validación estricta de entradas finitas y positivas
-  const safeDosesPerDay = Math.max(1, dosesPerDay || 1);
-  const concentrationPerMl = (syrupMgPer5ml || 0) / 5; // e.g. 250 / 5 = 50 mg/ml
-  const safeConcentrationPerMl = Math.max(0.001, concentrationPerMl);
+  // Cockcroft-Gault Renal Calc State (Adultos, sin valores precargados)
+  const [crAgeInput, setCrAgeInput] = useState<string>('');
+  const [crWeightInput, setCrWeightInput] = useState<string>('');
+  const [crSerumInput, setCrSerumInput] = useState<string>('');
+  const [crClassicalFactor, setCrClassicalFactor] = useState<CockcroftGaultFactor | ''>('');
 
-  const activeDoseValue = dosingMode === 'mg_kg_day' ? doseMgPerKgDay : doseMgPerKgDose;
+  // Resultados derivados desde funciones puras (src/services/pharmaceuticalCalculations.ts)
+  const activeDoseInput =
+    dosingMode === 'mg_kg_day' ? doseMgPerKgDayInput : doseMgPerKgDoseInput;
 
-  // Validación granular de campos
-  const validationErrors: string[] = [];
+  const pediatricOutcome = calculatePediatricDosing({
+    mode: dosingMode,
+    weightKg: parseNumericInput(weightKgInput),
+    doseMgPerKg: parseNumericInput(activeDoseInput),
+    dosesPerDay: parseNumericInput(dosesPerDayInput),
+    syrupMgPer5Ml: parseNumericInput(syrupMgPer5MlInput),
+    bottleTotalMl: parseNumericInput(bottleTotalMlInput),
+  });
 
-  const isWeightValid =
-    typeof weightKg === 'number' && Number.isFinite(weightKg) && weightKg > 0;
-  if (weightKg === '' || weightKg === undefined || weightKg === null) {
-    validationErrors.push('Peso del paciente: este campo es requerido (ingrese un valor en kg).');
-  } else if (!isWeightValid) {
-    validationErrors.push('Peso del paciente: debe ser un número finito mayor a 0 kg.');
-  }
+  const parsedSyrupMgPer5Ml = parseNumericInput(syrupMgPer5MlInput);
+  const derivedConcentrationMgPerMl =
+    typeof parsedSyrupMgPer5Ml === 'number' &&
+    Number.isFinite(parsedSyrupMgPer5Ml) &&
+    parsedSyrupMgPer5Ml > 0
+      ? parsedSyrupMgPer5Ml / 5
+      : null;
 
-  // Detección y bloqueo estricto de peso fuera de intervalo operativo provisional (3 a 50 kg)
-  // 3 kg y 50 kg constituyen límites operativos provisionales de esta herramienta pedagógica, no límites clínicos universales.
-  const isWeightOperative =
-    isWeightValid && (weightKg as number) >= 3 && (weightKg as number) <= 50;
+  const infusionOutcome = calculateInfusionRate({
+    volumeMl: parseNumericInput(infusionVolumeMlInput),
+    hours: parseNumericInput(infusionHoursInput),
+    dropFactorGttPerMl: parseNumericInput(dropFactorInput),
+  });
 
-  if (isWeightValid && !isWeightOperative) {
-    validationErrors.push(
-      (weightKg as number) < 3
-        ? `Límite operativo inferior (3 kg): El peso ingresado (${weightKg} kg) es inferior al límite operativo de 3 kg de esta herramienta. En neonatos o lactantes menores de 3 kg se requiere evaluación y protocolo clínico especializado de neonatología. Cálculo bloqueado por seguridad.`
-        : `Límite operativo superior (50 kg): El peso ingresado (${weightKg} kg) es superior al límite operativo de 50 kg de esta herramienta. En pacientes cercanos o superiores al peso adulto no deben extrapolarse dosis pediátricas de jarabes; evalúe la presentación oral para adultos. Cálculo bloqueado por seguridad.`
-    );
-  }
+  const cockcroftOutcome = calculateCockcroftGault({
+    ageYears: parseNumericInput(crAgeInput),
+    weightKg: parseNumericInput(crWeightInput),
+    serumCreatinineMgDl: parseNumericInput(crSerumInput),
+    classicalFactor: crClassicalFactor,
+  });
 
-  const isDoseValid =
-    typeof activeDoseValue === 'number' && Number.isFinite(activeDoseValue) && activeDoseValue > 0;
-  if (activeDoseValue === '' || activeDoseValue === undefined || activeDoseValue === null) {
-    validationErrors.push(
-      dosingMode === 'mg_kg_day'
-        ? 'Dosis diaria total: este campo es requerido (mg/kg/día).'
-        : 'Dosis por toma: este campo es requerido (mg/kg/dosis).'
-    );
-  } else if (!isDoseValid) {
-    validationErrors.push(
-      dosingMode === 'mg_kg_day'
-        ? 'Dosis diaria total: debe ser un número finito mayor a 0 mg/kg/día.'
-        : 'Dosis por toma: debe ser un número finito mayor a 0 mg/kg/dosis.'
-    );
-  }
+  const resetPediatricCalc = () => {
+    setWeightKgInput('');
+    setDoseMgPerKgDayInput('');
+    setDoseMgPerKgDoseInput('');
+    setDosesPerDayInput('');
+    setSyrupMgPer5MlInput('');
+    setBottleTotalMlInput('');
+  };
 
-  const isDosesPerDayValid =
-    typeof dosesPerDay === 'number' && Number.isFinite(dosesPerDay) && dosesPerDay > 0;
-  if (!isDosesPerDayValid) {
-    validationErrors.push('Frecuencia de tomas: seleccione una frecuencia válida mayor a 0 tomas/día.');
-  }
+  const resetInfusionCalc = () => {
+    setInfusionVolumeMlInput('');
+    setInfusionHoursInput('');
+    setDropFactorInput('');
+  };
 
-  const isSyrupMgValid =
-    typeof syrupMgPer5ml === 'number' && Number.isFinite(syrupMgPer5ml) && syrupMgPer5ml > 0;
-  if (!isSyrupMgValid) {
-    validationErrors.push('Concentración del jarabe: seleccione una concentración válida mayor a 0 mg/5 mL.');
-  }
-
-  const isBottleTotalMlValid =
-    typeof bottleTotalMl === 'number' && Number.isFinite(bottleTotalMl) && bottleTotalMl > 0;
-  if (!isBottleTotalMlValid) {
-    validationErrors.push('Volumen comercial del frasco: seleccione un volumen válido mayor a 0 mL.');
-  }
-
-  const isInputValid =
-    isWeightValid &&
-    isWeightOperative &&
-    isDoseValid &&
-    isDosesPerDayValid &&
-    isSyrupMgValid &&
-    isBottleTotalMlValid;
-
-  let rawTotalDailyMg = 0;
-  let rawMgPerDose = 0;
-  let rawMlPerDose = 0;
-  let rawDailyTotalMl = 0;
-  let rawBottleDurationDays = 0;
-
-  if (isInputValid) {
-    const validDose = activeDoseValue as number;
-    const validWeight = weightKg as number;
-    if (dosingMode === 'mg_kg_day') {
-      // Modalidad 1: Dosis Diaria Total (mg/kg/día) -> Se fracciona equitativamente entre las tomas
-      rawTotalDailyMg = validWeight * validDose;
-      rawMgPerDose = rawTotalDailyMg / safeDosesPerDay;
-      rawMlPerDose = rawMgPerDose / safeConcentrationPerMl;
-      rawDailyTotalMl = rawTotalDailyMg / safeConcentrationPerMl;
-    } else {
-      // Modalidad 2: Dosis por Toma (mg/kg/dosis) -> Cantidad completa por toma, NO se divide por tomas
-      rawMgPerDose = validWeight * validDose;
-      rawTotalDailyMg = rawMgPerDose * safeDosesPerDay; // Consumo acumulado proyectado en 24h
-      rawMlPerDose = rawMgPerDose / safeConcentrationPerMl;
-      rawDailyTotalMl = rawMlPerDose * safeDosesPerDay;
-    }
-    const safeDailyTotalMl = Math.max(0.001, rawDailyTotalMl);
-    rawBottleDurationDays = bottleTotalMl / safeDailyTotalMl;
-  }
-
-  // Valores formateados para presentación clínica (redondeo exclusivo en capa visual)
-  const totalDailyMg = Number.isInteger(rawTotalDailyMg)
-    ? rawTotalDailyMg
-    : Number(rawTotalDailyMg.toFixed(1));
-  const mgPerDose = Number(rawMgPerDose.toFixed(1));
-  const mlPerDose = Number(rawMlPerDose.toFixed(1));
-  const dailyTotalMl = Number(rawDailyTotalMl.toFixed(1));
-  const bottleDurationDays = Number(rawBottleDurationDays.toFixed(1));
-
-  // Banderas para identificar visualmente resultados aproximados con símbolo ≈
-  const isMgPerDoseApprox = Math.abs(rawMgPerDose - mgPerDose) > 1e-4;
-  const isMlPerDoseApprox = Math.abs(rawMlPerDose - mlPerDose) > 1e-4;
-  const isDailyTotalMlApprox = Math.abs(rawDailyTotalMl - dailyTotalMl) > 1e-4;
-  const isBottleDurationApprox =
-    Math.abs(rawBottleDurationDays - bottleDurationDays) > 1e-4 ||
-    !Number.isInteger(rawBottleDurationDays);
-
-  // Formato del volumen matemático calculado sin truncar (hasta 4 decimales)
-  const rawMlPerDoseFormatted = Number(rawMlPerDose.toFixed(4)).toString();
-
-  // Infusion Calculations & Validaciones Estrictas (Sin sustituciones silenciosas)
-  const infusionValidationErrors: string[] = [];
-
-  let isInfusionVolumeValid = false;
-  if (infusionVolumeMl === '' || infusionVolumeMl === undefined || infusionVolumeMl === null) {
-    infusionValidationErrors.push('Volumen de solución: este campo es requerido (ingrese un valor en mL).');
-  } else if (typeof infusionVolumeMl !== 'number' || !Number.isFinite(infusionVolumeMl) || Number.isNaN(infusionVolumeMl)) {
-    infusionValidationErrors.push('Volumen de solución: debe ser un número finito válido.');
-  } else if (infusionVolumeMl <= 0) {
-    infusionValidationErrors.push('Volumen de solución: debe ser mayor a 0 mL (no se admiten valores nulos ni negativos).');
-  } else {
-    isInfusionVolumeValid = true;
-  }
-
-  let isInfusionHoursValid = false;
-  if (infusionHours === '' || infusionHours === undefined || infusionHours === null) {
-    infusionValidationErrors.push('Tiempo de infusión: este campo es requerido (ingrese un valor en horas).');
-  } else if (typeof infusionHours !== 'number' || !Number.isFinite(infusionHours) || Number.isNaN(infusionHours)) {
-    infusionValidationErrors.push('Tiempo de infusión: debe ser un número finito válido.');
-  } else if (infusionHours <= 0) {
-    infusionValidationErrors.push('Tiempo de infusión: debe ser mayor a 0 horas (no se admiten valores nulos ni negativos).');
-  } else {
-    isInfusionHoursValid = true;
-  }
-
-  const isDropFactorValid = dropFactor === 20 || dropFactor === 60;
-  if (!isDropFactorValid) {
-    infusionValidationErrors.push('Factor de goteo: seleccione macrogotero (20 gtt/mL) o microgotero (60 gtt/mL).');
-  }
-
-  const isInfusionInputValid = isInfusionVolumeValid && isInfusionHoursValid && isDropFactorValid;
-
-  const mlPerHour: number | null = isInfusionInputValid
-    ? Number(((infusionVolumeMl as number) / (infusionHours as number)).toFixed(1))
-    : null;
-
-  const dropsPerMinute: number | null = isInfusionInputValid
-    ? Math.round(
-        ((infusionVolumeMl as number) * dropFactor) / ((infusionHours as number) * 60)
-      )
-    : null;
-
-  // Cockcroft-Gault Renal Calc State (Adultos)
-  const [crAge, setCrAge] = useState<number | ''>(65);
-  const [crWeight, setCrWeight] = useState<number | ''>(68);
-  const [crSerum, setCrSerum] = useState<number | ''>(1.2);
-  const [crGender, setCrGender] = useState<'M' | 'F'>('M');
-
-  // Validaciones de seguridad para datos de entrada Cockcroft-Gault (adultos)
-  let crAgeError: string | null = null;
-  if (crAge === '' || crAge === undefined || crAge === null) {
-    crAgeError = 'Edad requerida: Ingrese la edad del paciente en años (≥ 18 años).';
-  } else if (typeof crAge !== 'number' || !Number.isFinite(crAge) || Number.isNaN(crAge)) {
-    crAgeError = 'Edad no válida: Ingrese un valor numérico finito.';
-  } else if (crAge <= 0) {
-    crAgeError = 'Edad no válida: La edad debe ser mayor a 0 años.';
-  } else if (crAge < 18) {
-    crAgeError = 'Edad fuera de rango: Cockcroft-Gault aplica exclusivamente a pacientes adultos (≥ 18 años). Para pediatría use Schwartz.';
-  } else if (crAge > 120) {
-    crAgeError = 'Edad fuera de rango: Ingrese una edad fisiológicamente plausible (≤ 120 años).';
-  }
-
-  let crWeightError: string | null = null;
-  if (crWeight === '' || crWeight === undefined || crWeight === null) {
-    crWeightError = 'Peso corporal requerido: Ingrese el peso del paciente en kg.';
-  } else if (typeof crWeight !== 'number' || !Number.isFinite(crWeight) || Number.isNaN(crWeight)) {
-    crWeightError = 'Peso no válido: Ingrese un valor numérico finito.';
-  } else if (crWeight <= 0) {
-    crWeightError = 'Peso no válido: El peso corporal debe ser un número positivo mayor a 0 kg.';
-  } else if (crWeight > 350) {
-    crWeightError = 'Peso fuera de rango: Ingrese un peso corporal clínicamente plausible (≤ 350 kg).';
-  }
-
-  let crSerumError: string | null = null;
-  if (crSerum === '' || crSerum === undefined || crSerum === null) {
-    crSerumError = 'Creatinina sérica requerida: Ingrese el valor plasmático en mg/dL.';
-  } else if (typeof crSerum !== 'number' || !Number.isFinite(crSerum) || Number.isNaN(crSerum)) {
-    crSerumError = 'Creatinina no válida: Ingrese un valor numérico finito.';
-  } else if (crSerum <= 0) {
-    crSerumError = 'Creatinina no válida: La creatinina sérica debe ser mayor a 0 mg/dL (evita división por cero y valores no fisiológicos).';
-  } else if (crSerum > 25) {
-    crSerumError = 'Creatinina fuera de rango: Ingrese un valor de creatinina sérica clínicamente plausible (≤ 25 mg/dL).';
-  }
-
-  const adultValidationErrors: string[] = [];
-  if (crAgeError) adultValidationErrors.push(crAgeError);
-  if (crWeightError) adultValidationErrors.push(crWeightError);
-  if (crSerumError) adultValidationErrors.push(crSerumError);
-
-  const isAdultCalcValid =
-    crAgeError === null && crWeightError === null && crSerumError === null;
-
-  const creatinineClearance: number | null = isAdultCalcValid
-    ? Number(
-        (
-          (((140 - (crAge as number)) * (crWeight as number)) / (72 * (crSerum as number))) *
-          (crGender === 'F' ? 0.85 : 1.0)
-        ).toFixed(1)
-      )
-    : null;
+  const resetCockcroftCalc = () => {
+    setCrAgeInput('');
+    setCrWeightInput('');
+    setCrSerumInput('');
+    setCrClassicalFactor('');
+  };
 
   // Filter drugs
   const filteredDrugs = VADEMECUM_DRUGS.filter((d) => {
@@ -581,11 +433,12 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
             <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div>
               <span className="font-bold block text-amber-950 mb-0.5">
-                Aviso Formativo y de Seguridad Clínica (Buenas Prácticas de Dispensación):
+                Herramienta Educativa — Requiere Validación Clínica Independiente:
               </span>
               <span>
-                Estas herramientas son calculadoras pedagógicas de apoyo técnico y doble chequeo para estudiantes de Técnico en Farmacia/TENS y profesionales en formación.
-                <strong> No constituyen prescripción médica ni emiten recomendaciones clínicas definitivas.</strong> Todo cálculo posológico en pacientes pediátricos, adultos mayores o pacientes con compromiso de la función renal debe ser validado formalmente por el médico prescriptor o el Químico Farmacéutico según la ficha técnica oficial del medicamento aprobada por el ISP.
+                Esta calculadora farmacéutica es estrictamente educativa y realiza conversiones aritméticas explícitas a partir de los valores que ingreses.{' '}
+                <strong>No precarga pautas clínicas, no sugiere dosis ni constituye prescripción o validación terapéutica.</strong>{' '}
+                Toda dosificación, velocidad de infusión o estimación de aclaramiento renal requiere validación clínica independiente por un profesional habilitado y verificación con la ficha técnica oficial aprobada por el ISP antes de cualquier uso asistencial.
               </span>
             </div>
           </div>
@@ -593,350 +446,383 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           {/* Pediatric Dosing Sandbox */}
           <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-5">
-            <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-              <Calculator className="w-5 h-5 text-teal-600" />
-              <div>
-                <h3 className="text-base font-bold text-slate-900 font-display">
-                  Calculadora Pediátrica de Jarabes y Suspensiones
-                </h3>
-                <span className="text-xs text-slate-500 block">
-                  {dosingMode === 'mg_kg_day'
-                    ? 'Cálculo aritmético por peso corporal (mg/kg/día) a mililitros por toma'
-                    : 'Cálculo aritmético por peso corporal en dosis por toma (mg/kg/dosis) a mililitros'}
-                </span>
-                <p className="text-[11px] text-amber-800 bg-amber-50/80 border border-amber-200/80 rounded-lg px-2.5 py-1.5 mt-2 leading-snug">
-                  Esta herramienta <strong>no selecciona tratamientos ni define pautas terapéuticas</strong>. Ingresa únicamente la dosis, frecuencia y concentración indicadas en una receta médica validada o en el folleto aprobado por el ISP del producto específico (la duración del tratamiento depende de la prescripción y la indicación clínica).
-                </p>
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+              <div className="flex items-start gap-2.5">
+                <Calculator className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 font-display">
+                    Calculadora Pediátrica de Jarabes y Suspensiones
+                  </h3>
+                  <span className="text-xs text-slate-500 block">
+                    {dosingMode === 'mg_kg_day'
+                      ? 'Modo mg/kg/día: calcula el total diario (kg × mg/kg/día) y divide entre las tomas diarias.'
+                      : 'Modo mg/kg/toma: calcula directamente mg por toma (kg × mg/kg/toma) y proyecta el total diario.'}
+                  </span>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={resetPediatricCalc}
+                className="shrink-0 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-medium text-slate-600 whitespace-nowrap cursor-pointer"
+              >
+                Limpiar
+              </button>
             </div>
 
             {/* Selector Explícito de Modalidad Posológica */}
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
-              <label className="block text-slate-800 font-bold text-xs">
-                Modalidad de Prescripción:
-              </label>
+              <span className="block text-slate-800 font-bold text-xs">
+                Modalidad Posológica Explícita:
+              </span>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setDosingMode('mg_kg_day')}
+                  aria-pressed={dosingMode === 'mg_kg_day'}
                   className={`p-2.5 rounded-lg border text-xs font-semibold text-left transition-all cursor-pointer flex flex-col gap-0.5 ${
                     dosingMode === 'mg_kg_day'
                       ? 'bg-teal-50 border-teal-500 text-teal-950 ring-1 ring-teal-500 shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100/70'
                   }`}
                 >
-                  <span className="flex items-center gap-1.5">
-                    <span className={`w-2 h-2 rounded-full ${dosingMode === 'mg_kg_day' ? 'bg-teal-600' : 'bg-slate-300'}`} />
-                    Dosis diaria total
+                  <span className="flex items-center justify-between gap-1">
+                    <span>Dosis diaria total</span>
+                    {dosingMode === 'mg_kg_day' && <CheckCircle2 className="w-3.5 h-3.5 text-teal-700 shrink-0" />}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-500 pl-3.5">
-                    (mg/kg/día)
-                  </span>
+                  <span className="text-[11px] font-mono text-slate-600">mg/kg/día</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setDosingMode('mg_kg_dose')}
+                  aria-pressed={dosingMode === 'mg_kg_dose'}
                   className={`p-2.5 rounded-lg border text-xs font-semibold text-left transition-all cursor-pointer flex flex-col gap-0.5 ${
                     dosingMode === 'mg_kg_dose'
                       ? 'bg-teal-50 border-teal-500 text-teal-950 ring-1 ring-teal-500 shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100/70'
                   }`}
                 >
-                  <span className="flex items-center gap-1.5">
-                    <span className={`w-2 h-2 rounded-full ${dosingMode === 'mg_kg_dose' ? 'bg-teal-600' : 'bg-slate-300'}`} />
-                    Dosis por toma
+                  <span className="flex items-center justify-between gap-1">
+                    <span>Dosis por toma</span>
+                    {dosingMode === 'mg_kg_dose' && <CheckCircle2 className="w-3.5 h-3.5 text-teal-700 shrink-0" />}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-500 pl-3.5">
-                    (mg/kg/dosis)
-                  </span>
+                  <span className="text-[11px] font-mono text-slate-600">mg/kg/toma</span>
                 </button>
               </div>
-              <p className="text-[10px] text-slate-500 leading-relaxed pt-0.5">
+              <p className="text-[11px] text-slate-600 leading-relaxed pt-0.5">
                 {dosingMode === 'mg_kg_day'
-                  ? 'La cantidad indicada corresponde al total de 24 horas y se fracciona equitativamente entre las tomas programadas.'
-                  : 'La cantidad indicada corresponde a la dosis completa de cada evento/toma (no se subdivide entre tomas).'}
+                  ? 'Fórmula: Total diario (mg/día) = Peso (kg) × Dosis (mg/kg/día); Toma (mg) = Total diario ÷ Tomas/día.'
+                  : 'Fórmula: Toma (mg) = Peso (kg) × Dosis (mg/kg/toma); Total diario (mg/día) = Toma (mg) × Tomas/día.'}
               </p>
             </div>
 
             <div className="space-y-4 text-xs">
-              <div>
-                <div className="flex items-center justify-between text-slate-700 font-medium mb-1.5">
-                  <label htmlFor="weightKgInput" className="cursor-pointer">
-                    Peso del Paciente:
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="weightKgInput" className="block text-slate-700 font-medium mb-1">
+                    Peso corporal (kg):
                   </label>
-                  <div className="flex items-center gap-1.5">
+                  <div className="relative flex items-center">
                     <input
                       id="weightKgInput"
                       type="number"
                       step="any"
-                      min={0.1}
-                      value={weightKg}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        if (val === '') {
-                          setWeightKg('');
-                        } else {
-                          const parsed = parseFloat(val);
-                          setWeightKg(Number.isFinite(parsed) ? parsed : '');
-                        }
-                      }}
-                      placeholder="Ej: 14"
-                      className="w-20 px-2 py-1 bg-white border border-slate-300 rounded-md font-mono font-bold text-teal-700 text-xs text-right focus:outline-none focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                      value={weightKgInput}
+                      onChange={(e) => setWeightKgInput(e.target.value)}
+                      placeholder="Ingrese peso en kg"
+                      className={`w-full pr-12 pl-3 py-2 bg-slate-50 border rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500 ${
+                        pediatricOutcome.fieldErrors.weightKg
+                          ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-300'
+                          : 'border-slate-200'
+                      }`}
                     />
-                    <span className="font-mono font-bold text-teal-700 text-xs">kg</span>
+                    <span className="absolute right-3 font-mono text-[11px] font-semibold text-slate-500 pointer-events-none">
+                      kg
+                    </span>
                   </div>
+                  {pediatricOutcome.fieldErrors.weightKg && (
+                    <span className="text-[11px] text-rose-700 mt-1 block">
+                      {pediatricOutcome.fieldErrors.weightKg}
+                    </span>
+                  )}
                 </div>
-                <input
-                  type="range"
-                  min={3}
-                  max={50}
-                  step={0.5}
-                  value={
-                    typeof weightKg === 'number' && Number.isFinite(weightKg)
-                      ? Math.min(50, Math.max(3, weightKg))
-                      : 14
-                  }
-                  onChange={(e) => setWeightKg(parseFloat(e.target.value))}
-                  className="w-full accent-teal-600 cursor-pointer"
-                  aria-label="Deslizador auxiliar de peso"
-                />
-                <div className="flex justify-between text-[10px] text-slate-400 mt-0.5">
-                  <span>3 kg</span>
-                  <span className="text-slate-500">Escala de apoyo: 3 a 50 kg</span>
-                  <span>50 kg</span>
-                </div>
-              </div>
 
-              {dosingMode === 'mg_kg_day' ? (
-                <div>
-                  <div className="flex items-center justify-between text-slate-700 font-medium mb-1.5">
-                    <label htmlFor="doseMgDayInput" className="cursor-pointer">
-                      Dosis Diaria Total Indicada (mg/kg/día):
+                {dosingMode === 'mg_kg_day' ? (
+                  <div>
+                    <label htmlFor="doseMgDayInput" className="block text-slate-700 font-medium mb-1">
+                      Dosis prescrita (mg/kg/día):
                     </label>
-                    <div className="flex items-center gap-1.5">
+                    <div className="relative flex items-center">
                       <input
                         id="doseMgDayInput"
                         type="number"
                         step="any"
-                        min={0.1}
-                        value={doseMgPerKgDay}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (val === '') {
-                            setDoseMgPerKgDay('');
-                          } else {
-                            const parsed = parseFloat(val);
-                            setDoseMgPerKgDay(Number.isFinite(parsed) ? parsed : '');
-                          }
-                        }}
-                        placeholder="Ej: 50"
-                        className="w-20 px-2 py-1 bg-white border border-slate-300 rounded-md font-mono font-bold text-teal-700 text-xs text-right focus:outline-none focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                        value={doseMgPerKgDayInput}
+                        onChange={(e) => setDoseMgPerKgDayInput(e.target.value)}
+                        placeholder="Ingrese mg/kg/día"
+                        className={`w-full pr-20 pl-3 py-2 bg-slate-50 border rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500 ${
+                          pediatricOutcome.fieldErrors.doseMgPerKg
+                            ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-300'
+                            : 'border-slate-200'
+                        }`}
                       />
-                      <span className="font-mono font-bold text-teal-700 text-xs">mg/kg/d</span>
+                      <span className="absolute right-3 font-mono text-[11px] font-semibold text-slate-500 pointer-events-none">
+                        mg/kg/día
+                      </span>
                     </div>
+                    {pediatricOutcome.fieldErrors.doseMgPerKg && (
+                      <span className="text-[11px] text-rose-700 mt-1 block">
+                        {pediatricOutcome.fieldErrors.doseMgPerKg}
+                      </span>
+                    )}
                   </div>
-                  <input
-                    type="range"
-                    min={10}
-                    max={90}
-                    step={1}
-                    value={
-                      typeof doseMgPerKgDay === 'number' && Number.isFinite(doseMgPerKgDay)
-                        ? Math.min(90, Math.max(10, doseMgPerKgDay))
-                        : 50
-                    }
-                    onChange={(e) => setDoseMgPerKgDay(parseFloat(e.target.value))}
-                    className="w-full accent-teal-600 cursor-pointer"
-                    aria-label="Deslizador auxiliar de dosis diaria"
-                  />
-                  <div className="flex justify-between text-[10px] text-slate-400 mt-0.5">
-                    <span>10 mg/kg/d</span>
-                    <span className="text-slate-500">Escala numérica auxiliar: 10 a 90 mg/kg/d (no sugiere pauta clínica)</span>
-                    <span>90 mg/kg/d</span>
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <div className="flex items-center justify-between text-slate-700 font-medium mb-1.5">
-                    <label htmlFor="doseMgDoseInput" className="cursor-pointer">
-                      Dosis por Toma Indicada (mg/kg/dosis):
+                ) : (
+                  <div>
+                    <label htmlFor="doseMgDoseInput" className="block text-slate-700 font-medium mb-1">
+                      Dosis prescrita (mg/kg/toma):
                     </label>
-                    <div className="flex items-center gap-1.5">
+                    <div className="relative flex items-center">
                       <input
                         id="doseMgDoseInput"
                         type="number"
                         step="any"
-                        min={0.1}
-                        value={doseMgPerKgDose}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (val === '') {
-                            setDoseMgPerKgDose('');
-                          } else {
-                            const parsed = parseFloat(val);
-                            setDoseMgPerKgDose(Number.isFinite(parsed) ? parsed : '');
-                          }
-                        }}
-                        placeholder="Ej: 15"
-                        className="w-20 px-2 py-1 bg-white border border-slate-300 rounded-md font-mono font-bold text-teal-700 text-xs text-right focus:outline-none focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                        value={doseMgPerKgDoseInput}
+                        onChange={(e) => setDoseMgPerKgDoseInput(e.target.value)}
+                        placeholder="Ingrese mg/kg/toma"
+                        className={`w-full pr-24 pl-3 py-2 bg-slate-50 border rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500 ${
+                          pediatricOutcome.fieldErrors.doseMgPerKg
+                            ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-300'
+                            : 'border-slate-200'
+                        }`}
                       />
-                      <span className="font-mono font-bold text-teal-700 text-xs">mg/kg/toma</span>
+                      <span className="absolute right-3 font-mono text-[11px] font-semibold text-slate-500 pointer-events-none">
+                        mg/kg/toma
+                      </span>
                     </div>
+                    {pediatricOutcome.fieldErrors.doseMgPerKg && (
+                      <span className="text-[11px] text-rose-700 mt-1 block">
+                        {pediatricOutcome.fieldErrors.doseMgPerKg}
+                      </span>
+                    )}
                   </div>
-                  <input
-                    type="range"
-                    min={2}
-                    max={35}
-                    step={0.5}
-                    value={
-                      typeof doseMgPerKgDose === 'number' && Number.isFinite(doseMgPerKgDose)
-                        ? Math.min(35, Math.max(2, doseMgPerKgDose))
-                        : 15
-                    }
-                    onChange={(e) => setDoseMgPerKgDose(parseFloat(e.target.value))}
-                    className="w-full accent-teal-600 cursor-pointer"
-                    aria-label="Deslizador auxiliar de dosis por toma"
-                  />
-                  <div className="flex justify-between text-[10px] text-slate-400 mt-0.5">
-                    <span>2 mg/kg/toma</span>
-                    <span className="text-slate-500">Escala de apoyo: 2 a 35 mg/kg/toma</span>
-                    <span>35 mg/kg/toma</span>
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-medium mb-1">
-                    {dosingMode === 'mg_kg_day' ? 'Frecuencia de tomas en 24h:' : 'Tomas previstas en 24h:'}
+                  <label htmlFor="dosesPerDayInput" className="block text-slate-700 font-medium mb-1">
+                    Frecuencia diaria (tomas/día, entero):
                   </label>
-                  <select
-                    value={dosesPerDay}
-                    onChange={(e) => setDosesPerDay(parseInt(e.target.value))}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800"
-                  >
-                    <option value={4}>Cada 6 horas (4 tomas/día)</option>
-                    <option value={3}>Cada 8 horas (3 tomas/día)</option>
-                    <option value={2}>Cada 12 horas (2 tomas/día)</option>
-                    <option value={1}>Cada 24 horas (1 toma/día)</option>
-                  </select>
-                  {dosingMode === 'mg_kg_dose' && (
-                    <p className="text-[10px] text-slate-500 italic mt-1 leading-tight">
-                      * La frecuencia prevista sirve para proyectar el consumo en 24 horas y el rendimiento del frasco; no modifica la cantidad calculada por toma ni valida la pauta médica.
-                    </p>
+                  <div className="relative flex items-center">
+                    <input
+                      id="dosesPerDayInput"
+                      type="number"
+                      step="1"
+                      value={dosesPerDayInput}
+                      onChange={(e) => setDosesPerDayInput(e.target.value)}
+                      placeholder="Ej. 1, 2, 3 o 4"
+                      className={`w-full pr-20 pl-3 py-2 bg-slate-50 border rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500 ${
+                        pediatricOutcome.fieldErrors.dosesPerDay
+                          ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-300'
+                          : 'border-slate-200'
+                      }`}
+                    />
+                    <span className="absolute right-3 font-mono text-[11px] font-semibold text-slate-500 pointer-events-none">
+                      tomas/día
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {[1, 2, 3, 4].map((freq) => (
+                      <button
+                        key={freq}
+                        type="button"
+                        onClick={() => setDosesPerDayInput(String(freq))}
+                        className={`px-2 py-0.5 rounded border text-[11px] font-mono whitespace-nowrap cursor-pointer ${
+                          dosesPerDayInput === String(freq)
+                            ? 'bg-teal-50 border-teal-500 text-teal-900 font-semibold'
+                            : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        {freq}/día ({24 / freq}h)
+                      </button>
+                    ))}
+                  </div>
+                  {pediatricOutcome.fieldErrors.dosesPerDay && (
+                    <span className="text-[11px] text-rose-700 mt-1 block">
+                      {pediatricOutcome.fieldErrors.dosesPerDay}
+                    </span>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-medium mb-1">Concentración Jarabe:</label>
-                  <select
-                    value={syrupMgPer5ml}
-                    onChange={(e) => setSyrupMgPer5ml(parseInt(e.target.value))}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800"
-                  >
-                    <option value={100}>100 mg / 5 mL (20 mg/mL)</option>
-                    <option value={120}>120 mg / 5 mL (24 mg/mL)</option>
-                    <option value={125}>125 mg / 5 mL (25 mg/mL)</option>
-                    <option value={250}>250 mg / 5 mL (50 mg/mL)</option>
-                    <option value={500}>500 mg / 5 mL (100 mg/mL)</option>
-                  </select>
+                  <label htmlFor="syrupConcentrationInput" className="block text-slate-700 font-medium mb-1">
+                    Concentración declarada (mg / 5 mL):
+                  </label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="syrupConcentrationInput"
+                      type="number"
+                      step="any"
+                      value={syrupMgPer5MlInput}
+                      onChange={(e) => setSyrupMgPer5MlInput(e.target.value)}
+                      placeholder="Ingrese mg por 5 mL"
+                      className={`w-full pr-20 pl-3 py-2 bg-slate-50 border rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500 ${
+                        pediatricOutcome.fieldErrors.syrupMgPer5Ml
+                          ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-300'
+                          : 'border-slate-200'
+                      }`}
+                    />
+                    <span className="absolute right-3 font-mono text-[11px] font-semibold text-slate-500 pointer-events-none">
+                      mg/5 mL
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-1 mt-1.5">
+                    <span className="text-[11px] text-slate-500 font-mono">
+                      {derivedConcentrationMgPerMl !== null
+                        ? `Equivale a ${formatExactDecimal(derivedConcentrationMgPerMl, 3)} mg/mL`
+                        : 'Conversión automática a mg/mL (÷ 5)'}
+                    </span>
+                  </div>
+                  {pediatricOutcome.fieldErrors.syrupMgPer5Ml && (
+                    <span className="text-[11px] text-rose-700 mt-1 block">
+                      {pediatricOutcome.fieldErrors.syrupMgPer5Ml}
+                    </span>
+                  )}
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-700 font-medium mb-1">Volumen total del frasco comercial (mL):</label>
-                <select
-                  value={bottleTotalMl}
-                  onChange={(e) => setBottleTotalMl(parseInt(e.target.value))}
-                  className="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-800"
-                >
-                  <option value={60}>Frasco de 60 mL</option>
-                  <option value={100}>Frasco de 100 mL</option>
-                  <option value={120}>Frasco de 120 mL</option>
-                  <option value={150}>Frasco de 150 mL</option>
-                </select>
+                <label htmlFor="bottleTotalMlInput" className="block text-slate-700 font-medium mb-1">
+                  Volumen final del frasco (mL):
+                </label>
+                <div className="relative flex items-center">
+                  <input
+                    id="bottleTotalMlInput"
+                    type="number"
+                    step="any"
+                    value={bottleTotalMlInput}
+                    onChange={(e) => setBottleTotalMlInput(e.target.value)}
+                    placeholder="Ingrese volumen total del frasco en mL"
+                    className={`w-full pr-12 pl-3 py-2 bg-slate-50 border rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500 ${
+                      pediatricOutcome.fieldErrors.bottleTotalMl
+                        ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-300'
+                        : 'border-slate-200'
+                    }`}
+                  />
+                  <span className="absolute right-3 font-mono text-[11px] font-semibold text-slate-500 pointer-events-none">
+                    mL
+                  </span>
+                </div>
+                {pediatricOutcome.fieldErrors.bottleTotalMl && (
+                  <span className="text-[11px] text-rose-700 mt-1 block">
+                    {pediatricOutcome.fieldErrors.bottleTotalMl}
+                  </span>
+                )}
               </div>
             </div>
 
             {/* Calculations Output Box */}
-            {!isInputValid ? (
-              <div className="p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 space-y-3 shadow-xs">
+            {pediatricOutcome.status === 'invalid' ? (
+              <div className="p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 space-y-2 shadow-xs">
                 <div className="flex items-center gap-2 font-bold text-rose-950 text-sm">
-                  <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0" />
-                  <span>Cálculo Bloqueado por Seguridad Clínica</span>
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>Entradas Pediátricas No Válidas</span>
                 </div>
                 <p className="text-[11px] text-rose-800 leading-relaxed">
-                  Los resultados de dosificación (mg/toma, mL/toma, consumo diario y rendimiento) han sido bloqueados preventivamente para evitar riesgos de administración.
+                  No se ejecutan cálculos con valores no finitos, no positivos o frecuencias no enteras:
                 </p>
-                <div className="p-3 bg-white/80 rounded-lg border border-rose-200 space-y-1">
-                  <span className="font-semibold text-rose-900 text-xs block">Motivos de bloqueo detectados:</span>
-                  <ul className="list-disc pl-5 space-y-1 text-[11px] text-rose-800">
-                    {validationErrors.map((err, idx) => (
-                      <li key={idx}>{err}</li>
-                    ))}
-                  </ul>
+                <ul className="list-disc pl-5 space-y-1 text-[11px] text-rose-800">
+                  {pediatricOutcome.invalidMessages.map((err, idx) => (
+                    <li key={idx}>{err}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : pediatricOutcome.status === 'incomplete' || !pediatricOutcome.result ? (
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-2">
+                <div className="flex items-center gap-2 font-semibold text-slate-900">
+                  <Info className="w-4 h-4 text-teal-600 shrink-0" />
+                  <span>Complete los datos explícitos para calcular</span>
                 </div>
-                <p className="text-[10px] text-rose-700 italic leading-relaxed">
-                  * Nota: Los límites de 3 kg y 50 kg son cotas operativas provisionales de esta herramienta pedagógica, no límites clínicos universales.
+                <p className="text-[11px] text-slate-600">
+                  Campos requeridos pendientes:
                 </p>
+                <ul className="list-disc pl-5 space-y-0.5 text-[11px] text-slate-600">
+                  {pediatricOutcome.missingFields.map((field, idx) => (
+                    <li key={idx}>{field}</li>
+                  ))}
+                </ul>
               </div>
             ) : (
-              <div className="p-4 rounded-xl bg-teal-50/80 border border-teal-200 space-y-3">
-                <span className="text-xs font-semibold text-teal-900 uppercase tracking-wider block">
-                  Resultado de Dispensación:
-                </span>
+              <div className="p-4 rounded-xl bg-teal-50/70 border border-teal-200 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-teal-900 uppercase tracking-wider">
+                    Resultado Aritmético ({pediatricOutcome.result.mode === 'mg_kg_day' ? 'mg/kg/día' : 'mg/kg/toma'})
+                  </span>
+                  <span className="text-[11px] font-mono text-teal-800">
+                    Concentración: {formatExactDecimal(pediatricOutcome.result.concentrationMgPerMl, 3)} mg/mL
+                  </span>
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="bg-white p-3 rounded-lg border border-teal-100 flex flex-col justify-between">
                     <div>
                       <span className="text-slate-500 block">Dosis por Toma:</span>
-                      <span className="text-lg font-bold font-mono text-slate-900 tabular-nums">
-                        {isMgPerDoseApprox ? '≈ ' : ''}{mgPerDose} mg
-                      </span>
+                      <div className="flex items-baseline gap-1.5 mt-0.5">
+                        <span className="text-xl font-bold font-mono text-slate-900 tabular-nums">
+                          {pediatricOutcome.result.isMgPerDoseRounded ? '≈ ' : ''}
+                          {pediatricOutcome.result.mgPerDose}
+                        </span>
+                        <span className="text-xs font-mono text-slate-500">mg/toma</span>
+                      </div>
+                      {pediatricOutcome.result.isMgPerDoseRounded && (
+                        <span className="text-[10px] font-mono text-slate-500 block">
+                          Exacto: {formatExactDecimal(pediatricOutcome.result.rawMgPerDose, 4)} mg/toma
+                        </span>
+                      )}
                     </div>
-                    <span className="text-[11px] text-slate-500 block pt-1 border-t border-slate-100 mt-2">
-                      {dosingMode === 'mg_kg_day'
-                        ? `Total diario prescrito: ${totalDailyMg} mg`
-                        : `Consumo proyectado 24h: ≈ ${totalDailyMg} mg`}
+                    <span className="text-[11px] text-slate-600 block pt-1.5 border-t border-slate-100 mt-2 font-mono tabular-nums">
+                      Total diario: {pediatricOutcome.result.isTotalDailyMgRounded ? '≈ ' : ''}
+                      {pediatricOutcome.result.totalDailyMg} mg/día
                     </span>
                   </div>
 
-                  <div className="bg-white p-3 rounded-lg border border-teal-100 ring-1 ring-teal-500 flex flex-col justify-between">
+                  <div className="bg-white p-3 rounded-lg border border-teal-200 ring-1 ring-teal-500/40 flex flex-col justify-between">
                     <div>
                       <span className="text-teal-800 font-semibold block">Volumen por Toma:</span>
-                      <div className="flex items-baseline gap-1 mt-0.5">
-                        <span className="text-xl font-bold font-mono text-teal-700 tabular-nums">
-                          {isMlPerDoseApprox ? '≈ ' : ''}{mlPerDose} mL
+                      <div className="flex items-baseline gap-1.5 mt-0.5">
+                        <span className="text-xl font-bold font-mono text-teal-800 tabular-nums">
+                          {pediatricOutcome.result.isMlPerDoseRounded ? '≈ ' : ''}
+                          {pediatricOutcome.result.mlPerDose}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium">
-                          (cifra visual con 1 decimal)
-                        </span>
+                        <span className="text-xs font-mono text-teal-700">mL/toma</span>
                       </div>
+                      <span className="text-[10px] font-mono text-slate-500 block">
+                        Exacto: {formatExactDecimal(pediatricOutcome.result.rawMlPerDose, 4)} mL/toma
+                      </span>
                     </div>
-                    <div className="text-[10px] text-slate-500 pt-1.5 border-t border-teal-100 mt-2 space-y-0.5">
-                      <div>Cálculo matemático: <span className="font-mono font-medium text-slate-700">{rawMlPerDoseFormatted} mL</span></div>
-                      <div className="text-[9px] text-slate-400 leading-tight">Formato de visualización a 1 decimal. Verificar la graduación del instrumento dosificador disponible</div>
+                    <div className="text-[11px] text-slate-600 pt-1.5 border-t border-teal-100 mt-2 font-mono tabular-nums">
+                      Consumo diario: {pediatricOutcome.result.isDailyTotalMlRounded ? '≈ ' : ''}
+                      {pediatricOutcome.result.dailyTotalMl} mL/día
                     </div>
                   </div>
                 </div>
 
-                <div className="text-[11px] text-slate-700 pt-2 border-t border-teal-200/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
-                  <span>Consumo diario: {isDailyTotalMlApprox ? '≈ ' : ''}{dailyTotalMl} mL/día</span>
-                  <span className="font-semibold text-slate-900">
-                    Duración teórica estimada: {isBottleDurationApprox ? '≈ ' : ''}{bottleDurationDays} días
+                <div className="bg-white/90 px-3 py-2.5 rounded-lg border border-teal-100 text-[11px] text-slate-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+                  <span>
+                    Frasco declarado: <strong className="font-mono">{pediatricOutcome.result.bottleTotalMl} mL</strong> ({pediatricOutcome.result.dosesPerDay} tomas/día)
+                  </span>
+                  <span className="font-semibold text-slate-900 font-mono tabular-nums">
+                    Duración teórica: {pediatricOutcome.result.isBottleDurationRounded ? '≈ ' : ''}
+                    {pediatricOutcome.result.bottleDurationDays} días
                   </span>
                 </div>
 
                 <div className="space-y-1.5 pt-1 border-t border-teal-200/40 text-[10px] text-slate-500 leading-relaxed">
                   <p>
-                    * <strong>Duración teórica estimada:</strong> Es una proyección matemática calculada a partir del volumen declarado y puede variar según el volumen efectivamente medido en cada toma, las pérdidas operativas (adherencia a paredes o espacio muerto del dispositivo dosificador) y las condiciones de conservación/estabilidad indicadas en la ficha técnica del producto aprobada por el ISP. La duración matemática del frasco no determina por sí sola la fecha de descarte ni la estabilidad del producto específico tras su apertura o reconstitución.
+                    * <strong>Redondeo visual:</strong> Las cifras principales muestran 1 decimal ({pediatricOutcome.result.isMlPerDoseRounded || pediatricOutcome.result.isMgPerDoseRounded || pediatricOutcome.result.isBottleDurationRounded ? 'valores con ≈ fueron redondeados' : 'resultado exacto a 1 decimal'}). Verificar la graduación del dispositivo dosificador oral disponible (jeringa en mL).
                   </p>
                   <p>
-                    * <strong>Dispositivo dosificador:</strong> La aproximación visual a 0.1 mL no constituye garantía de que cualquier dispositivo permita medir fracciones menores. Verificar siempre la graduación real del instrumento disponible (jeringa dosificadora oral con escala de 0.1 mL o vaso calibrado).
-                  </p>
-                  <p>
-                    * <strong>Seguridad posológica:</strong> Un cálculo aritmético matemáticamente correcto no confirma que una dosis o pauta sea clínicamente apropiada para un paciente específico. Toda dosificación debe validarse contra la ficha técnica oficial aprobada por el ISP y la prescripción médica.
+                    * <strong>Duración teórica del frasco:</strong> Proyección matemática basada en el volumen declarado y el consumo diario; no reemplaza la estabilidad tras apertura/reconstitución indicada en la ficha técnica ISP ni valida por sí sola la pauta médica.
                   </p>
                 </div>
               </div>
@@ -945,375 +831,448 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
 
           {/* Infusion Rate Calculator */}
           <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-5">
-            <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-              <Layers className="w-5 h-5 text-teal-600" />
-              <div>
-                <h3 className="text-base font-bold text-slate-900 font-display">
-                  Velocidad de Goteo e Infusión Parenteral
-                </h3>
-                <span className="text-xs text-slate-500">
-                  Cálculo de gotas/minuto (macrogotero) y mL/hora para bomba de infusión
-                </span>
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+              <div className="flex items-start gap-2.5">
+                <Layers className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 font-display">
+                    Velocidad de Goteo e Infusión Parenteral
+                  </h3>
+                  <span className="text-xs text-slate-500 block">
+                    Cálculo de flujo en mL/h (volumen ÷ horas) y velocidad en gotas/min (mL/h × factor ÷ 60)
+                  </span>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={resetInfusionCalc}
+                className="shrink-0 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-medium text-slate-600 whitespace-nowrap cursor-pointer"
+              >
+                Limpiar
+              </button>
             </div>
 
-            {/* Advertencia de Seguridad Clínica y Medicamentos de Alto Riesgo */}
             <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1.5 leading-relaxed">
               <div className="flex items-center gap-2 font-bold text-amber-900">
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>Advertencia de Seguridad Clínica — Medicamentos de Alto Riesgo:</span>
+                <span>Alcance Educativo — Medicamentos de Alto Riesgo:</span>
               </div>
               <p className="text-[11px] text-amber-900">
-                Este calculador genérico de infusión y goteo está destinado exclusivamente a fluidoterapia básica de hidratación o mantenimiento. <strong>NO está validado para la administración de:</strong>
-              </p>
-              <ul className="list-disc pl-5 text-[10px] text-amber-900 space-y-0.5">
-                <li>Cloruro de potasio (KCl) concentrado u otros electrolitos concentrados.</li>
-                <li>Medicamentos vasoactivos (noradrenalina, adrenalina, dopamina, etc.).</li>
-                <li>Medicamentos de estrecho margen terapéutico o citotóxicos/vesicantes.</li>
-                <li>Infusiones que requieran protocolos institucionales específicos.</li>
-              </ul>
-              <p className="text-[10px] text-amber-800 pt-0.5">
-                Estos tratamientos requieren evaluación profesional médica/farmacéutica, cálculo especializado y procedimientos de administración apropiados (bomba de infusión continua, jeringa infusora y monitoreo hemodinámico) según medicamento y protocolo.
+                Uso demostrativo para fluidoterapia básica. Electrolitos concentrados (p. ej. KCl), fármacos vasoactivos, estrecho margen terapéutico y protocolos críticos requieren validación clínica independiente y bombas volumétricas según protocolo institucional.
               </p>
             </div>
 
             <div className="space-y-4 text-xs">
-              <div>
-                <label className="block text-slate-700 font-medium mb-1">Volumen de Solución (mL):</label>
-                <input
-                  type="number"
-                  step="any"
-                  value={infusionVolumeMl}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (val === '') {
-                      setInfusionVolumeMl('');
-                    } else {
-                      const parsed = parseFloat(val);
-                      setInfusionVolumeMl(Number.isFinite(parsed) ? parsed : '');
-                    }
-                  }}
-                  placeholder="Ej: 500"
-                  className={`w-full p-2 bg-slate-50 border rounded-lg text-xs text-slate-800 transition-colors ${
-                    !isInfusionVolumeValid && infusionVolumeMl !== '' && infusionVolumeMl !== 500
-                      ? 'border-rose-400 bg-rose-50/40 ring-1 ring-rose-300'
-                      : 'border-slate-200'
-                  }`}
-                />
-              </div>
-
-              <div>
-                <label className="block text-slate-700 font-medium mb-1">Tiempo de infusión (Horas):</label>
-                <input
-                  type="number"
-                  step="any"
-                  value={infusionHours}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (val === '') {
-                      setInfusionHours('');
-                    } else {
-                      const parsed = parseFloat(val);
-                      setInfusionHours(Number.isFinite(parsed) ? parsed : '');
-                    }
-                  }}
-                  placeholder="Ej: 6"
-                  className={`w-full p-2 bg-slate-50 border rounded-lg text-xs text-slate-800 transition-colors ${
-                    !isInfusionHoursValid && infusionHours !== '' && infusionHours !== 6
-                      ? 'border-rose-400 bg-rose-50/40 ring-1 ring-rose-300'
-                      : 'border-slate-200'
-                  }`}
-                />
-              </div>
-
-              <div>
-                <label className="block text-slate-700 font-medium mb-1">Tipo de Equipo de Goteo:</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setDropFactor(20)}
-                    className={`p-2 rounded-lg border text-xs font-medium cursor-pointer ${
-                      dropFactor === 20
-                        ? 'bg-teal-50 border-teal-500 text-teal-900 font-semibold ring-1 ring-teal-500'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    Macrogotero (20 gtt/mL)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDropFactor(60)}
-                    className={`p-2 rounded-lg border text-xs font-medium cursor-pointer ${
-                      dropFactor === 60
-                        ? 'bg-teal-50 border-teal-500 text-teal-900 font-semibold ring-1 ring-teal-500'
-                        : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    Microgotero (60 gtt/mL)
-                  </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="infusionVolumeInput" className="block text-slate-700 font-medium mb-1">
+                    Volumen total de solución (mL):
+                  </label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="infusionVolumeInput"
+                      type="number"
+                      step="any"
+                      value={infusionVolumeMlInput}
+                      onChange={(e) => setInfusionVolumeMlInput(e.target.value)}
+                      placeholder="Ingrese volumen en mL"
+                      className={`w-full pr-12 pl-3 py-2 bg-slate-50 border rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500 ${
+                        infusionOutcome.fieldErrors.volumeMl
+                          ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-300'
+                          : 'border-slate-200'
+                      }`}
+                    />
+                    <span className="absolute right-3 font-mono text-[11px] font-semibold text-slate-500 pointer-events-none">
+                      mL
+                    </span>
+                  </div>
+                  {infusionOutcome.fieldErrors.volumeMl && (
+                    <span className="text-[11px] text-rose-700 mt-1 block">
+                      {infusionOutcome.fieldErrors.volumeMl}
+                    </span>
+                  )}
                 </div>
+
+                <div>
+                  <label htmlFor="infusionHoursInput" className="block text-slate-700 font-medium mb-1">
+                    Tiempo de infusión (horas):
+                  </label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="infusionHoursInput"
+                      type="number"
+                      step="any"
+                      value={infusionHoursInput}
+                      onChange={(e) => setInfusionHoursInput(e.target.value)}
+                      placeholder="Ingrese tiempo en horas"
+                      className={`w-full pr-16 pl-3 py-2 bg-slate-50 border rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500 ${
+                        infusionOutcome.fieldErrors.hours
+                          ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-300'
+                          : 'border-slate-200'
+                      }`}
+                    />
+                    <span className="absolute right-3 font-mono text-[11px] font-semibold text-slate-500 pointer-events-none">
+                      horas
+                    </span>
+                  </div>
+                  {infusionOutcome.fieldErrors.hours && (
+                    <span className="text-[11px] text-rose-700 mt-1 block">
+                      {infusionOutcome.fieldErrors.hours}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="dropFactorInput" className="block text-slate-700 font-medium mb-1">
+                  Factor del equipo de infusión (gotas/mL):
+                </label>
+                <div className="relative flex items-center">
+                  <input
+                    id="dropFactorInput"
+                    type="number"
+                    step="any"
+                    value={dropFactorInput}
+                    onChange={(e) => setDropFactorInput(e.target.value)}
+                    placeholder="Ej. 20 (macrogotero) o 60 (microgotero)"
+                    className={`w-full pr-20 pl-3 py-2 bg-slate-50 border rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500 ${
+                      infusionOutcome.fieldErrors.dropFactorGttPerMl
+                        ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-300'
+                        : 'border-slate-200'
+                    }`}
+                  />
+                  <span className="absolute right-3 font-mono text-[11px] font-semibold text-slate-500 pointer-events-none">
+                    gotas/mL
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
+                  {[
+                    { factor: 10, label: '10 gotas/mL' },
+                    { factor: 15, label: '15 gotas/mL' },
+                    { factor: 20, label: 'Macro 20' },
+                    { factor: 60, label: 'Micro 60' },
+                  ].map((item) => (
+                    <button
+                      key={item.factor}
+                      type="button"
+                      onClick={() => setDropFactorInput(String(item.factor))}
+                      className={`px-2 py-1.5 rounded-lg border text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+                        dropFactorInput === String(item.factor)
+                          ? 'bg-teal-50 border-teal-500 text-teal-900 font-semibold ring-1 ring-teal-500'
+                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                {infusionOutcome.fieldErrors.dropFactorGttPerMl && (
+                  <span className="text-[11px] text-rose-700 mt-1 block">
+                    {infusionOutcome.fieldErrors.dropFactorGttPerMl}
+                  </span>
+                )}
               </div>
             </div>
 
-            {/* Infusion Output or Validation Error Box */}
-            {!isInfusionInputValid || dropsPerMinute === null || mlPerHour === null ? (
+            {/* Infusion Output or Incomplete/Validation Box */}
+            {infusionOutcome.status === 'invalid' ? (
               <div className="p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 space-y-2 shadow-xs">
                 <div className="flex items-center gap-2 font-bold text-rose-950 text-sm">
                   <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                  <span>Cálculo de Infusión Bloqueado</span>
+                  <span>Parámetros de Infusión No Válidos</span>
                 </div>
-                <p className="text-[11px] text-rose-800">
-                  La velocidad de goteo y flujo en bomba no se calculan mientras existan parámetros inválidos. Corrija los siguientes datos:
-                </p>
                 <ul className="list-disc pl-5 space-y-1 text-[11px] text-rose-800">
-                  {infusionValidationErrors.map((err, idx) => (
+                  {infusionOutcome.invalidMessages.map((err, idx) => (
                     <li key={idx}>{err}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : infusionOutcome.status === 'incomplete' || !infusionOutcome.result ? (
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-2">
+                <div className="flex items-center gap-2 font-semibold text-slate-900">
+                  <Info className="w-4 h-4 text-teal-600 shrink-0" />
+                  <span>Complete volumen, horas y factor del equipo para calcular</span>
+                </div>
+                <ul className="list-disc pl-5 space-y-0.5 text-[11px] text-slate-600">
+                  {infusionOutcome.missingFields.map((field, idx) => (
+                    <li key={idx}>{field}</li>
                   ))}
                 </ul>
               </div>
             ) : (
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <span className="text-xs font-semibold text-slate-900 uppercase tracking-wider block">
-                  Velocidad Calibrada:
+                  Velocidad Calculada ({infusionOutcome.result.dropFactorGttPerMl} gotas/mL):
                 </span>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="bg-white p-3 rounded-lg border border-slate-200">
-                    <span className="text-slate-500 block">Velocidad de Goteo:</span>
-                    <span className="text-2xl font-bold font-mono text-slate-900 tabular-nums">
-                      {dropsPerMinute}
+                    <span className="text-slate-500 block">Flujo Volumétrico:</span>
+                    <div className="flex items-baseline gap-1.5 mt-0.5">
+                      <span className="text-2xl font-bold font-mono text-teal-700 tabular-nums">
+                        {infusionOutcome.result.isMlPerHourRounded ? '≈ ' : ''}
+                        {infusionOutcome.result.mlPerHour}
+                      </span>
+                      <span className="text-xs font-mono text-slate-500">mL/h</span>
+                    </div>
+                    <span className="text-[10px] font-mono text-slate-500 block mt-1">
+                      Exacto: {formatExactDecimal(infusionOutcome.result.rawMlPerHour, 4)} mL/h
                     </span>
-                    <span className="text-[11px] text-slate-500 block">gotas por minuto</span>
                   </div>
 
                   <div className="bg-white p-3 rounded-lg border border-slate-200">
-                    <span className="text-slate-500 block">Bomba Volumétrica:</span>
-                    <span className="text-2xl font-bold font-mono text-teal-700 tabular-nums">
-                      {mlPerHour}
+                    <span className="text-slate-500 block">Velocidad de Goteo:</span>
+                    <div className="flex items-baseline gap-1.5 mt-0.5">
+                      <span className="text-2xl font-bold font-mono text-slate-900 tabular-nums">
+                        {infusionOutcome.result.isDropsPerMinuteRounded ? '≈ ' : ''}
+                        {infusionOutcome.result.dropsPerMinute}
+                      </span>
+                      <span className="text-xs font-mono text-slate-500">gotas/min</span>
+                    </div>
+                    <span className="text-[10px] font-mono text-slate-500 block mt-1">
+                      Exacto: {formatExactDecimal(infusionOutcome.result.rawDropsPerMinute, 3)} gotas/min
                     </span>
-                    <span className="text-[11px] text-slate-500 block">mL por hora</span>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-slate-500 leading-relaxed pt-2 border-t border-slate-200">
-                  Fórmula aplicada: Gotas/min = (Volumen mL × Factor) ÷ (Horas × 60). Macrogotero = 20 gtt/mL · Microgotero = 60 ugtt/mL (Norma MINSAL).
-                </p>
+                <div className="text-[11px] text-slate-600 leading-relaxed pt-2 border-t border-slate-200 space-y-1">
+                  <p>
+                    <strong>Criterio de redondeo:</strong> {infusionOutcome.result.roundingNote}.
+                  </p>
+                  <p className="text-[10px] text-slate-500">
+                    Fórmulas: mL/h = Volumen (mL) ÷ Tiempo (h) · gotas/min = mL/h × Factor del equipo (gotas/mL) ÷ 60.
+                  </p>
+                </div>
               </div>
             )}
           </div>
 
           {/* Calculadora Renal Cockcroft-Gault */}
           <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-5">
-            <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-              <Scale className="w-5 h-5 text-teal-600" />
-              <div>
-                <h3 className="text-base font-bold text-slate-900 font-display">
-                  Aclaramiento de Creatinina Estimado (Cockcroft-Gault)
-                </h3>
-                <span className="text-xs text-slate-500">
-                  Estimación farmacocinética de depuración de creatinina para orientación en ajuste posológico de medicamentos
-                </span>
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+              <div className="flex items-start gap-2.5">
+                <Scale className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 font-display">
+                    Aclaramiento de Creatinina Estimado (Cockcroft-Gault en Adultos)
+                  </h3>
+                  <span className="text-xs text-slate-500 block">
+                    Ecuación clásica en mL/min con factor explícito · Sin conversión automática a dosis
+                  </span>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={resetCockcroftCalc}
+                className="shrink-0 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-medium text-slate-600 whitespace-nowrap cursor-pointer"
+              >
+                Limpiar
+              </button>
             </div>
 
             <div className="space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-medium mb-1">Edad (Años):</label>
-                  <input
-                    type="number"
-                    step="any"
-                    value={crAge}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (val === '') {
-                        setCrAge('');
-                      } else {
-                        const parsed = parseFloat(val);
-                        setCrAge(Number.isFinite(parsed) ? parsed : (val as unknown as number));
-                      }
-                    }}
-                    placeholder="Ej: 65"
-                    className={`w-full p-2 bg-slate-50 border rounded-lg text-xs text-slate-800 transition-colors ${
-                      crAgeError ? 'border-rose-400 bg-rose-50/40 ring-1 ring-rose-300' : 'border-slate-200'
-                    }`}
-                  />
-                  {crAgeError ? (
-                    <span className="text-[10px] text-rose-600 font-medium mt-1 block leading-tight">
-                      {crAgeError}
+                  <label htmlFor="crAgeInput" className="block text-slate-700 font-medium mb-1">
+                    Edad adulta (años):
+                  </label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="crAgeInput"
+                      type="number"
+                      step="any"
+                      value={crAgeInput}
+                      onChange={(e) => setCrAgeInput(e.target.value)}
+                      placeholder="Edad ≥ 18 años"
+                      className={`w-full pr-14 pl-3 py-2 bg-slate-50 border rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500 ${
+                        cockcroftOutcome.fieldErrors.ageYears
+                          ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-300'
+                          : 'border-slate-200'
+                      }`}
+                    />
+                    <span className="absolute right-3 font-mono text-[11px] font-semibold text-slate-500 pointer-events-none">
+                      años
+                    </span>
+                  </div>
+                  {cockcroftOutcome.fieldErrors.ageYears ? (
+                    <span className="text-[11px] text-rose-700 mt-1 block leading-tight">
+                      {cockcroftOutcome.fieldErrors.ageYears}
                     </span>
                   ) : (
-                    <span className="text-[10px] text-slate-400 mt-0.5 block">Adultos (rango referencial 18 a 120 años)</span>
+                    <span className="text-[10px] text-slate-500 mt-0.5 block">
+                      Aplicable solo a personas adultas (≥ 18 años)
+                    </span>
                   )}
                 </div>
+
                 <div>
-                  <label className="block text-slate-700 font-medium mb-1">Peso Ingresado (kg):</label>
-                  <input
-                    type="number"
-                    step="any"
-                    value={crWeight}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (val === '') {
-                        setCrWeight('');
-                      } else {
-                        const parsed = parseFloat(val);
-                        setCrWeight(Number.isFinite(parsed) ? parsed : (val as unknown as number));
-                      }
-                    }}
-                    placeholder="Ej: 68"
-                    className={`w-full p-2 bg-slate-50 border rounded-lg text-xs text-slate-800 transition-colors ${
-                      crWeightError ? 'border-rose-400 bg-rose-50/40 ring-1 ring-rose-300' : 'border-slate-200'
-                    }`}
-                  />
-                  {crWeightError ? (
-                    <span className="text-[10px] text-rose-600 font-medium mt-1 block leading-tight">
-                      {crWeightError}
+                  <label htmlFor="crWeightInput" className="block text-slate-700 font-medium mb-1">
+                    Peso corporal (kg):
+                  </label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="crWeightInput"
+                      type="number"
+                      step="any"
+                      value={crWeightInput}
+                      onChange={(e) => setCrWeightInput(e.target.value)}
+                      placeholder="Ingrese peso en kg"
+                      className={`w-full pr-12 pl-3 py-2 bg-slate-50 border rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500 ${
+                        cockcroftOutcome.fieldErrors.weightKg
+                          ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-300'
+                          : 'border-slate-200'
+                      }`}
+                    />
+                    <span className="absolute right-3 font-mono text-[11px] font-semibold text-slate-500 pointer-events-none">
+                      kg
                     </span>
-                  ) : (
-                    <span className="text-[10px] text-slate-400 mt-0.5 block">Ver precaución sobre peso y obesidad abajo</span>
+                  </div>
+                  {cockcroftOutcome.fieldErrors.weightKg && (
+                    <span className="text-[11px] text-rose-700 mt-1 block leading-tight">
+                      {cockcroftOutcome.fieldErrors.weightKg}
+                    </span>
                   )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-medium mb-1">Creatinina Sérica (mg/dL):</label>
-                  <input
-                    type="number"
-                    step="any"
-                    value={crSerum}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (val === '') {
-                        setCrSerum('');
-                      } else {
-                        const parsed = parseFloat(val);
-                        setCrSerum(Number.isFinite(parsed) ? parsed : (val as unknown as number));
-                      }
-                    }}
-                    placeholder="Ej: 1.2"
-                    className={`w-full p-2 bg-slate-50 border rounded-lg text-xs text-slate-800 transition-colors ${
-                      crSerumError ? 'border-rose-400 bg-rose-50/40 ring-1 ring-rose-300' : 'border-slate-200'
-                    }`}
-                  />
-                  {crSerumError ? (
-                    <span className="text-[10px] text-rose-600 font-medium mt-1 block leading-tight">
-                      {crSerumError}
+                  <label htmlFor="crSerumInput" className="block text-slate-700 font-medium mb-1">
+                    Creatinina sérica (mg/dL):
+                  </label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="crSerumInput"
+                      type="number"
+                      step="any"
+                      value={crSerumInput}
+                      onChange={(e) => setCrSerumInput(e.target.value)}
+                      placeholder="Ingrese Cr en mg/dL"
+                      className={`w-full pr-16 pl-3 py-2 bg-slate-50 border rounded-lg font-mono text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-500 ${
+                        cockcroftOutcome.fieldErrors.serumCreatinineMgDl
+                          ? 'border-rose-400 bg-rose-50/50 ring-1 ring-rose-300'
+                          : 'border-slate-200'
+                      }`}
+                    />
+                    <span className="absolute right-3 font-mono text-[11px] font-semibold text-slate-500 pointer-events-none">
+                      mg/dL
                     </span>
-                  ) : (
-                    <span className="text-[10px] text-slate-400 mt-0.5 block">Rango de laboratorio (0.1 a 25 mg/dL)</span>
+                  </div>
+                  {cockcroftOutcome.fieldErrors.serumCreatinineMgDl && (
+                    <span className="text-[11px] text-rose-700 mt-1 block leading-tight">
+                      {cockcroftOutcome.fieldErrors.serumCreatinineMgDl}
+                    </span>
                   )}
                 </div>
+
                 <div>
-                  <label className="block text-slate-700 font-medium mb-1">Sexo Biológico:</label>
+                  <span className="block text-slate-700 font-medium mb-1">
+                    Factor de ecuación clásica (explícito):
+                  </span>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => setCrGender('M')}
-                      className={`p-2 rounded-lg border text-xs font-semibold cursor-pointer ${
-                        crGender === 'M'
+                      onClick={() => setCrClassicalFactor(1.0)}
+                      aria-pressed={crClassicalFactor === 1.0}
+                      className={`p-2 rounded-lg border text-xs font-semibold whitespace-nowrap cursor-pointer ${
+                        crClassicalFactor === 1.0
                           ? 'bg-teal-50 border-teal-500 text-teal-900 ring-1 ring-teal-500'
-                          : 'bg-white border-slate-200 text-slate-700'
+                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                       }`}
                     >
-                      Hombre (×1.0)
+                      Factor × 1,0 (Hombre)
                     </button>
                     <button
                       type="button"
-                      onClick={() => setCrGender('F')}
-                      className={`p-2 rounded-lg border text-xs font-semibold cursor-pointer ${
-                        crGender === 'F'
+                      onClick={() => setCrClassicalFactor(0.85)}
+                      aria-pressed={crClassicalFactor === 0.85}
+                      className={`p-2 rounded-lg border text-xs font-semibold whitespace-nowrap cursor-pointer ${
+                        crClassicalFactor === 0.85
                           ? 'bg-teal-50 border-teal-500 text-teal-900 ring-1 ring-teal-500'
-                          : 'bg-white border-slate-200 text-slate-700'
+                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                       }`}
                     >
-                      Mujer (×0.85)
+                      Factor × 0,85 (Mujer)
                     </button>
                   </div>
-                  <span className="text-[10px] text-slate-400 mt-0.5 block">Factor por menor masa muscular media</span>
+                  <span className="text-[10px] text-slate-500 mt-1 block font-mono">
+                    ClCr = ((140 − edad) × peso) ÷ (72 × Cr) × factor
+                  </span>
                 </div>
               </div>
             </div>
 
             {/* Output Cockcroft */}
-            {!isAdultCalcValid || creatinineClearance === null ? (
-              <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-2">
-                <div className="flex items-center gap-2 font-bold text-rose-900">
+            {cockcroftOutcome.status === 'invalid' ? (
+              <div className="p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 space-y-2">
+                <div className="flex items-center gap-2 font-bold text-rose-950 text-sm">
                   <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                  <span>Parámetros incompletos o no válidos para el cálculo de Cockcroft-Gault</span>
+                  <span>Parámetros de Cockcroft-Gault No Válidos</span>
                 </div>
-                <p className="text-[11px] text-rose-700">
-                  Para obtener la estimación farmacocinética de aclaramiento de creatinina, corrija o complete los siguientes campos obligatorios:
-                </p>
                 <ul className="list-disc pl-5 space-y-1 text-[11px] text-rose-800">
-                  {adultValidationErrors.map((err, idx) => (
+                  {cockcroftOutcome.invalidMessages.map((err, idx) => (
                     <li key={idx}>{err}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : cockcroftOutcome.status === 'incomplete' || !cockcroftOutcome.result ? (
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-2">
+                <div className="flex items-center gap-2 font-semibold text-slate-900">
+                  <Info className="w-4 h-4 text-teal-600 shrink-0" />
+                  <span>Complete edad, peso, creatinina y factor explícito para estimar</span>
+                </div>
+                <ul className="list-disc pl-5 space-y-0.5 text-[11px] text-slate-600">
+                  {cockcroftOutcome.missingFields.map((field, idx) => (
+                    <li key={idx}>{field}</li>
                   ))}
                 </ul>
               </div>
             ) : (
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-900 uppercase tracking-wider block">
-                    Aclaramiento de Creatinina Estimado:
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
+                    Aclaramiento de Creatinina Estimado
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-1 rounded bg-teal-100 text-teal-800 font-bold">
-                    Cockcroft-Gault (mL/min)
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-teal-100 text-teal-900 font-semibold">
+                    Factor aplicado: × {cockcroftOutcome.result.classicalFactor}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-2xl font-bold font-mono text-teal-700 tabular-nums">
-                    {creatinineClearance} mL/min
-                  </span>
-                  <span className="text-[11px] text-slate-600 block mt-1 font-medium">
-                    {creatinineClearance >= 90 && 'Aclaramiento estimado conservado (≥ 90 mL/min) · Evaluar dosis habitual según monografía o ficha técnica del medicamento.'}
-                    {creatinineClearance >= 60 && creatinineClearance < 90 && 'Disminución leve del aclaramiento estimado (60–89 mL/min) · Monitorear fármacos con estrecho margen terapéutico.'}
-                    {creatinineClearance >= 30 && creatinineClearance < 60 && 'Disminución moderada del aclaramiento estimado (30–59 mL/min) · Rango habitual de ajuste de dosis o intervalo para fármacos de excreción renal.'}
-                    {creatinineClearance >= 15 && creatinineClearance < 30 && 'Disminución severa del aclaramiento estimado (15–29 mL/min) · Requiere ajuste posológico individualizado y evaluación rigurosa de riesgo/beneficio.'}
-                    {creatinineClearance < 15 && 'Aclaramiento estimado muy bajo (< 15 mL/min) · Alto riesgo de acumulación tóxica; evaluar contraindicaciones y soporte dialítico.'}
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-bold font-mono text-teal-700 tabular-nums">
+                      {cockcroftOutcome.result.isRounded ? '≈ ' : ''}
+                      {cockcroftOutcome.result.clearanceMlMin}
+                    </span>
+                    <span className="text-xs font-mono font-semibold text-slate-600">
+                      {cockcroftOutcome.result.unit}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-mono text-slate-500 block mt-0.5">
+                    Cálculo: ((140 − {cockcroftOutcome.result.ageYears}) × {cockcroftOutcome.result.weightKg}) ÷ (72 × {cockcroftOutcome.result.serumCreatinineMgDl}) × {cockcroftOutcome.result.classicalFactor} = {formatExactDecimal(cockcroftOutcome.result.rawClearanceMlMin, 4)} mL/min
                   </span>
                 </div>
 
-                <div className="pt-2.5 border-t border-slate-200 text-[11px] text-slate-600 space-y-2 leading-relaxed">
-                  <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700">
-                    <p className="font-semibold text-slate-800 mb-0.5">
-                      Alcance formativo y diferenciación diagnóstica:
-                    </p>
-                    <p>
-                      El valor calculado corresponde a una estimación farmacocinética en mL/min útil para guiar el ajuste de dosis de medicamentos según su monografía. No equivale a la Tasa de Filtración Glomerular estimada estandarizada (TFGe en mL/min/1,73 m² según CKD-EPI o KDIGO 2024), ni permite por sí solo establecer un diagnóstico de Enfermedad Renal Crónica.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[10px]">
-                    <div className="p-2 rounded bg-amber-50/70 border border-amber-200/70 text-amber-950">
-                      <strong className="block text-amber-900 mb-0.5">Creatinina cambiante o sospecha de LRA:</strong>
-                      La fórmula asume una concentración de creatinina en estado estacionario. En pacientes con lesión renal aguda (LRA / AKI), sepsis o inestabilidad clínica, la creatinina plasmática varía con retraso y el cálculo no es fiable. La calculadora no puede verificar la estabilidad de la creatinina.
-                    </div>
-
-                    <div className="p-2 rounded bg-amber-50/70 border border-amber-200/70 text-amber-950">
-                      <strong className="block text-amber-900 mb-0.5">Masa muscular reducida y geriatría:</strong>
-                      En personas mayores, frágiles, caquécticas o con sarcopenia severa, la creatinina sérica puede ser atípicamente baja, sobreestimando de forma relevante la función renal real. No debe asumirse un aclaramiento conservado sin correlación clínica integral.
-                    </div>
-
-                    <div className="p-2 rounded bg-blue-50/70 border border-blue-200/70 text-blue-950">
-                      <strong className="block text-blue-900 mb-0.5">Peso corporal y obesidad:</strong>
-                      El cálculo utiliza el peso ingresado. En pacientes con sobrepeso u obesidad (IMC ≥ 30 kg/m²), el peso total tiende a sobreestimar el aclaramiento. La elección entre peso real, ideal o ajustado depende del fármaco y debe consultar la ficha técnica o literatura farmacoterapéutica pertinente.
-                    </div>
-
-                    <div className="p-2 rounded bg-blue-50/70 border border-blue-200/70 text-blue-950">
-                      <strong className="block text-blue-900 mb-0.5">Precaución con AINEs y nefrotóxicos:</strong>
-                      Los AINEs pueden precipitar o agravar el daño renal, especialmente ante compromiso previo o fármacos concomitantes. No existe una regla binaria fija por rango: la indicación o contraindicación debe evaluarse individualmente según el perfil del paciente y la ficha técnica oficial aprobada por el ISP.
-                    </div>
-                  </div>
-
-                  <p className="text-[11px] text-teal-900 bg-teal-50/80 p-2.5 rounded-lg border border-teal-200/80">
-                    <strong>Revisión farmacéutica para ajustes de dosis:</strong> Ante cualquier disminución del aclaramiento de creatinina, consultar con el Químico Farmacéutico para la adecuación de dosis o intervalos posológicos. Los umbrales de ajuste o contraindicación varían ampliamente entre fármacos (antimicrobianos, anticoagulantes, hipoglicemiantes, etc.) y deben verificarse siempre en la ficha técnica oficial o fuente farmacoterapéutica autorizada.
-                  </p>
+                <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-950 font-medium">
+                  Resultado educativo en mL/min: esta herramienta <strong>no convierte automáticamente el aclaramiento en una dosis o ajuste posológico</strong>. Cualquier decisión posológica exige validación clínica independiente y consulta de la ficha técnica oficial.
                 </div>
               </div>
             )}
+
+            {/* Limitaciones siempre visibles de Cockcroft-Gault */}
+            <div className="pt-2 border-t border-slate-100 grid grid-cols-1 gap-2 text-[11px]">
+              {COCKCROFT_GAULT_LIMITATIONS.map((limitation) => (
+                <div
+                  key={limitation.id}
+                  className="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200/80 text-amber-950"
+                >
+                  <strong className="block text-amber-900 mb-0.5">{limitation.title}</strong>
+                  <span className="text-amber-900/90 leading-snug block">
+                    {limitation.description}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Procedimiento de Reconstitución con Aforo (ISP Chile) */}

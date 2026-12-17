@@ -105,7 +105,7 @@ export const SectionHeroCover: React.FC<SectionHeroCoverProps> = ({
         { label: 'Farmacología Básica y Formas Farmacéuticas' },
         { label: 'Fórmulas y Conversión de Medidas' },
       ],
-      statsText: '12 Temas clave para práctica y simulacros de grado',
+      statsText: '8 Asignaturas clave para práctica y simulacros de grado',
     },
     evaluaciones: {
       badge: 'Simulacros Formativos · 80 Preguntas de Práctica',

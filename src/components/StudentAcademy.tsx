@@ -8,7 +8,7 @@ import {
 } from '../data/studentAcademyData';
 import { TECHNICAL_GLOSSARY } from '../data/technicalGlossaryData';
 import { StudentTechnicalGlossary } from './StudentTechnicalGlossary';
-import { FlashcardsRepaso } from './FlashcardsRepaso';
+import { FlashcardsRepaso, DS466_FLASHCARDS_DATA } from './FlashcardsRepaso';
 import studentHeroImage from '../assets/images/student_tens_academy_1791776790167.jpg';
 import badgeGraduationImage from '../assets/images/badge_estudiante_distincion_1791776821259.jpg';
 import {
@@ -926,7 +926,7 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
                 <Layers className="w-3.5 h-3.5" />
                 <span>D.S. 466 & Ley de Fármacos (3D + Progreso)</span>
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-teal-950 text-teal-200 border border-teal-800">
-                  14 Fichas
+                  {DS466_FLASHCARDS_DATA.length} Fichas
                 </span>
               </button>
 
