@@ -410,5 +410,67 @@ service cloud.firestore {
       );
       allow write: if false;
     }
+
+    // =========================================================================
+    // INSIGNIAS DE COMPETENCIAS — COLECCIONES OFICIALES PROTEGIDAS (SOLO SERVIDOR)
+    // Independientes de trofeos por evaluación, medallas por asignatura y señales locales.
+    // Ningún cliente puede crear, modificar o eliminar documentos aquí.
+    // =========================================================================
+
+    match /verifiedCompetencyEvidences/{evidenceDocId} {
+      allow get: if isVerifiedTrophyAdmin() || (
+        isValidTrophyDocId(evidenceDocId) &&
+        request.auth != null &&
+        resource != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow list: if isVerifiedTrophyAdmin() || (
+        request.auth != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow write: if false;
+    }
+
+    match /userCompetencyBadges/{userId} {
+      allow get: if isVerifiedTrophyAdmin() || (
+        isValidTrophyDocId(userId) &&
+        request.auth != null &&
+        request.auth.uid == userId
+      );
+      allow list: if isVerifiedTrophyAdmin() || (
+        request.auth != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow write: if false;
+
+      match /badges/{badgeId} {
+        allow get: if isVerifiedTrophyAdmin() || (
+          isValidTrophyDocId(userId) &&
+          isValidTrophyDocId(badgeId) &&
+          request.auth != null &&
+          request.auth.uid == userId
+        );
+        allow list: if isVerifiedTrophyAdmin() || (
+          isValidTrophyDocId(userId) &&
+          request.auth != null &&
+          request.auth.uid == userId
+        );
+        allow write: if false;
+      }
+    }
+
+    match /competencyBadgeAdjustments/{adjustmentDocId} {
+      allow get: if isVerifiedTrophyAdmin() || (
+        isValidTrophyDocId(adjustmentDocId) &&
+        request.auth != null &&
+        resource != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow list: if isVerifiedTrophyAdmin() || (
+        request.auth != null &&
+        resource.data.userId == request.auth.uid
+      );
+      allow write: if false;
+    }
   }
 }

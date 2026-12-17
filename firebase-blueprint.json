@@ -459,6 +459,95 @@
         "createdAt": { "type": "string", "maxLength": 40 }
       },
       "required": ["adjustmentDocId", "adjustmentId", "userId", "subjectId", "targetApprovalReferenceId", "action", "reason", "referenceId", "authorizedAt", "authorizedBy", "evidence"]
+    },
+    "VerifiedCompetencyEvidence": {
+      "title": "Verified Competency Evidence",
+      "description": "Server-verified competency evidence record (server write only; excludes visits, clicks, timers, localStorage, global scores, and subject approval alone)",
+      "type": "object",
+      "properties": {
+        "evidenceDocId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "evidenceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "badgeId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conditionVersion": { "type": "string", "maxLength": 24 },
+        "competencyDomain": { "type": "string", "maxLength": 120 },
+        "evidenceKind": { "type": "string", "maxLength": 80 },
+        "sourceRef": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["verified", "rejected", "pending"] },
+        "passed": { "type": "boolean" },
+        "isRevoked": { "type": "boolean" },
+        "effectiveScore": { "type": ["number", "null"] },
+        "evaluatedAt": { "type": "string", "maxLength": 40 },
+        "evidence": { "type": "object" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["evidenceDocId", "evidenceId", "userId", "badgeId", "conditionVersion", "competencyDomain", "evidenceKind", "sourceRef", "status", "passed", "isRevoked", "evaluatedAt", "evidence"]
+    },
+    "UserCompetencyBadgeSummary": {
+      "title": "User Competency Badge Summary",
+      "description": "Server-computed summary of verified competency badges per user, strictly isolated from trophies, subject medals, grades, and professional attributions (server write only)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activeCompetencyBadgeCount": { "type": "number" },
+        "awardedBadgeIds": { "type": "array" },
+        "incrementsEvaluationTrophyCount": { "type": "boolean" },
+        "affectsTrophyMilestones": { "type": "boolean" },
+        "altersGrades": { "type": "boolean" },
+        "grantsProfessionalAttribution": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["userId", "activeCompetencyBadgeCount", "awardedBadgeIds", "incrementsEvaluationTrophyCount", "affectsTrophyMilestones", "altersGrades", "grantsProfessionalAttribution", "updatedAt"]
+    },
+    "UserCompetencyBadgeRecord": {
+      "title": "User Competency Badge Record",
+      "description": "Single competency badge record per (userId, badgeId) linked to verified competency evidence and conditionVersion (server write only)",
+      "type": "object",
+      "properties": {
+        "recordId": { "type": "string", "maxLength": 220 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "badgeId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "competencyDomain": { "type": "string", "maxLength": 120 },
+        "conditionId": { "type": "string", "maxLength": 120 },
+        "conditionVersion": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "supportingEvidenceId": { "type": ["string", "null"] },
+        "supportingSourceRef": { "type": ["string", "null"] },
+        "supportingVerificationId": { "type": ["string", "null"] },
+        "evidenceKind": { "type": ["string", "null"] },
+        "evaluatedAt": { "type": "string", "maxLength": 40 },
+        "effectiveScore": { "type": ["number", "null"] },
+        "passingScore": { "type": ["number", "null"] },
+        "lastReferenceId": { "type": "string", "maxLength": 128 },
+        "lastRevocationReferenceId": { "type": ["string", "null"] },
+        "history": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["recordId", "userId", "badgeId", "title", "competencyDomain", "conditionId", "conditionVersion", "status", "evaluatedAt", "lastReferenceId", "history", "updatedAt"]
+    },
+    "CompetencyBadgeAdjustmentRecord": {
+      "title": "Competency Badge Adjustment Audit Record",
+      "description": "Server-authorized correction or revocation audit record for competency badges (server write only)",
+      "type": "object",
+      "properties": {
+        "adjustmentDocId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adjustmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "badgeId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetEvidenceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "enum": ["correction", "revocation"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "authorizedAt": { "type": "string", "maxLength": 40 },
+        "authorizedBy": { "type": "string", "maxLength": 128 },
+        "evidence": { "type": "object" },
+        "previousStatus": { "type": "string", "enum": ["verified", "rejected"] },
+        "newStatus": { "type": "string", "enum": ["verified", "rejected"] },
+        "createdAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["adjustmentDocId", "adjustmentId", "userId", "badgeId", "targetEvidenceId", "action", "reason", "referenceId", "authorizedAt", "authorizedBy", "evidence"]
     }
   },
   "firestore": {
@@ -541,6 +630,22 @@
     "/subjectMedalAdjustments/{adjustmentDocId}": {
       "schema": "SubjectMedalAdjustmentRecord",
       "description": "Server-authorized subject medal correction and revocation audit log (client writes strictly blocked)"
+    },
+    "/verifiedCompetencyEvidences/{evidenceDocId}": {
+      "schema": "VerifiedCompetencyEvidence",
+      "description": "Server-verified competency evidence records (client writes strictly blocked)"
+    },
+    "/userCompetencyBadges/{userId}": {
+      "schema": "UserCompetencyBadgeSummary",
+      "description": "Official competency badge summary per user, independent from trophies and subject medals (client writes strictly blocked)"
+    },
+    "/userCompetencyBadges/{userId}/badges/{badgeId}": {
+      "schema": "UserCompetencyBadgeRecord",
+      "description": "Per-badge official competency record per user (client writes strictly blocked)"
+    },
+    "/competencyBadgeAdjustments/{adjustmentDocId}": {
+      "schema": "CompetencyBadgeAdjustmentRecord",
+      "description": "Server-authorized competency badge correction and revocation audit log (client writes strictly blocked)"
     }
   }
 }

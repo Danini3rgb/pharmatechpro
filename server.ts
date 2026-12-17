@@ -12,6 +12,8 @@ import { createDefaultProductionTrophyService } from './src/server/trophies/trop
 import { createTrophyRouter } from './src/server/trophies/trophyRouter.ts';
 import { createDefaultProductionSubjectMedalService } from './src/server/subjectMedals/subjectMedalService.ts';
 import { createSubjectMedalRouter } from './src/server/subjectMedals/subjectMedalRouter.ts';
+import { createDefaultProductionCompetencyBadgeService } from './src/server/competencyBadges/competencyBadgeService.ts';
+import { createCompetencyBadgeRouter } from './src/server/competencyBadges/competencyBadgeRouter.ts';
 
 dotenv.config();
 
@@ -55,9 +57,13 @@ app.set('trust proxy', trustProxyHops);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Enable CORS for public non-trophy endpoints; authenticated trophy/medal endpoints do not emit wildcard CORS
+// Enable CORS for public non-trophy endpoints; authenticated trophy/medal/badge endpoints do not emit wildcard CORS
 app.use((req, res, next) => {
-  if (!req.path.startsWith('/api/trophies') && !req.path.startsWith('/api/subject-medals')) {
+  if (
+    !req.path.startsWith('/api/trophies') &&
+    !req.path.startsWith('/api/subject-medals') &&
+    !req.path.startsWith('/api/competency-badges')
+  ) {
     res.header('Access-Control-Allow-Origin', '*');
     res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
@@ -752,6 +758,10 @@ app.use('/api/trophies', createTrophyRouter(trophyService));
 // Registro seguro de medallas por asignatura en servidor (deshabilitado por defecto en producción)
 const subjectMedalService = createDefaultProductionSubjectMedalService();
 app.use('/api/subject-medals', createSubjectMedalRouter(subjectMedalService));
+
+// Registro seguro de insignias de competencias en servidor (emisión automática deshabilitada por defecto en producción)
+const competencyBadgeService = createDefaultProductionCompetencyBadgeService();
+app.use('/api/competency-badges', createCompetencyBadgeRouter(competencyBadgeService));
 
 // Endpoint: APK binary distribution disabled (no prebuilt .apk binary exists; use PWA/WebAPK or Android Studio template)
 app.get('/api/download/apk', (_req: Request, res: Response) => {

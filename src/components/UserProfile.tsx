@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { auth } from '../firebase/config';
 import { TrophyShowcaseSection } from './trophies/TrophyShowcaseSection';
 import { SubjectMedalShowcaseSection } from './trophies/SubjectMedalShowcaseSection';
+import { CompetencyBadgeShowcaseSection } from './trophies/CompetencyBadgeShowcaseSection';
 import { GoogleIcon } from './GoogleLoginModal';
 import {
   User,
@@ -52,6 +53,10 @@ import {
 } from 'lucide-react';
 import { ALL_BADGES } from '../data/badgesData';
 import { BadgeItem, BadgeRarity, ActivityLogItem } from '../types/pharmacy';
+import {
+  evaluateLocalBadgeProgressSignals,
+  type AuditedLocalBadgeItem,
+} from '../services/competencyBadgeLocalAudit';
 import { MedalDetailModal } from './profile/MedalDetailModal';
 import { MedalMedallionBadge } from './profile/MedalMedallionBadge';
 import { SuggestionsSurveyModal } from './SuggestionsSurveyModal';
@@ -141,7 +146,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
   const [badgeCategoryFilter, setBadgeCategoryFilter] = useState<string>('all');
   const [badgeRarityFilter, setBadgeRarityFilter] = useState<'all' | BadgeRarity>('all');
   const [badgeSearchTerm, setBadgeSearchTerm] = useState<string>('');
-  const [selectedBadgeModal, setSelectedBadgeModal] = useState<BadgeItem | null>(null);
+  const [selectedBadgeModal, setSelectedBadgeModal] = useState<AuditedLocalBadgeItem | null>(null);
 
   const getFirebaseIdToken = useCallback(async () => {
     if (!isGoogleSession || !auth.currentUser) {
@@ -195,6 +200,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({
   const isFaqVisited = typeof window !== 'undefined' && localStorage.getItem('pharmatech_faq_visited') === 'true';
   const hasHighJustification = typeof window !== 'undefined' && localStorage.getItem('pharmatech_justification_high') === 'true';
   const isPdfDownloaded = typeof window !== 'undefined' && localStorage.getItem('pharmatech_pdf_downloaded') === 'true';
+  const hasIspCustomSheets = typeof window !== 'undefined' && Boolean(localStorage.getItem('pharmatech_isp_custom_sheets'));
+  const latestAssessmentScore = typeof window !== 'undefined' ? Number(localStorage.getItem('pharmatech_latest_assessment_score') || 0) : 0;
 
   const answeredQuestionsCount = Object.keys(simProgressive.answersHistory || {}).length;
   const maxQuestionNumberReached = Math.max(
@@ -203,176 +210,26 @@ export const UserProfile: React.FC<UserProfileProps> = ({
     0
   );
 
-  const firstAttemptCorrectCount = Object.values(simProgressive.answersHistory || {}).filter(
-    (a: any) => a && a.wasCorrect && a.attemptCount === 1
-  ).length;
-
-  // Determine badge unlocked states and progress percentages dynamically
-  const badgesWithStatus: BadgeItem[] = ALL_BADGES.map((b) => {
-    let unlocked = false;
-    let unlockedAt: string | undefined = undefined;
-    let progressPercent = 0;
-
-    // 1. Hitos de Dificultad Progresiva (Simulador Crítico 2.0)
-    if (b.id === 'badge-sim-nivel-1') {
-      unlocked = maxQuestionNumberReached >= 10;
-      progressPercent = Math.min(100, Math.round((Math.min(10, maxQuestionNumberReached) / 10) * 100));
-      if (unlocked) unlockedAt = 'Nivel 1 Superado';
-    } else if (b.id === 'badge-sim-nivel-2') {
-      unlocked = maxQuestionNumberReached >= 20;
-      progressPercent = Math.min(100, Math.max(0, Math.round(((Math.min(20, maxQuestionNumberReached) - 10) / 10) * 100)));
-      if (unlocked) unlockedAt = 'Nivel 2 Superado';
-    } else if (b.id === 'badge-sim-nivel-3') {
-      unlocked = maxQuestionNumberReached >= 30;
-      progressPercent = Math.min(100, Math.max(0, Math.round(((Math.min(30, maxQuestionNumberReached) - 20) / 10) * 100)));
-      if (unlocked) unlockedAt = 'Nivel 3 Superado';
-    } else if (b.id === 'badge-sim-nivel-4') {
-      unlocked = maxQuestionNumberReached >= 40;
-      progressPercent = Math.min(100, Math.max(0, Math.round(((Math.min(40, maxQuestionNumberReached) - 30) / 10) * 100)));
-      if (unlocked) unlockedAt = 'Nivel 4 Superado';
-    } else if (b.id === 'badge-sim-nivel-5') {
-      unlocked = maxQuestionNumberReached >= 50;
-      progressPercent = Math.min(100, Math.max(0, Math.round(((Math.min(50, maxQuestionNumberReached) - 40) / 10) * 100)));
-      if (unlocked) unlockedAt = 'Maestría 50 Casos';
-    } else if (b.id === 'badge-sim-post-50') {
-      unlocked = maxQuestionNumberReached > 50;
-      progressPercent = maxQuestionNumberReached > 50 ? 100 : Math.min(95, Math.round((maxQuestionNumberReached / 51) * 100));
-      if (unlocked) unlockedAt = 'Gran Maestro';
-    } else if (b.id === 'badge-racha-clinica') {
-      const best = Math.max(simProgressive.bestStreak || 0, simProgressive.currentStreak || 0);
-      unlocked = best >= 5;
-      progressPercent = Math.min(100, Math.round((best / 5) * 100));
-      if (unlocked) unlockedAt = `${best} seguidos`;
-    } else if (b.id === 'badge-racha-imparable') {
-      const best = Math.max(simProgressive.bestStreak || 0, simProgressive.currentStreak || 0);
-      unlocked = best >= 10;
-      progressPercent = Math.min(100, Math.round((best / 10) * 100));
-      if (unlocked) unlockedAt = `${best} invictos`;
-    } else if (b.id === 'badge-criterio-justificado') {
-      unlocked = hasHighJustification || maxQuestionNumberReached >= 21;
-      progressPercent = unlocked ? 100 : (maxQuestionNumberReached >= 10 ? 60 : 30);
-      if (unlocked) unlockedAt = 'Fundamentado';
-    } else if (b.id === 'badge-primer-intento-certero') {
-      unlocked = firstAttemptCorrectCount >= 5;
-      progressPercent = Math.min(100, Math.round((firstAttemptCorrectCount / 5) * 100));
-      if (unlocked) unlockedAt = `${firstAttemptCorrectCount} directos`;
-    }
-    // 2. Normativa Farmacéutica Chilena
-    else if (b.id === 'badge-legislacion-chilena') {
-      unlocked = completedCases.includes('caso-6-psicotropicos-ds405') || completedLessons.includes('mod-6-legislacion-chilena') || maxQuestionNumberReached >= 15;
-      progressPercent = unlocked ? 100 : Math.min(90, maxQuestionNumberReached * 6);
-      if (unlocked) unlockedAt = 'Completado';
-    } else if (b.id === 'badge-receta-cheque') {
-      unlocked = completedCases.includes('caso-6-psicotropicos-ds405') || maxQuestionNumberReached >= 25 || isRxValidatorUsed;
-      progressPercent = unlocked ? 100 : (isRxValidatorUsed ? 80 : 40);
-      if (unlocked) unlockedAt = 'D.S. 404/405';
-    } else if (b.id === 'badge-auditor-recetas') {
-      unlocked = isRxValidatorUsed || maxQuestionNumberReached >= 4;
-      progressPercent = unlocked ? 100 : 35;
-      if (unlocked) unlockedAt = 'Practicado';
-    } else if (b.id === 'badge-validador-fea') {
-      unlocked = maxQuestionNumberReached >= 34 || isRxValidatorUsed;
-      progressPercent = unlocked ? 100 : Math.min(90, Math.round((maxQuestionNumberReached / 34) * 100));
-      if (unlocked) unlockedAt = 'Ley 19.799';
-    } else if (b.id === 'badge-defensor-anticanela') {
-      unlocked = maxQuestionNumberReached >= 10 || completedLessons.includes('mod-6-legislacion-chilena');
-      progressPercent = unlocked ? 100 : Math.min(90, maxQuestionNumberReached * 10);
-      if (unlocked) unlockedAt = 'Ley 20.724';
-    } else if (b.id === 'badge-faq-consultor') {
-      unlocked = isFaqVisited || maxQuestionNumberReached >= 8;
-      progressPercent = unlocked ? 100 : 30;
-      if (unlocked) unlockedAt = 'Consultado';
-    } else if (b.id === 'badge-escudo-bioequivalente') {
-      unlocked = maxQuestionNumberReached >= 5 || completedCases.length >= 1;
-      progressPercent = unlocked ? 100 : 50;
-      if (unlocked) unlockedAt = 'Practicado';
-    }
-    // 3. Seguridad y Farmacovigilancia
-    else if (b.id === 'badge-centinela-ram') {
-      unlocked = completedCases.includes('caso-5-anticoagulante-fitoterapia') || completedLessons.includes('mod-5-farmacovigilancia') || maxQuestionNumberReached >= 16;
-      progressPercent = unlocked ? 100 : 45;
-      if (unlocked) unlockedAt = 'RED-RAM ISP';
-    } else if (b.id === 'badge-ojo-lasa') {
-      unlocked = completedCases.includes('caso-4-lasa-clorpropamida') || completedLessons.includes('mod-2-bpd-seguridad') || maxQuestionNumberReached >= 5;
-      progressPercent = unlocked ? 100 : 40;
-      if (unlocked) unlockedAt = 'Tall Man Safe';
-    } else if (b.id === 'badge-frio-master') {
-      unlocked = completedCases.includes('caso-3-cadena-frio-almacen') || completedLessons.includes('mod-4-cadena-frio') || maxQuestionNumberReached >= 3;
-      progressPercent = unlocked ? 100 : 30;
-      if (unlocked) unlockedAt = '2°C a 8°C NT147';
-    } else if (b.id === 'badge-calculo-exacto') {
-      unlocked = completedCases.includes('caso-2-pediatria-amoxicilina') || completedLessons.includes('mod-3-calculo-dosificacion') || maxQuestionNumberReached >= 17;
-      progressPercent = unlocked ? 100 : 40;
-      if (unlocked) unlockedAt = 'Dosimetría';
-    } else if (b.id === 'badge-primer-caso') {
-      unlocked = completedCases.length >= 1 || answeredQuestionsCount >= 1;
-      progressPercent = unlocked ? 100 : 0;
-      if (unlocked) unlockedAt = 'Iniciado';
-    } else if (b.id === 'badge-polifarmacia-senior') {
-      unlocked = maxQuestionNumberReached >= 21 || completedCases.includes('caso-1-interaccion-hta');
-      progressPercent = unlocked ? 100 : Math.min(90, Math.round((maxQuestionNumberReached / 21) * 100));
-      if (unlocked) unlockedAt = 'Criterios STOPP';
-    } else if (b.id === 'badge-bpd-integral') {
-      unlocked = completedLessons.length >= 4 || maxQuestionNumberReached >= 12;
-      progressPercent = unlocked ? 100 : Math.min(90, Math.round((Math.max(completedLessons.length / 4, maxQuestionNumberReached / 12)) * 100));
-      if (unlocked) unlockedAt = 'BPD Completado';
-    }
-    // 4. Consistencia de Estudio
-    else if (b.id === 'badge-primeros-pasos') {
-      unlocked = studyMinutes >= 15;
-      progressPercent = Math.min(100, Math.round((studyMinutes / 15) * 100));
-      if (unlocked) unlockedAt = `${studyMinutes} min`;
-    } else if (b.id === 'badge-constancia-estudio') {
-      unlocked = studyMinutes >= 30;
-      progressPercent = Math.min(100, Math.round((studyMinutes / 30) * 100));
-      if (unlocked) unlockedAt = `${studyMinutes} min`;
-    } else if (b.id === 'badge-veterano-estudio') {
-      unlocked = studyMinutes >= 60;
-      progressPercent = Math.min(100, Math.round((studyMinutes / 60) * 100));
-      if (unlocked) unlockedAt = `${studyMinutes} min`;
-    } else if (b.id === 'badge-erudito-horas') {
-      unlocked = studyMinutes >= 120;
-      progressPercent = Math.min(100, Math.round((studyMinutes / 120) * 100));
-      if (unlocked) unlockedAt = `${studyMinutes} min`;
-    } else if (b.id === 'badge-flashcards-master') {
-      unlocked = masteredCardsCount >= 5;
-      progressPercent = Math.min(100, Math.round((masteredCardsCount / 5) * 100));
-      if (unlocked) unlockedAt = `${masteredCardsCount} tarjetas`;
-    } else if (b.id === 'badge-flashcards-experto') {
-      unlocked = masteredCardsCount >= 10;
-      progressPercent = Math.min(100, Math.round((masteredCardsCount / 10) * 100));
-      if (unlocked) unlockedAt = `${masteredCardsCount} tarjetas`;
-    } else if (b.id === 'badge-explorador-vademecum') {
-      unlocked = maxQuestionNumberReached >= 2 || Boolean(localStorage.getItem('pharmatech_isp_custom_sheets'));
-      progressPercent = unlocked ? 100 : 50;
-      if (unlocked) unlockedAt = 'Exploración';
-    } else if (b.id === 'badge-descarga-pdf') {
-      unlocked = isPdfDownloaded;
-      progressPercent = isPdfDownloaded ? 100 : 25;
-      if (unlocked) unlockedAt = 'PDF Descargado';
-    } else if (b.id === 'badge-comunidad-activa') {
-      unlocked = isFeedbackSent;
-      progressPercent = isFeedbackSent ? 100 : 0;
-      if (unlocked) unlockedAt = 'Colaborador';
-    }
-    // 5. Excelencia y Titulación
-    else if (b.id === 'badge-estudiante-destacado') {
-      unlocked = Boolean((studentExamScore && studentExamScore >= 5.5) || (completedStudentLessons && completedStudentLessons.length >= 2));
-      progressPercent = studentExamScore ? Math.min(100, Math.round((studentExamScore / 5.5) * 100)) : (completedStudentLessons.length > 0 ? 60 : 20);
-      if (unlocked) unlockedAt = studentExamScore ? `Nota ${studentExamScore.toFixed(1)}` : 'Distinción TENS';
-    } else if (b.id === 'badge-certificacion-oro') {
-      const assessmentScore = Number(localStorage.getItem('pharmatech_latest_assessment_score') || 0);
-      unlocked = (averageScore >= 85 && (completedCases.length >= 3 || answeredQuestionsCount >= 10)) || assessmentScore >= 85;
-      progressPercent = Math.min(100, Math.round((Math.max(averageScore || 70, assessmentScore) / 85) * 100));
-      if (unlocked) unlockedAt = assessmentScore >= 85 ? `${assessmentScore}% en Evaluación` : `≥ 85% Promedio`;
-    }
-
-    return {
-      ...b,
-      isUnlocked: unlocked,
-      unlockedAt,
-      progressPercent,
-    };
+  // Calcula señales locales de estudio en navegador, etiquetándolas explícitamente como no oficiales
+  const badgesWithStatus: AuditedLocalBadgeItem[] = evaluateLocalBadgeProgressSignals(ALL_BADGES, {
+    completedCases,
+    completedLessons,
+    averageScore,
+    studyMinutes,
+    completedStudentLessons,
+    studentExamScore,
+    simQuestionIndex: simProgressive.questionIndex,
+    simBestStreak: simProgressive.bestStreak || 0,
+    simCurrentStreak: simProgressive.currentStreak || 0,
+    simAnswersHistory: simProgressive.answersHistory || {},
+    masteredCardsCount,
+    isFeedbackSent,
+    isRxValidatorUsed,
+    isFaqVisited,
+    hasHighJustification,
+    isPdfDownloaded,
+    hasIspCustomSheets,
+    latestAssessmentScore,
   });
 
   const unlockedBadgesCount = badgesWithStatus.filter((b) => b.isUnlocked).length;
@@ -1024,6 +881,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({
         onOpenLoginModal={openLoginModal}
       />
 
+      {/* Insignias de Competencias Verificadas (dominio independiente de trofeos, medallas y señales locales) */}
+      <CompetencyBadgeShowcaseSection
+        user={user}
+        isGoogleSession={isGoogleSession}
+        getFirebaseIdToken={getFirebaseIdToken}
+        onOpenLoginModal={openLoginModal}
+        auditedLocalBadges={badgesWithStatus}
+      />
+
       {/* Main Two-Column Body: Competencies Breakdown & Badges Shelf */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column (5 cols): Competencies & Skill Matrix */}
@@ -1149,11 +1015,11 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                 <div className="flex items-center gap-2">
                   <Trophy className="w-5 h-5 text-amber-500" />
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 font-display">
-                    Vitrina de Logros Internos de Aprendizaje & Medallas
+                    Señales Locales de Práctica & Estudio (No Verificadas Oficialmente)
                   </h3>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Logros internos de aprendizaje en PharmaTech Pro (no constituyen certificación, acreditación profesional ni credencial oficial).
+                  Progreso local guardado en este navegador para orientar tu práctica. No constituye insignia oficial de competencia, calificación ni certificación.
                 </p>
               </div>
 
@@ -1458,7 +1324,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
 
                         <div className="text-[10px] text-slate-500 pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2">
                           <span className="truncate">
-                            <strong className="text-slate-700">Requisito:</strong> {badge.requirement}
+                            <strong className="text-slate-700">{badge.localSignalAudit.signalSummaryLabel}:</strong> {badge.requirement}
                           </span>
                           <span className="text-[10px] text-teal-700 font-semibold group-hover:underline shrink-0">
                             Ver Ficha →

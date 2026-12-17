@@ -14,10 +14,11 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { BadgeItem, BadgeRarity } from '../../types/pharmacy';
+import type { LocalBadgeSignalAudit } from '../../services/competencyBadgeLocalAudit';
 import { MedalMedallionBadge } from './MedalMedallionBadge';
 
 interface MedalDetailModalProps {
-  badge: BadgeItem | null;
+  badge: (BadgeItem & { localSignalAudit?: LocalBadgeSignalAudit }) | null;
   isOpen: boolean;
   userName: string;
   userRole: string;
@@ -135,9 +136,16 @@ Aviso: Logro educativo interno de PharmaTech Pro. No constituye certificación o
         <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
           <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 leading-relaxed flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-            <span>
-              <strong>Logro interno de aprendizaje:</strong> Esta insignia registra tu avance dentro de PharmaTech Pro. No constituye certificación oficial, título académico ni credencial habilitante.
-            </span>
+            <div className="space-y-1">
+              <span>
+                <strong>Señal local de práctica (no oficial):</strong> Esta tarjeta refleja progreso local de estudio dentro de PharmaTech Pro. No constituye insignia de competencia verificada en servidor, certificación oficial, título académico ni credencial habilitante.
+              </span>
+              {badge.localSignalAudit && (
+                <span className="block text-[10px] font-mono text-amber-900">
+                  {badge.localSignalAudit.signalSummaryLabel} — {badge.localSignalAudit.whyNotOfficialCompetency}
+                </span>
+              )}
+            </div>
           </div>
 
           {/* Progress bar if locked or partial */}
