@@ -21,6 +21,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import coldChainImage from '../assets/images/cold_chain_pharmacy_1791764830974.jpg';
+import { saveStudyCheckpoint } from '../services/studyResumeHelper';
 
 interface LessonsAcademyProps {
   onLessonCompleted: (moduleId: string) => void;
@@ -47,23 +48,49 @@ export const LessonsAcademy: React.FC<LessonsAcademyProps> = ({
     setCurrentSlideIndex(0);
     setExerciseAnswer(null);
     setShowExplanation(false);
+    saveStudyCheckpoint({
+      tab: 'lecciones',
+      sectionLabel: 'Academia · Lecciones BPD',
+      itemId: mod.id,
+      itemTitle: mod.title,
+      slideIndex: 0,
+      totalSlides: mod.slides.length,
+    });
   };
 
   const handleNextSlide = () => {
     if (isLastSlide) {
       onLessonCompleted(selectedModule.id);
     } else {
-      setCurrentSlideIndex((prev) => prev + 1);
+      const nextIdx = currentSlideIndex + 1;
+      setCurrentSlideIndex(nextIdx);
       setExerciseAnswer(null);
       setShowExplanation(false);
+      saveStudyCheckpoint({
+        tab: 'lecciones',
+        sectionLabel: 'Academia · Lecciones BPD',
+        itemId: selectedModule.id,
+        itemTitle: selectedModule.title,
+        slideIndex: nextIdx,
+        totalSlides: selectedModule.slides.length,
+      });
     }
   };
 
   const handlePrevSlide = () => {
     if (!isFirstSlide) {
-      setCurrentSlideIndex((prev) => prev - 1);
+      const prevIdx = currentSlideIndex - 1;
+      setCurrentSlideIndex(prevIdx);
       setExerciseAnswer(null);
       setShowExplanation(false);
+      saveStudyCheckpoint({
+        tab: 'lecciones',
+        sectionLabel: 'Academia · Lecciones BPD',
+        itemId: selectedModule.id,
+        itemTitle: selectedModule.title,
+        slideIndex: prevIdx,
+        totalSlides: selectedModule.slides.length,
+      });
     }
   };
 
@@ -115,7 +142,7 @@ export const LessonsAcademy: React.FC<LessonsAcademyProps> = ({
       {/* Collapsible BPD Quick Reference Guide Drawer */}
       {isQuickGuideOpen && (
         <div className="mb-8 bg-white border border-teal-200 rounded-2xl shadow-xs overflow-hidden">
-          <div className="bg-gradient-to-r from-teal-900 to-slate-900 p-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-navy-hero p-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-teal-300" />
               <div>

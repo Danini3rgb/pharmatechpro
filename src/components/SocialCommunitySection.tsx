@@ -16,6 +16,8 @@ import {
   ArrowUpRight,
   ShieldCheck,
   Video,
+  MessageSquareHeart,
+  ArrowRight,
 } from 'lucide-react';
 import {
   OFFICIAL_SOCIAL_NETWORKS,
@@ -24,6 +26,7 @@ import {
   EducationalReel,
 } from '../data/socialMediaData';
 import { SuggestionVideosSection } from './community/SuggestionVideosSection';
+import { SuggestionsSurveyModal } from './SuggestionsSurveyModal';
 
 // Custom high-fidelity SVG icons for Instagram and Facebook
 const InstagramIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
@@ -40,14 +43,17 @@ const FacebookIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' 
 
 interface SocialCommunitySectionProps {
   onOpenInstallModal?: () => void;
+  onNavigateToSurvey?: () => void;
 }
 
 export const SocialCommunitySection: React.FC<SocialCommunitySectionProps> = ({
   onOpenInstallModal,
+  onNavigateToSurvey,
 }) => {
   const [selectedTopic, setSelectedTopic] = useState<string>('Todos');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeEmbedReel, setActiveEmbedReel] = useState<EducationalReel | null>(null);
+  const [isSuggestionsModalOpen, setIsSuggestionsModalOpen] = useState<boolean>(false);
 
   const instagram = OFFICIAL_SOCIAL_NETWORKS.instagram;
   const facebook = OFFICIAL_SOCIAL_NETWORKS.facebook;
@@ -64,36 +70,60 @@ export const SocialCommunitySection: React.FC<SocialCommunitySectionProps> = ({
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* 1. Header Hero de Comunidad */}
-      <div className="bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-xl relative overflow-hidden">
+      <div className="bg-navy-hero text-white rounded-2xl p-6 sm:p-8 border border-teal-800/50 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-        <div className="relative z-10 max-w-3xl space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">
-              <Share2 className="w-3.5 h-3.5" />
-              <span>Redes Sociales Oficiales & Reels TENS</span>
-            </span>
-            <span className="text-[11px] font-mono text-slate-400">
-              PharmaTech Pro Chile
-            </span>
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-2xl space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-teal-300">
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Redes Sociales Oficiales y Cápsulas</span>
+              </span>
+              <span className="text-[11px] font-mono text-slate-400">
+                · PharmaTech Pro Chile
+              </span>
+            </div>
+
+            <h2 className="text-2xl sm:text-3xl font-bold font-display text-white tracking-tight">
+              Comunidad Oficial & Cápsulas Educativas
+            </h2>
+
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Accede a contenido audiovisual breve, publicaciones nacidas de la comunidad, canales oficiales y envía tus ideas de mejora directamente.
+            </p>
+
+            <div className="pt-1 flex flex-wrap items-center gap-4 text-xs text-slate-300">
+              <div className="flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-teal-400 shrink-0" />
+                <span>Canales verificados sin publicidad externa</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Smartphone className="w-4 h-4 text-teal-400 shrink-0" />
+                <span>Compatible con PWA y navegación móvil</span>
+              </div>
+            </div>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-bold font-display text-white tracking-tight">
-            Comunidad Oficial & Cápsulas Educativas
-          </h2>
-
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Accede a contenido audiovisual breve, resolución de casos rápidos de dispensación y cápsulas normativas del ISP y MINSAL preparadas para estudiantes y Técnicos en Farmacia.
-          </p>
-
-          <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-400">
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-teal-400" />
-              <span>Canales verificados sin publicidad externa</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Smartphone className="w-4 h-4 text-teal-400" />
-              <span>Compatible con PWA móvil y navegación web</span>
-            </div>
+          {/* Botones directos: Sugerencias (Modal) y Encuesta completa */}
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsSuggestionsModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs sm:text-sm font-bold transition-colors cursor-pointer shadow-sm"
+            >
+              <MessageSquareHeart className="w-4 h-4 shrink-0" />
+              <span>Sugerencias</span>
+            </button>
+            {onNavigateToSurvey && (
+              <button
+                type="button"
+                onClick={onNavigateToSurvey}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/20 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <span>Ir a Encuesta completa</span>
+                <ArrowRight className="w-3.5 h-3.5 text-teal-300" />
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -247,11 +277,12 @@ export const SocialCommunitySection: React.FC<SocialCommunitySectionProps> = ({
           <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1 mr-1" />
           {REEL_TOPICS.map((topic) => (
             <button
+              type="button"
               key={topic}
               onClick={() => setSelectedTopic(topic)}
               className={`px-3 py-1.5 rounded-lg whitespace-nowrap font-medium text-xs transition-colors cursor-pointer shrink-0 ${
                 selectedTopic === topic
-                  ? 'bg-teal-600 text-white font-semibold shadow-2xs'
+                  ? 'bg-[#0b1b32] text-teal-300 font-semibold shadow-2xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
@@ -418,6 +449,12 @@ export const SocialCommunitySection: React.FC<SocialCommunitySectionProps> = ({
           </div>
         </div>
       )}
+
+      {/* Modal de Sugerencias y Opinión */}
+      <SuggestionsSurveyModal
+        isOpen={isSuggestionsModalOpen}
+        onClose={() => setIsSuggestionsModalOpen(false)}
+      />
     </div>
   );
 };

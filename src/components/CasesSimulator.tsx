@@ -40,6 +40,7 @@ import { useSubscription } from '../context/SubscriptionContext';
 import counterImage from '../assets/images/sim_clinical_counter_1791764816692.jpg';
 import { AcademicReinforcementPanel } from './trophies/AcademicReinforcementPanel';
 import type { ReviewDestinationId } from '../services/trophyShowcaseClient';
+import { saveStudyCheckpoint } from '../services/studyResumeHelper';
 
 interface CasesSimulatorProps {
   onCaseCompleted: (caseId: string, score: number) => void;
@@ -288,6 +289,12 @@ export const CasesSimulator: React.FC<CasesSimulatorProps> = ({
     setShowAdditionalInfo(false);
     setJustificationInput('');
     setJustificationEvaluation(null);
+    saveStudyCheckpoint({
+      tab: 'casos',
+      sectionLabel: 'Simuladores · Modo Carrera',
+      itemId: `q-${nextQ.questionNumber}`,
+      itemTitle: `Pregunta ${nextQ.questionNumber} de 50 · ${nextQ.category}`,
+    });
   };
 
   const handleRestartProgressiveSimulator = () => {
@@ -452,16 +459,29 @@ export const CasesSimulator: React.FC<CasesSimulatorProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Aviso obligatorio en Simuladores */}
+      <div className="mb-6 p-4 rounded-xl bg-amber-50/90 border border-amber-300 flex items-start gap-3 text-xs text-amber-950 shadow-2xs">
+        <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+        <div className="space-y-0.5">
+          <p className="font-bold text-amber-950 text-sm">
+            Práctica educativa con datos ficticios
+          </p>
+          <p className="leading-relaxed text-amber-900">
+            Todos los pacientes, recetas y escenarios de este simulador son ficticios y tienen fines exclusivamente formativos. Nunca ingreses nombres reales, RUT ni antecedentes de pacientes reales.
+          </p>
+        </div>
+      </div>
+
       {/* Top Header & Mode Switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-bold uppercase tracking-wider border border-teal-200">
-              Versión 2.0
+            <span className="px-2.5 py-0.5 rounded-full bg-[#0b1b32] text-teal-300 text-[11px] font-bold uppercase tracking-wider">
+              Simuladores Clínicos
             </span>
             <span className="text-xs text-slate-500 font-medium">Normativa Chilena D.S. 466 & Ley de Fármacos</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-display">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#0b1b32] font-display">
             Simulador Clínico Crítico Avanzado
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
@@ -474,26 +494,28 @@ export const CasesSimulator: React.FC<CasesSimulatorProps> = ({
           {/* Mode Pill Toggle */}
           <div className="flex items-center p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs">
             <button
+              type="button"
               onClick={() => setSimulatorMode('progressive')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
                 simulatorMode === 'progressive'
-                  ? 'bg-white text-teal-900 shadow-xs ring-1 ring-slate-200'
+                  ? 'bg-[#0b1b32] text-teal-300 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Trophy className="w-3.5 h-3.5 text-amber-500" />
+              <Trophy className="w-3.5 h-3.5 text-teal-400" />
               <span>Modo Carrera (50 Preguntas)</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setSimulatorMode('explorer')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
                 simulatorMode === 'explorer'
-                  ? 'bg-white text-teal-900 shadow-xs ring-1 ring-slate-200'
+                  ? 'bg-[#0b1b32] text-teal-300 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Layers className="w-3.5 h-3.5 text-teal-600" />
+              <Layers className="w-3.5 h-3.5 text-teal-500" />
               <span>Casos Libres</span>
             </button>
           </div>

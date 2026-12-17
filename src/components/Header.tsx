@@ -6,12 +6,10 @@ import {
   ChevronDown,
   Sparkles,
   ShieldCheck,
-  Building2,
   RefreshCw,
   Crown,
   Share2,
   Check,
-  Globe,
   GraduationCap,
   Eye,
   ShieldAlert,
@@ -19,14 +17,21 @@ import {
   MessageSquareHeart,
   Wrench,
   Film,
+  BookOpen,
+  Menu,
+  X,
+  ChevronRight,
+  Lock,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { GoogleIcon } from './GoogleLoginModal';
+import { TOP_NAV_ITEMS, isTopNavItemActive, type TabType } from '../types/navigation';
 
 interface HeaderProps {
-  activeTab: 'inicio' | 'casos' | 'lecciones' | 'estudiantes' | 'evaluaciones' | 'herramientas' | 'encuesta' | 'perfil' | 'comunidad';
-  setActiveTab: (tab: 'inicio' | 'casos' | 'lecciones' | 'estudiantes' | 'evaluaciones' | 'herramientas' | 'encuesta' | 'perfil' | 'comunidad') => void;
+  activeTab: TabType;
+  setActiveTab: (tab: TabType) => void;
+  portadaMode?: boolean;
   onOpenPreceptor: () => void;
   onOpenInteractions?: () => void;
   onOpenPrescriptionAuditor?: () => void;
@@ -42,6 +47,7 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   activeTab,
   setActiveTab,
+  portadaMode = false,
   onOpenPreceptor,
   onOpenInteractions,
   onOpenPrescriptionAuditor,
@@ -56,413 +62,204 @@ export const Header: React.FC<HeaderProps> = ({
   const { user, isGoogleSession, openLoginModal, switchAccount, logout } = useAuth();
   const { isMasterAdmin, openSubscriptionModal } = useSubscription();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+  const [isPortadaMenuOpen, setIsPortadaMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const moreMenuRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
-      }
-      if (moreMenuRef.current && !moreMenuRef.current.contains(event.target as Node)) {
-        setIsMoreMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    setIsPortadaMenuOpen(false);
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!isPortadaMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsPortadaMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isPortadaMenuOpen]);
+
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 w-full max-w-full">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full">
-        <div className="flex items-center justify-between gap-2 sm:gap-4 lg:gap-6 h-16 min-w-0">
-          {/* Zone 1: Single text element wordmark + Web Platform Badge */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-0">
-            <button
-              onClick={() => setActiveTab('inicio')}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg overflow-hidden flex items-center justify-center shadow-xs hover:opacity-90 transition-opacity cursor-pointer shrink-0 border border-slate-200 bg-slate-950"
-              title="Ir a Portada Principal — PharmaTech Pro"
-            >
-              <img
-                src="/pharmatech_app_badge.png"
-                alt="Logotipo Oficial PharmaTech"
-                className="w-full h-full object-contain"
-                width={36}
-                height={36}
-                loading="eager"
-              />
-            </button>
-            <a
-              href="#inicio"
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveTab('inicio');
-              }}
-              className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap hover:text-teal-700 transition-colors font-display"
-              title="PharmaTech Pro — Plataforma Web TENS Farmacia"
-            >
-              PharmaTech<span className="hidden sm:inline"> Pro</span>
-            </a>
-            <span className="hidden 2xl:inline-flex items-center gap-1 text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200" title="Compatible con todos los navegadores web modernos">
-              <Globe className="w-3 h-3 text-teal-600" />
-              <span>Aplicación Web</span>
-            </span>
-            {onOpenDataProtection && (
+    <>
+      <header
+        className={`sticky top-0 z-40 w-full max-w-full transition-colors ${
+          portadaMode
+            ? 'bg-[#081b33] text-white md:bg-[#f8fafc]/95 md:backdrop-blur-md md:text-[#08203e] md:border-b md:border-[#e2eef0]'
+            : 'bg-[#071324]/95 backdrop-blur-md border-b border-slate-800/90 text-white shadow-sm'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          <div
+            className={`flex items-center justify-between gap-2 sm:gap-3 min-w-0 ${
+              portadaMode ? 'h-14 md:h-12' : 'h-14 sm:h-16'
+            }`}
+          >
+            {/* Brand Wordmark (on desktop portada kept subtle so hero PharmaTech Pro leads) */}
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-0">
               <button
-                onClick={onOpenDataProtection}
-                className="hidden xl:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/90 transition-colors cursor-pointer shadow-2xs"
-                title="Información sobre almacenamiento local, Firestore y privacidad"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Privacidad y Datos</span>
-              </button>
-            )}
-          </div>
-
-          {/* Zone 2: Navigation links with progressive responsiveness and "Más" dropdown on medium screens */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2 xl:gap-3.5 2xl:gap-5 text-xs xl:text-sm font-medium text-slate-600 shrink-0">
-            <a
-              href="#inicio"
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveTab('inicio');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap px-1 xl:px-1.5 py-1 rounded-md pb-0.5 border-b-2 cursor-pointer flex items-center gap-1 ${
-                activeTab === 'inicio'
-                  ? 'text-teal-700 border-teal-600 font-semibold'
-                  : 'border-transparent text-slate-600'
-              }`}
-            >
-              <span>Portada</span>
-            </a>
-            <a
-              href="#casos"
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveTab('casos');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap px-1 xl:px-1.5 py-1 rounded-md pb-0.5 border-b-2 cursor-pointer ${
-                activeTab === 'casos'
-                  ? 'text-teal-700 border-teal-600 font-semibold'
-                  : 'border-transparent text-slate-600'
-              }`}
-            >
-              <span>Simulador<span className="hidden xl:inline"> Clínico</span></span>
-            </a>
-            <a
-              href="#lecciones"
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveTab('lecciones');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap px-1 xl:px-1.5 py-1 rounded-md pb-0.5 border-b-2 cursor-pointer ${
-                activeTab === 'lecciones'
-                  ? 'text-teal-700 border-teal-600 font-semibold'
-                  : 'border-transparent text-slate-600'
-              }`}
-            >
-              <span>Lecciones<span className="hidden xl:inline"> BPD</span></span>
-            </a>
-            <a
-              href="#estudiantes"
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveTab('estudiantes');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap px-1 xl:px-1.5 py-1 rounded-md pb-0.5 border-b-2 cursor-pointer flex items-center gap-1 ${
-                activeTab === 'estudiantes'
-                  ? 'text-blue-700 border-blue-600 font-semibold'
-                  : 'border-transparent text-slate-600'
-              }`}
-            >
-              <span><span className="hidden xl:inline">Zona </span>Estudiantes</span>
-              <span className="hidden xl:inline-block text-[10px] font-mono px-1 py-0.2 rounded bg-blue-100 text-blue-800 font-bold">
-                TENS
-              </span>
-            </a>
-            <a
-              href="#evaluaciones"
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveTab('evaluaciones');
-              }}
-              className={`hover:text-slate-900 transition-colors whitespace-nowrap px-1 xl:px-1.5 py-1 rounded-md pb-0.5 border-b-2 cursor-pointer ${
-                activeTab === 'evaluaciones'
-                  ? 'text-teal-700 border-teal-600 font-semibold'
-                  : 'border-transparent text-slate-600'
-              }`}
-            >
-              Evaluaciones
-            </a>
-            <a
-              href="#herramientas"
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveTab('herramientas');
-              }}
-              className={`hidden lg:inline-flex hover:text-slate-900 transition-colors whitespace-nowrap px-1 xl:px-1.5 py-1 rounded-md pb-0.5 border-b-2 cursor-pointer ${
-                activeTab === 'herramientas'
-                  ? 'text-teal-700 border-teal-600 font-semibold'
-                  : 'border-transparent text-slate-600'
-              }`}
-            >
-              Herramientas
-            </a>
-            <a
-              href="#encuesta"
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveTab('encuesta');
-              }}
-              className={`hidden lg:inline-flex hover:text-slate-900 transition-colors whitespace-nowrap px-1 xl:px-1.5 py-1 rounded-md pb-0.5 border-b-2 cursor-pointer items-center gap-1 ${
-                activeTab === 'encuesta'
-                  ? 'text-rose-700 border-rose-600 font-semibold'
-                  : 'border-transparent text-slate-600'
-              }`}
-              title="Encuesta y sugerencias de PharmaTech"
-            >
-              <MessageSquareHeart className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-              <span>Encuesta<span className="hidden xl:inline"> y sugerencias</span></span>
-            </a>
-            <a
-              href="#perfil"
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveTab('perfil');
-              }}
-              className={`hidden lg:inline-flex hover:text-slate-900 transition-colors whitespace-nowrap px-1 xl:px-1.5 py-1 rounded-md pb-0.5 border-b-2 cursor-pointer ${
-                activeTab === 'perfil'
-                  ? 'text-teal-700 border-teal-600 font-semibold'
-                  : 'border-transparent text-slate-600'
-              }`}
-            >
-              <span><span className="hidden xl:inline">Mi </span>Perfil</span>
-            </a>
-            <a
-              href="#comunidad"
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveTab('comunidad');
-              }}
-              className={`hidden lg:inline-flex hover:text-slate-900 transition-colors whitespace-nowrap px-1 xl:px-1.5 py-1 rounded-md pb-0.5 border-b-2 cursor-pointer items-center gap-1 ${
-                activeTab === 'comunidad'
-                  ? 'text-teal-700 border-teal-600 font-semibold'
-                  : 'border-transparent text-slate-600'
-              }`}
-              title="Redes Sociales Oficiales y Reels Educativos TENS"
-            >
-              <Film className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-              <span>Comunidad</span>
-            </a>
-
-            {/* Menu "Más" on medium tablets (768px - 1023px) so all sections remain accessible without breaking the header width */}
-            <div className="relative lg:hidden" ref={moreMenuRef}>
-              <button
-                onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
-                className={`hover:text-slate-900 transition-colors whitespace-nowrap px-1.5 py-1 rounded-md pb-0.5 border-b-2 cursor-pointer flex items-center gap-1 ${
-                  ['herramientas', 'encuesta', 'perfil', 'comunidad'].includes(activeTab)
-                    ? 'text-teal-700 border-teal-600 font-semibold'
-                    : 'border-transparent text-slate-600'
+                type="button"
+                onClick={() => setActiveTab('inicio')}
+                className={`w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center hover:opacity-90 transition-opacity cursor-pointer shrink-0 border ${
+                  portadaMode
+                    ? 'border-teal-400/30 bg-[#0b1b32] md:w-7 md:h-7 md:border-slate-300'
+                    : 'sm:w-9 sm:h-9 border-teal-400/30 bg-[#0b1b32]'
                 }`}
-                aria-expanded={isMoreMenuOpen}
-                title="Más secciones y herramientas"
+                title="Ir a Inicio — PharmaTech Pro"
               >
-                <span>
-                  {activeTab === 'herramientas'
-                    ? 'Herramientas'
-                    : activeTab === 'encuesta'
-                    ? 'Encuesta'
-                    : activeTab === 'perfil'
-                    ? 'Mi Perfil'
-                    : activeTab === 'comunidad'
-                    ? 'Comunidad'
-                    : 'Más'}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                <img
+                  src="/pharmatech_app_badge.png"
+                  alt="Logotipo Oficial PharmaTech Pro"
+                  className="w-full h-full object-contain"
+                  width={36}
+                  height={36}
+                  loading="eager"
+                />
               </button>
-
-              {isMoreMenuOpen && (
-                <div className="absolute left-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 animate-fade-in text-xs">
-                  <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                    Otras secciones
-                  </div>
-                  <button
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      setActiveTab('comunidad');
-                    }}
-                    className={`w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-slate-50 transition-colors cursor-pointer ${
-                      activeTab === 'comunidad' ? 'text-teal-700 font-semibold bg-teal-50/50' : 'text-slate-700'
-                    }`}
-                  >
-                    <Film className="w-4 h-4 text-teal-600 shrink-0" />
-                    <span>Comunidad Oficial & Reels</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      setActiveTab('herramientas');
-                    }}
-                    className={`w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-slate-50 transition-colors cursor-pointer ${
-                      activeTab === 'herramientas' ? 'text-teal-700 font-semibold bg-teal-50/50' : 'text-slate-700'
-                    }`}
-                  >
-                    <Wrench className="w-4 h-4 text-slate-500 shrink-0" />
-                    <span>Herramientas Farmacéuticas</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      setActiveTab('encuesta');
-                    }}
-                    className={`w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-slate-50 transition-colors cursor-pointer ${
-                      activeTab === 'encuesta' ? 'text-rose-700 font-semibold bg-rose-50/50' : 'text-slate-700'
-                    }`}
-                  >
-                    <MessageSquareHeart className="w-4 h-4 text-rose-500 shrink-0" />
-                    <span>Encuesta y sugerencias</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsMoreMenuOpen(false);
-                      setActiveTab('perfil');
-                    }}
-                    className={`w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-slate-50 transition-colors cursor-pointer ${
-                      activeTab === 'perfil' ? 'text-teal-700 font-semibold bg-teal-50/50' : 'text-slate-700'
-                    }`}
-                  >
-                    <User className="w-4 h-4 text-slate-500 shrink-0" />
-                    <span>Mi Perfil y Logros</span>
-                  </button>
-
-                  <div className="border-t border-slate-100 my-1"></div>
-                  <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                    Herramientas Clínicas
-                  </div>
-                  {onOpenInteractions && (
-                    <button
-                      onClick={() => {
-                        setIsMoreMenuOpen(false);
-                        onOpenInteractions();
-                      }}
-                      className="w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-slate-50 text-teal-800 transition-colors cursor-pointer"
-                    >
-                      <Sparkles className="w-4 h-4 text-teal-600 shrink-0" />
-                      <span>Interacciones Clínicas IA</span>
-                    </button>
-                  )}
-                  {onOpenPrescriptionAuditor && (
-                    <button
-                      onClick={() => {
-                        setIsMoreMenuOpen(false);
-                        onOpenPrescriptionAuditor();
-                      }}
-                      className="w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-slate-50 text-blue-800 transition-colors cursor-pointer"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
-                      <span>Auditor Recetas D.S. 466</span>
-                    </button>
-                  )}
-                  {onShareWeb && (
-                    <button
-                      onClick={() => {
-                        setIsMoreMenuOpen(false);
-                        onShareWeb();
-                      }}
-                      className="w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer"
-                    >
-                      <Share2 className="w-4 h-4 text-slate-500 shrink-0" />
-                      <span>{copiedLink ? '¡Enlace Copiado!' : 'Compartir Web'}</span>
-                    </button>
-                  )}
-                  {onOpenDataProtection && (
-                    <button
-                      onClick={() => {
-                        setIsMoreMenuOpen(false);
-                        onOpenDataProtection();
-                      }}
-                      className="w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-emerald-50 text-emerald-900 transition-colors cursor-pointer"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Privacidad y Manejo de Datos</span>
-                    </button>
-                  )}
-                </div>
+              <a
+                href="#inicio"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActiveTab('inicio');
+                }}
+                className={`font-bold tracking-tight whitespace-nowrap transition-colors font-display ${
+                  portadaMode
+                    ? 'text-base text-white md:hidden'
+                    : 'text-base sm:text-lg text-white hover:text-teal-300'
+                }`}
+                title="PharmaTech Pro — Plataforma Educativa de Farmacia"
+              >
+                PharmaTech<span className="text-teal-400"> Pro</span>
+              </a>
+              {portadaMode && (
+                <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-[#355070]">
+                  Plataforma educativa abierta · Chile
+                </span>
               )}
             </div>
-          </nav>
 
-          {/* Zone 3: Actions + Google Login Button / Profile */}
-          <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
-            {/* Web Share / Copy Link Button */}
-            {onShareWeb && (
-              <button
-                onClick={onShareWeb}
-                className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium transition-colors cursor-pointer shadow-2xs"
-                title="Compartir o copiar enlace de esta página web"
+            {/* Primary 7-item Navigation (hidden on desktop portada because right-hand portada card displays it) */}
+            {!portadaMode && (
+              <nav
+                aria-label="Navegación principal"
+                className="hidden md:flex items-center gap-1 lg:gap-1.5 xl:gap-2.5 text-xs xl:text-sm font-medium min-w-0"
               >
-                {copiedLink ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-700 font-bold">¡Copiado!</span>
-                  </>
-                ) : (
-                  <>
-                    <Share2 className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Compartir</span>
-                  </>
-                )}
-              </button>
+                {TOP_NAV_ITEMS.map((item) => {
+                  const active = isTopNavItemActive(item, activeTab);
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.hash}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setActiveTab(item.targetTab);
+                      }}
+                      aria-current={active ? 'page' : undefined}
+                      className={`whitespace-nowrap px-2.5 xl:px-3 py-1.5 rounded-xl transition-all cursor-pointer border ${
+                        active
+                          ? 'bg-teal-500/20 text-teal-300 border-teal-400/50 font-semibold shadow-2xs'
+                          : 'border-transparent text-slate-300 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      {item.label}
+                    </a>
+                  );
+                })}
+              </nav>
             )}
 
-            {/* Subscription Status Badge / Upgrade CTA */}
-            {isMasterAdmin ? (
-              <div className="flex items-center gap-1">
+            {/* Relocated Utility Controls & Mobile Menu Trigger */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {onShareWeb && (
                 <button
-                  onClick={onOpenVisitsCounter}
-                  className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-linear-to-r from-amber-500/20 to-amber-600/20 hover:from-amber-500/30 hover:to-amber-600/30 border border-amber-400/60 text-amber-950 text-xs font-bold transition-all shadow-2xs cursor-pointer hover:scale-[1.02]"
-                  title="Mostrador Oficial de Visitas en Vivo (Exclusivo Fundador dgonzalezcampos03@gmail.com)"
+                  type="button"
+                  onClick={onShareWeb}
+                  className={`${
+                    portadaMode
+                      ? 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[#0a2342] text-xs font-medium transition-colors cursor-pointer'
+                      : 'hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-700 bg-[#0d213d] hover:bg-[#132c4f] text-slate-200 text-xs font-medium transition-colors cursor-pointer'
+                  }`}
+                  title="Compartir o copiar enlace de la plataforma"
                 >
-                  <Eye className="w-3.5 h-3.5 text-amber-700 animate-pulse shrink-0" />
-                  <span className="hidden sm:inline">Visitas</span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping ml-0.5 shrink-0" title="En Vivo" />
+                  {copiedLink ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-teal-600" />
+                      <span className="text-teal-700 font-semibold">¡Copiado!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-3.5 h-3.5 text-teal-600" />
+                      <span>Compartir</span>
+                    </>
+                  )}
                 </button>
-                <div
-                  className="hidden 2xl:inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-100/70 border border-amber-300/70 text-amber-900 text-[11px] font-bold"
-                  title="Cuenta Máster Fundador (dgonzalezcampos03@gmail.com) con acceso completo a todas las características"
-                >
-                  <Crown className="w-3 h-3 text-amber-600" />
-                  <span>Fundador</span>
-                </div>
-              </div>
-            ) : (
-              <button
-                onClick={() => openSubscriptionModal('Información de Acceso Educativo Gratuito')}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold shadow-2xs cursor-pointer hover:bg-teal-100 transition-colors"
-                title="Acceso Educativo Abierto TENS · 100% Gratuito y Libre"
-              >
-                <GraduationCap className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                <span className="hidden xl:inline">Acceso Gratuito TENS</span>
-                <span className="xl:hidden">Gratis</span>
-              </button>
-            )}
+              )}
 
-            {/* Google Authentication Control */}
-            {user ? (
-              <div className="relative" ref={dropdownRef}>
+              {onOpenInstallModal && (
                 <button
-                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="flex items-center gap-1.5 p-1 sm:px-2 sm:py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 rounded-xl transition-all cursor-pointer text-left shadow-2xs group"
-                  aria-expanded={isDropdownOpen}
-                  title={isGoogleSession ? 'Cuenta Google verificada (Firestore activo)' : 'Perfil local de demostración (sin Google ni Firestore)'}
+                  type="button"
+                  onClick={onOpenInstallModal}
+                  className={`${
+                    portadaMode
+                      ? isMasterAdmin
+                        ? 'hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-bold transition-colors cursor-pointer'
+                        : 'hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[#0a2342] text-xs font-medium transition-colors cursor-pointer'
+                      : 'hidden'
+                  }`}
+                  title="Acceso móvil y opciones PWA"
                 >
-                  <div className="relative shrink-0">
-                    <img
-                      src={user.avatarUrl}
-                      alt={user.name}
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border object-cover ${
+                  <Smartphone className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+                  <span>PWA</span>
+                </button>
+              )}
+
+              {isMasterAdmin && onOpenVisitsCounter && (
+                <button
+                  type="button"
+                  onClick={onOpenVisitsCounter}
+                  className={`${
+                    portadaMode
+                      ? 'hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-bold transition-all cursor-pointer'
+                      : 'inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition-all cursor-pointer'
+                  }`}
+                  title="Mostrador Oficial de Visitas en Vivo (Exclusivo Fundador)"
+                >
+                  <Eye className={`w-3.5 h-3.5 shrink-0 ${portadaMode ? 'text-amber-700' : 'text-amber-300'}`} />
+                  <span className="hidden sm:inline">Visitas</span>
+                </button>
+              )}
+
+              {/* Google Authentication Control / Account Menu */}
+              {user ? (
+                <div className="relative" ref={dropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    className={`flex items-center gap-1.5 p-1 sm:px-2 sm:py-1 rounded-xl transition-all cursor-pointer text-left group border ${
+                      portadaMode
+                        ? 'bg-[#0d213d] border-slate-700 md:bg-white md:border-slate-300 md:hover:bg-slate-50'
+                        : 'bg-[#0d213d] hover:bg-[#132c4f] border-slate-700'
+                    }`}
+                    aria-expanded={isDropdownOpen}
+                    title={
+                      isGoogleSession
+                        ? 'Cuenta Google verificada (Firestore activo)'
+                        : 'Perfil local de demostración (sin Google ni Firestore)'
+                    }
+                  >
+                    <div className="relative shrink-0">
+                      <img
+                        src={user.avatarUrl}
+                        alt={user.name}
+                      className={`w-7 h-7 rounded-full border object-cover ${
                         isGoogleSession ? 'border-teal-400' : 'border-amber-400'
                       }`}
                     />
@@ -472,7 +269,7 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
                     ) : (
                       <span
-                        className="absolute -bottom-0.5 -right-0.5 px-1 rounded bg-amber-500 text-[8px] font-mono font-bold text-white shadow-2xs"
+                        className="absolute -bottom-0.5 -right-0.5 px-1 rounded bg-amber-500 text-[8px] font-mono font-bold text-white"
                         title="Perfil Demo Local"
                       >
                         D
@@ -480,26 +277,31 @@ export const Header: React.FC<HeaderProps> = ({
                     )}
                   </div>
 
-                  <div className="hidden xl:block text-left min-w-0 max-w-[115px]">
-                    <div className="text-xs font-bold text-slate-800 truncate leading-tight">
+                  <div className="hidden xl:block text-left min-w-0 max-w-[110px]">
+                    <div className={`text-xs font-bold truncate leading-tight ${portadaMode ? 'text-white md:text-[#08203e]' : 'text-white'}`}>
                       {user.name}
                     </div>
                     <div
                       className={`text-[10px] font-mono truncate leading-tight ${
-                        isGoogleSession ? 'text-teal-700' : 'text-amber-700 font-semibold'
+                        isGoogleSession
+                          ? portadaMode
+                            ? 'text-teal-300 md:text-teal-700'
+                            : 'text-teal-300'
+                          : portadaMode
+                          ? 'text-amber-300 md:text-amber-700 font-semibold'
+                          : 'text-amber-300 font-semibold'
                       }`}
                     >
-                      {isGoogleSession ? (isMasterAdmin ? 'Máster VIP' : 'Google · Nube') : 'Perfil Demo Local'}
+                      {isGoogleSession ? (isMasterAdmin ? 'Máster VIP' : 'Google · Nube') : 'Demo Local'}
                     </div>
                   </div>
 
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 shrink-0 hidden sm:block" />
+                  <ChevronDown className={`w-3.5 h-3.5 shrink-0 hidden sm:block ${portadaMode ? 'text-slate-400 md:text-slate-600' : 'text-slate-400 group-hover:text-white'}`} />
                 </button>
 
-                {/* Account Dropdown Menu */}
                 {isDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 animate-fade-in">
-                    <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/50">
+                  <div className="absolute right-0 mt-2 w-72 bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200 py-2 z-50">
+                    <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/70">
                       <div className="flex items-center gap-2.5">
                         <img
                           src={user.avatarUrl}
@@ -515,8 +317,7 @@ export const Header: React.FC<HeaderProps> = ({
                               className={`w-2 h-2 rounded-full shrink-0 ${
                                 isGoogleSession ? 'bg-emerald-500' : 'bg-amber-500'
                               }`}
-                              title={isGoogleSession ? 'Google Verificada' : 'Demo Local'}
-                            ></span>
+                            />
                           </div>
                           <div className="text-[11px] text-slate-600 font-mono truncate">
                             {user.email}
@@ -530,7 +331,6 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
                     </div>
 
-                    {/* Subscription Status Banner inside dropdown */}
                     <div className="px-4 py-2 border-b border-slate-100 bg-slate-50 text-[11px]">
                       {isMasterAdmin ? (
                         <div className="flex items-center gap-1.5 text-amber-900 font-bold">
@@ -543,64 +343,81 @@ export const Header: React.FC<HeaderProps> = ({
                             <Sparkles className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                             Acceso Educativo Abierto
                           </span>
-                          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold">
-                            100% Gratuito
+                          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-teal-100 text-teal-800 font-bold">
+                            Gratuito
                           </span>
                         </div>
                       )}
                     </div>
 
-                    <div className="py-1 text-xs text-slate-700">
+                    <div className="py-1 text-xs text-slate-700 max-h-[65vh] overflow-y-auto">
                       <button
+                        type="button"
                         onClick={() => {
                           setIsDropdownOpen(false);
                           setActiveTab('perfil');
                         }}
                         className="w-full px-4 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
                       >
-                        <User className="w-4 h-4 text-slate-500" />
-                        <span>Ver mi perfil y logros</span>
+                        <User className="w-4 h-4 text-teal-600" />
+                        <span>Mi Perfil y Logros</span>
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => {
                           setIsDropdownOpen(false);
-                          setActiveTab('encuesta');
+                          setActiveTab('biblioteca');
                         }}
-                        className="w-full px-4 py-2 text-left hover:bg-rose-50/70 text-rose-900 flex items-center gap-2.5 transition-colors cursor-pointer font-medium"
+                        className="w-full px-4 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
                       >
-                        <MessageSquareHeart className="w-4 h-4 text-rose-500" />
-                        <span>Encuesta y sugerencias</span>
+                        <BookOpen className="w-4 h-4 text-teal-600" />
+                        <span>Biblioteca de Fichas</span>
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => {
                           setIsDropdownOpen(false);
                           setActiveTab('herramientas');
                         }}
-                        className="w-full px-4 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer text-slate-800"
+                        className="w-full px-4 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
                       >
                         <Wrench className="w-4 h-4 text-slate-500" />
                         <span>Herramientas Farmacéuticas</span>
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => {
                           setIsDropdownOpen(false);
                           setActiveTab('comunidad');
                         }}
-                        className="w-full px-4 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer text-slate-800"
+                        className="w-full px-4 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
                       >
                         <Film className="w-4 h-4 text-teal-600" />
-                        <span>Comunidad Oficial & Reels</span>
+                        <span>Comunidad y Cápsulas</span>
                       </button>
 
                       <button
+                        type="button"
+                        onClick={() => {
+                          setIsDropdownOpen(false);
+                          setActiveTab('encuesta');
+                        }}
+                        className="w-full px-4 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
+                      >
+                        <MessageSquareHeart className="w-4 h-4 text-teal-600" />
+                        <span>Encuesta y Sugerencias</span>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => {
                           setIsDropdownOpen(false);
                           openSubscriptionModal('Información de Acceso Educativo Gratuito');
                         }}
-                        className="w-full px-4 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer text-slate-800"
+                        className="w-full px-4 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
                       >
                         <GraduationCap className="w-4 h-4 text-teal-600" />
                         <span>Información de Acceso Gratuito</span>
@@ -608,19 +425,21 @@ export const Header: React.FC<HeaderProps> = ({
 
                       {onShareWeb && (
                         <button
+                          type="button"
                           onClick={() => {
                             setIsDropdownOpen(false);
                             onShareWeb();
                           }}
-                          className="w-full px-4 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer text-slate-800"
+                          className="w-full px-4 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer"
                         >
                           <Share2 className="w-4 h-4 text-slate-500" />
-                          <span>{copiedLink ? '¡Enlace Copiado!' : 'Compartir o Copiar Enlace Web'}</span>
+                          <span>{copiedLink ? '¡Enlace Copiado!' : 'Compartir Enlace Web'}</span>
                         </button>
                       )}
 
                       {onOpenInteractions && (
                         <button
+                          type="button"
                           onClick={() => {
                             setIsDropdownOpen(false);
                             onOpenInteractions();
@@ -634,13 +453,14 @@ export const Header: React.FC<HeaderProps> = ({
 
                       {onOpenPrescriptionAuditor && (
                         <button
+                          type="button"
                           onClick={() => {
                             setIsDropdownOpen(false);
                             onOpenPrescriptionAuditor();
                           }}
-                          className="w-full px-4 py-2 text-left hover:bg-blue-50/70 text-blue-900 flex items-center gap-2.5 transition-colors cursor-pointer"
+                          className="w-full px-4 py-2 text-left hover:bg-teal-50/70 text-slate-900 flex items-center gap-2.5 transition-colors cursor-pointer"
                         >
-                          <ShieldCheck className="w-4 h-4 text-blue-600" />
+                          <ShieldCheck className="w-4 h-4 text-teal-700" />
                           <span>Auditor Sanitario de Recetas D.S. 466</span>
                         </button>
                       )}
@@ -648,13 +468,14 @@ export const Header: React.FC<HeaderProps> = ({
                       {isMasterAdmin && (
                         <>
                           <button
+                            type="button"
                             onClick={() => {
                               setIsDropdownOpen(false);
                               onOpenVisitsCounter?.();
                             }}
                             className="w-full px-4 py-2 text-left bg-amber-50/70 hover:bg-amber-100/80 flex items-center gap-2.5 transition-colors cursor-pointer text-amber-950 font-medium border-y border-amber-200/50"
                           >
-                            <Eye className="w-4 h-4 text-amber-700 animate-pulse" />
+                            <Eye className="w-4 h-4 text-amber-700" />
                             <div className="flex-1 flex items-center justify-between">
                               <span className="font-bold text-xs">Mostrador de Visitas</span>
                               <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold">
@@ -665,6 +486,7 @@ export const Header: React.FC<HeaderProps> = ({
 
                           {onOpenInstallModal && (
                             <button
+                              type="button"
                               onClick={() => {
                                 setIsDropdownOpen(false);
                                 onOpenInstallModal();
@@ -683,10 +505,11 @@ export const Header: React.FC<HeaderProps> = ({
                         </>
                       )}
 
-                      <div className="border-t border-slate-100 my-1"></div>
+                      <div className="border-t border-slate-100 my-1" />
 
                       {onOpenAIPrecautions && (
                         <button
+                          type="button"
                           onClick={() => {
                             setIsDropdownOpen(false);
                             onOpenAIPrecautions();
@@ -694,12 +517,13 @@ export const Header: React.FC<HeaderProps> = ({
                           className="w-full px-4 py-2 text-left hover:bg-amber-50/70 flex items-center gap-2.5 transition-colors cursor-pointer text-amber-900 text-xs"
                         >
                           <ShieldAlert className="w-4 h-4 text-amber-600" />
-                          <span>Aviso de Precaución Sanitaria (IA)</span>
+                          <span>Precauciones de Uso de IA</span>
                         </button>
                       )}
 
                       {onOpenChileanStandards && (
                         <button
+                          type="button"
                           onClick={() => {
                             setIsDropdownOpen(false);
                             onOpenChileanStandards();
@@ -707,26 +531,28 @@ export const Header: React.FC<HeaderProps> = ({
                           className="w-full px-4 py-2 text-left hover:bg-teal-50/70 flex items-center gap-2.5 transition-colors cursor-pointer text-teal-900 text-xs"
                         >
                           <Scale className="w-4 h-4 text-teal-600" />
-                          <span>Medidas y Leyes Chilenas (ISP)</span>
+                          <span>Fuentes Oficiales y Medidas (ISP)</span>
                         </button>
                       )}
 
                       {onOpenDataProtection && (
                         <button
+                          type="button"
                           onClick={() => {
                             setIsDropdownOpen(false);
                             onOpenDataProtection();
                           }}
-                          className="w-full px-4 py-2 text-left hover:bg-emerald-50/70 flex items-center gap-2.5 transition-colors cursor-pointer text-emerald-900 text-xs font-semibold"
+                          className="w-full px-4 py-2 text-left hover:bg-teal-50/70 flex items-center gap-2.5 transition-colors cursor-pointer text-teal-900 text-xs font-semibold"
                         >
-                          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                          <ShieldCheck className="w-4 h-4 text-teal-600" />
                           <span>Privacidad y Manejo de Datos</span>
                         </button>
                       )}
 
-                      <div className="border-t border-slate-100 my-1"></div>
+                      <div className="border-t border-slate-100 my-1" />
 
                       <button
+                        type="button"
                         onClick={() => {
                           setIsDropdownOpen(false);
                           switchAccount();
@@ -737,9 +563,8 @@ export const Header: React.FC<HeaderProps> = ({
                         <span>Cambiar cuenta o perfil</span>
                       </button>
 
-                      <div className="border-t border-slate-100 my-1"></div>
-
                       <button
+                        type="button"
                         onClick={() => {
                           setIsDropdownOpen(false);
                           logout();
@@ -755,141 +580,263 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             ) : (
               <button
+                type="button"
                 onClick={openLoginModal}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 rounded-xl transition-all shadow-2xs hover:shadow-xs cursor-pointer"
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+                  portadaMode
+                    ? 'text-slate-900 bg-white hover:bg-teal-50 md:border md:border-slate-300 md:py-1'
+                    : 'text-slate-900 bg-white hover:bg-teal-50 shadow-xs'
+                }`}
                 title="Acceder con tu cuenta de Google"
               >
-                <GoogleIcon className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">Acceder con</span>
-                <span>Google</span>
-              </button>
-            )}
-
-            {isMasterAdmin && onOpenInstallModal && (
-              <button
-                onClick={onOpenInstallModal}
-                className="hidden 2xl:flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
-                title="Opciones WebAPK / PWA y plantilla Android (.zip)"
-              >
-                <Smartphone className="w-3.5 h-3.5 text-amber-700" />
-                <span>App Móvil / PWA</span>
-              </button>
-            )}
-
-            {onOpenInteractions && (
-              <button
-                onClick={onOpenInteractions}
-                className="hidden 2xl:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200/80 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
-                title="Analizador Clínico de Interacciones con IA y PubChem"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-teal-600" />
-                <span>Interacciones IA</span>
-              </button>
-            )}
-
-            {onOpenPrescriptionAuditor && (
-              <button
-                onClick={onOpenPrescriptionAuditor}
-                className="hidden 2xl:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200/80 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
-                title="Auditor Sanitario de Recetas D.S. 466 con IA"
-              >
-                <span>Auditor Recetas</span>
+                <GoogleIcon className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Acceder</span>
               </button>
             )}
 
             <button
+              type="button"
               onClick={onOpenPreceptor}
-              className="px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs flex items-center gap-1.5"
-              title="Consultar Preceptor Clínico Farmacéutico"
+              className={`${
+                portadaMode ? 'hidden md:flex' : 'flex'
+              } px-2.5 py-1.5 sm:px-3 text-xs font-bold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs items-center gap-1.5 ${
+                portadaMode
+                  ? 'bg-[#0e9aa7] hover:bg-[#0b8591] text-white md:py-1'
+                  : 'text-slate-950 bg-teal-400 hover:bg-teal-300'
+              }`}
+              title="Consultar Preceptor Clínico Farmacéutico IA"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              <span className="hidden sm:inline">Preceptor</span>
+              <Sparkles className={`w-3.5 h-3.5 shrink-0 ${portadaMode ? 'text-white' : 'text-slate-950'}`} />
+              <span className="hidden sm:inline">Preceptor IA</span>
             </button>
+
+            {portadaMode && (
+              <button
+                type="button"
+                onClick={() => setIsPortadaMenuOpen(true)}
+                aria-expanded={isPortadaMenuOpen}
+                aria-controls="mobile-portada-menu-drawer"
+                aria-label="Abrir menú de navegación"
+                className="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-white text-xs font-semibold cursor-pointer"
+              >
+                <Menu className="w-4 h-4 text-teal-300 shrink-0" />
+                <span>Menú</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Mobile nav strip with smooth horizontal scroll and touch-friendly padding */}
-      <div className="md:hidden flex items-center border-t border-slate-100 py-1.5 px-2 bg-slate-50 text-[11px] font-medium overflow-x-auto gap-1 w-full max-w-full">
-        <button
-          onClick={() => setActiveTab('inicio')}
-          className={`py-1 px-2 rounded-md shrink-0 whitespace-nowrap ${activeTab === 'inicio' ? 'bg-teal-100 text-teal-800 font-semibold' : 'text-slate-600'}`}
+      {/* Mobile 7-item Horizontal Navigation Strip (< md) on secondary views */}
+      {!portadaMode && (
+        <nav
+          aria-label="Navegación móvil"
+          className="md:hidden flex items-center border-t border-slate-800 py-1.5 px-2 bg-[#0b1b32] text-xs font-medium overflow-x-auto gap-1 w-full max-w-full"
         >
-          Portada
-        </button>
-        <button
-          onClick={() => setActiveTab('casos')}
-          className={`py-1 px-2 rounded-md shrink-0 whitespace-nowrap ${activeTab === 'casos' ? 'bg-teal-100 text-teal-800 font-semibold' : 'text-slate-600'}`}
-        >
-          Casos
-        </button>
-        <button
-          onClick={() => setActiveTab('lecciones')}
-          className={`py-1 px-2 rounded-md shrink-0 whitespace-nowrap ${activeTab === 'lecciones' ? 'bg-teal-100 text-teal-800 font-semibold' : 'text-slate-600'}`}
-        >
-          Lecciones
-        </button>
-        <button
-          onClick={() => setActiveTab('estudiantes')}
-          className={`py-1 px-2 rounded-md shrink-0 whitespace-nowrap ${activeTab === 'estudiantes' ? 'bg-blue-100 text-blue-800 font-semibold' : 'text-slate-600'}`}
-        >
-          Estudiantes
-        </button>
-        <button
-          onClick={() => setActiveTab('evaluaciones')}
-          className={`py-1 px-2 rounded-md shrink-0 whitespace-nowrap ${activeTab === 'evaluaciones' ? 'bg-teal-100 text-teal-800 font-semibold' : 'text-slate-600'}`}
-        >
-          Evaluaciones
-        </button>
-        <button
-          onClick={() => setActiveTab('herramientas')}
-          className={`py-1 px-2 rounded-md shrink-0 whitespace-nowrap ${activeTab === 'herramientas' ? 'bg-teal-100 text-teal-800 font-semibold' : 'text-slate-600'}`}
-        >
-          Herramientas
-        </button>
-        <button
-          onClick={() => setActiveTab('encuesta')}
-          className={`py-1 px-2 rounded-md shrink-0 whitespace-nowrap flex items-center gap-1 ${activeTab === 'encuesta' ? 'bg-rose-100 text-rose-800 font-semibold' : 'text-slate-600'}`}
-          title="Encuesta y sugerencias"
-        >
-          <MessageSquareHeart className="w-3 h-3 text-rose-500" />
-          <span>Encuesta</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('perfil')}
-          className={`py-1 px-2 rounded-md shrink-0 whitespace-nowrap ${activeTab === 'perfil' ? 'bg-teal-100 text-teal-800 font-semibold' : 'text-slate-600'}`}
-        >
-          Mi Perfil
-        </button>
-        <button
-          onClick={() => setActiveTab('comunidad')}
-          className={`py-1 px-2 rounded-md shrink-0 whitespace-nowrap flex items-center gap-1 ${activeTab === 'comunidad' ? 'bg-teal-100 text-teal-800 font-semibold' : 'text-slate-600'}`}
-          title="Comunidad y Reels Educativos"
-        >
-          <Film className="w-3 h-3 text-teal-600" />
-          <span>Comunidad</span>
-        </button>
-        {isMasterAdmin && onOpenVisitsCounter && (
-          <button
-            onClick={onOpenVisitsCounter}
-            className="py-1 px-2 rounded-md shrink-0 whitespace-nowrap bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold flex items-center gap-1 border border-amber-300 cursor-pointer shadow-2xs"
-            title="Mostrador de Visitas (Fundador)"
-          >
-            <Eye className="w-3 h-3 text-amber-700 animate-pulse" />
-            <span>Visitas</span>
-          </button>
-        )}
-        {isMasterAdmin && onOpenInstallModal && (
-          <button
-            onClick={onOpenInstallModal}
-            className="py-1 px-2 rounded-md shrink-0 whitespace-nowrap bg-amber-50 hover:bg-amber-100 text-amber-950 font-bold flex items-center gap-1 border border-amber-300 cursor-pointer shadow-2xs"
-            title="Opciones WebAPK / PWA y plantilla Android (.zip)"
-          >
-            <Smartphone className="w-3 h-3 text-amber-700" />
-            <span>PWA</span>
-          </button>
-        )}
-      </div>
+          {TOP_NAV_ITEMS.map((item) => {
+            const active = isTopNavItemActive(item, activeTab);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.targetTab)}
+                aria-current={active ? 'page' : undefined}
+                className={`py-1 px-2.5 rounded-lg shrink-0 whitespace-nowrap transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-teal-500 text-slate-950 font-bold shadow-2xs'
+                    : 'text-slate-300 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+          {isMasterAdmin && onOpenInstallModal && (
+            <button
+              type="button"
+              onClick={onOpenInstallModal}
+              className="py-1 px-2.5 rounded-lg shrink-0 whitespace-nowrap bg-amber-500/20 text-amber-200 font-bold flex items-center gap-1 border border-amber-400/40 cursor-pointer"
+              title="Opciones WebAPK / PWA y plantilla Android (.zip)"
+            >
+              <Smartphone className="w-3 h-3 text-amber-300" />
+              <span>PWA</span>
+            </button>
+          )}
+        </nav>
+      )}
     </header>
+
+    {/* Full-Screen Mobile Portada Menu Overlay (celular-1.png — 2° teléfono) */}
+    {portadaMode && isPortadaMenuOpen && (
+      <div
+        id="mobile-portada-menu-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menú principal"
+        className="md:hidden fixed inset-0 z-50 bg-[#f9fbfc] text-[#08203e] flex flex-col justify-between overflow-y-auto overflow-x-hidden"
+      >
+        {/* Dark-Navy Top Bar */}
+        <div className="bg-[#081b33] text-white px-5 h-14 flex items-center justify-between shrink-0">
+          <span className="text-lg font-bold font-display tracking-tight">Menú</span>
+          <button
+            type="button"
+            onClick={() => setIsPortadaMenuOpen(false)}
+            aria-label="Cerrar menú"
+            className="p-2 -mr-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Menu Links & Legal / Utility Accesses */}
+        <div className="flex-1 px-5 py-4 flex flex-col justify-between gap-5">
+          <nav aria-label="Opciones del menú móvil">
+            <ul className="divide-y divide-slate-200/90">
+              {TOP_NAV_ITEMS.map((item) => {
+                const active = isTopNavItemActive(item, activeTab);
+                return (
+                  <li key={item.id} className={active ? 'border-b-0 pb-1.5' : ''}>
+                    <a
+                      href={item.hash}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setIsPortadaMenuOpen(false);
+                        setActiveTab(item.targetTab);
+                      }}
+                      aria-current={active ? 'page' : undefined}
+                      className={`w-full flex items-center justify-between px-4 py-3 text-base transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#d5eff4] text-[#08203e] font-bold rounded-xl'
+                          : 'text-[#0a2342] font-semibold hover:bg-[#eef9fb] rounded-lg'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronRight className={`w-4 h-4 ${active ? 'text-[#08203e]' : 'text-teal-600'}`} />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          {/* Legal, Privacy & AI Precautions Links */}
+          <div className="space-y-2 pt-3 border-t border-slate-200">
+            {onOpenDataProtection && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPortadaMenuOpen(false);
+                  onOpenDataProtection();
+                }}
+                className="w-full py-1.5 text-left text-xs font-medium text-[#1e3a5f] hover:text-teal-700 flex items-center gap-2 cursor-pointer"
+              >
+                <Lock className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                <span>Aviso legal y privacidad</span>
+              </button>
+            )}
+            {onOpenAIPrecautions && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPortadaMenuOpen(false);
+                  onOpenAIPrecautions();
+                }}
+                className="w-full py-1.5 text-left text-xs font-medium text-[#1e3a5f] hover:text-amber-700 flex items-center gap-2 cursor-pointer"
+              >
+                <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>Precauciones de uso de IA</span>
+              </button>
+            )}
+            {onOpenChileanStandards && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPortadaMenuOpen(false);
+                  onOpenChileanStandards();
+                }}
+                className="w-full py-1.5 text-left text-xs font-medium text-[#1e3a5f] hover:text-teal-700 flex items-center gap-2 cursor-pointer"
+              >
+                <Scale className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                <span>Fuentes oficiales (ISP / MINSAL)</span>
+              </button>
+            )}
+
+            {/* Utility Controls in Mobile Menu */}
+            <div className="pt-2 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPortadaMenuOpen(false);
+                  onOpenPreceptor();
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0e9aa7] text-white text-xs font-bold cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Preceptor IA</span>
+              </button>
+
+              {onOpenInstallModal && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsPortadaMenuOpen(false);
+                    onOpenInstallModal();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#08203e] text-xs font-semibold cursor-pointer"
+                >
+                  <Smartphone className="w-3.5 h-3.5 text-teal-700" />
+                  <span>PWA</span>
+                </button>
+              )}
+
+              {onShareWeb && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onShareWeb();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#08203e] text-xs font-semibold cursor-pointer"
+                >
+                  <Share2 className="w-3.5 h-3.5 text-teal-700" />
+                  <span>{copiedLink ? '¡Copiado!' : 'Compartir'}</span>
+                </button>
+              )}
+
+              {isMasterAdmin && onOpenVisitsCounter && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsPortadaMenuOpen(false);
+                    onOpenVisitsCounter();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-bold cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5 text-amber-700" />
+                  <span>Visitas</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Dark-Navy & Turquoise Wave matching celular-1.png */}
+        <svg
+          viewBox="0 0 360 56"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="w-full h-12 shrink-0 pointer-events-none block"
+        >
+          <path
+            d="M0,36 C95,12 200,50 360,18 L360,56 L0,56 Z"
+            fill="#14a8ba"
+          />
+          <path
+            d="M0,44 C115,24 225,54 360,26 L360,56 L0,56 Z"
+            fill="#081b33"
+          />
+        </svg>
+      </div>
+    )}
+    </>
   );
 };

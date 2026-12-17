@@ -41,14 +41,14 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({ onOpenModal }) => 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <span className="text-xs font-bold text-slate-900 truncate">
-            PharmaTech Pro Web & App
+            PharmaTech Pro
           </span>
-          <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-teal-100 text-teal-800 font-bold">
+          <span className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 font-bold whitespace-nowrap shrink-0">
             Web · PWA
           </span>
         </div>
         <p className="text-[11px] text-slate-500 truncate mt-0.5">
-          Funciona 100% en navegador web y en celular
+          Funciona 100% en navegador web y celular
         </p>
       </div>
 

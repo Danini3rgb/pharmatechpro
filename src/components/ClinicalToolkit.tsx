@@ -63,7 +63,7 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
   onOpenAIPrecautions,
   onOpenChileanStandards,
 }) => {
-  const [activeTab, setActiveTab] = useState<'fichas-isp' | 'calc' | 'vademecum' | 'glosario' | 'lasa' | 'normativa-chile'>('fichas-isp');
+  const [activeTab, setActiveTab] = useState<'calc' | 'vademecum' | 'glosario' | 'lasa' | 'normativa-chile' | 'fichas-isp'>('calc');
   const [normativaSubTab, setNormativaSubTab] = useState<'flashcards' | 'validador' | 'faq'>('flashcards');
   const [isLocalInteractionsOpen, setIsLocalInteractionsOpen] = useState(false);
   const [isLocalAuditorOpen, setIsLocalAuditorOpen] = useState(false);
@@ -306,96 +306,102 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
         </div>
 
         {/* Tab Controls */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-lg">
+        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 rounded-xl border border-slate-200">
           <button
-            onClick={() => setActiveTab('fichas-isp')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'fichas-isp'
-                ? 'bg-teal-700 text-white shadow-xs'
-                : 'text-teal-900 bg-teal-50/70 hover:bg-teal-100 border border-teal-200'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-teal-300" />
-            <span>Fichas Educativas (PDF)</span>
-          </button>
-          <button
+            type="button"
             onClick={() => setActiveTab('calc')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               activeTab === 'calc'
-                ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#0b1b32] text-teal-300 shadow-xs'
+                : 'text-slate-700 hover:bg-white'
             }`}
           >
             Calculadora Farmacéutica
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('vademecum')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               activeTab === 'vademecum'
-                ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#0b1b32] text-teal-300 shadow-xs'
+                : 'text-slate-700 hover:bg-white'
             }`}
           >
             Vademécum & Interacciones
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('lasa')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               activeTab === 'lasa'
-                ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#0b1b32] text-teal-300 shadow-xs'
+                : 'text-slate-700 hover:bg-white'
             }`}
           >
             Entrenador LASA
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('glosario')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'glosario'
-                ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#0b1b32] text-teal-300 shadow-xs'
+                : 'text-slate-700 hover:bg-white'
             }`}
           >
-            <BookMarked className="w-3.5 h-3.5 text-teal-700" />
+            <BookMarked className="w-3.5 h-3.5 text-teal-500" />
             <span>Glosario ISP / D.S. 466</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('normativa-chile')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'normativa-chile'
-                ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#0b1b32] text-teal-300 shadow-xs'
+                : 'text-slate-700 hover:bg-white'
             }`}
           >
-            <Scale className="w-3.5 h-3.5 text-teal-700" />
+            <Scale className="w-3.5 h-3.5 text-teal-500" />
             <span>D.S. 466 & Ley de Fármacos</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-teal-100 text-teal-800 font-bold">
-              Flashcards
-            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('fichas-isp')}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
+              activeTab === 'fichas-isp'
+                ? 'bg-[#0b1b32] text-teal-300 shadow-xs'
+                : 'text-slate-700 hover:bg-white'
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5 text-teal-600" />
+            <span>Fichas Educativas (PDF)</span>
           </button>
 
-          <div className="h-4 w-px bg-slate-300 mx-1 hidden sm:block"></div>
+          <div className="h-4 w-px bg-slate-300 mx-1 hidden sm:block" />
 
           <button
+            type="button"
             onClick={() => (onOpenInteractions ? onOpenInteractions() : setIsLocalInteractionsOpen(true))}
-            className="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 flex items-center gap-1.5 shadow-2xs"
+            className="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 flex items-center gap-1.5 shadow-2xs"
           >
             <Sparkles className="w-3.5 h-3.5 text-teal-600" />
             <span>IA Interacciones & PubChem</span>
           </button>
 
           <button
+            type="button"
             onClick={() => (onOpenPrescriptionAuditor ? onOpenPrescriptionAuditor() : setIsLocalAuditorOpen(true))}
-            className="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 flex items-center gap-1.5 shadow-2xs"
+            className="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer bg-[#0b1b32]/5 hover:bg-[#0b1b32]/10 text-[#0b1b32] border border-[#0b1b32]/20 flex items-center gap-1.5 shadow-2xs"
           >
-            <FileText className="w-3.5 h-3.5 text-blue-600" />
+            <FileText className="w-3.5 h-3.5 text-teal-700" />
             <span>IA Auditor Recetas D.S. 466</span>
           </button>
 
           {onOpenAIPrecautions && (
             <button
+              type="button"
               onClick={onOpenAIPrecautions}
-              className="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1.5 shadow-2xs"
+              className="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1.5 shadow-2xs"
               title="Aviso de Precaución Sanitaria y Responsabilidad Legal IA"
             >
               <ShieldAlert className="w-3.5 h-3.5 text-amber-700" />
@@ -405,8 +411,9 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
 
           {onOpenChileanStandards && (
             <button
+              type="button"
               onClick={onOpenChileanStandards}
-              className="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 flex items-center gap-1.5 shadow-2xs"
+              className="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 flex items-center gap-1.5 shadow-2xs"
               title="Compendio de Medidas y Fuentes Oficiales según Ley Chilena"
             >
               <Scale className="w-3.5 h-3.5 text-teal-700" />

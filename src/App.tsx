@@ -20,24 +20,20 @@ import { InstallBanner } from './components/InstallBanner';
 import { GoogleLoginModal } from './components/GoogleLoginModal';
 import { SubscriptionModal } from './components/SubscriptionModal';
 import { FounderVisitsCounterModal } from './components/FounderVisitsCounterModal';
+import { ISPDrugSheetsLibrary } from './components/ISPDrugSheetsLibrary';
 import { SocialCommunitySection } from './components/SocialCommunitySection';
-import { ShieldCheck, Share2 } from 'lucide-react';
+import { ShieldCheck, Share2, GraduationCap, BookOpen, Award, Scale, ShieldAlert, ArrowLeft } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SubscriptionProvider, useSubscription } from './context/SubscriptionContext';
 import { syncUserProfileToFirestore, saveEvaluationToFirestore } from './services/firebaseSync';
 import { recordVisit } from './services/visitTracker';
-import { getShareableAppUrl, getNamedAppUrl, getShareableTextWithTitle, APP_FULL_TITLE } from './utils/urlHelper';
-
-const VALID_TABS = ['inicio', 'casos', 'lecciones', 'estudiantes', 'evaluaciones', 'herramientas', 'encuesta', 'perfil', 'comunidad'] as const;
-type TabType = typeof VALID_TABS[number];
+import { getNamedAppUrl, getShareableTextWithTitle, APP_FULL_TITLE } from './utils/urlHelper';
+import { parseHashToTab, type TabType } from './types/navigation';
 
 const parseHashTab = (): TabType => {
   try {
     if (typeof window !== 'undefined') {
-      const hash = window.location.hash.replace('#', '').toLowerCase() as TabType;
-      if (VALID_TABS.includes(hash)) {
-        return hash;
-      }
+      return parseHashToTab(window.location.hash);
     }
   } catch {}
   return 'inicio';
@@ -60,8 +56,11 @@ function AppContent() {
   const setActiveTab = (tab: TabType) => {
     setActiveTabState(tab);
     try {
-      if (typeof window !== 'undefined' && window.location.hash.replace('#', '') !== tab) {
-        window.history.pushState(null, '', `#${tab}`);
+      if (typeof window !== 'undefined') {
+        if (window.location.hash.replace('#', '') !== tab) {
+          window.history.pushState(null, '', `#${tab}`);
+        }
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
     } catch (e) {
       console.warn(e);
@@ -81,15 +80,16 @@ function AppContent() {
   // Sync document.title dynamically with active section for desktop browser tabs
   useEffect(() => {
     const titles: Record<TabType, string> = {
-      inicio: 'Portada Principal — PharmaTech Pro Chile · ISP & D.S. 466',
-      casos: 'Simulador Clínico TENS — PharmaTech Pro Chile',
-      lecciones: 'Lecciones BPD Farmacia — PharmaTech Pro Chile',
-      estudiantes: 'Zona Estudiantes TENS (Gratuito) — PharmaTech Pro Chile',
-      evaluaciones: 'Evaluaciones Formativas (Simulacros) — PharmaTech Pro',
-      herramientas: 'Herramientas Clínicas & Glosario ISP — PharmaTech Pro',
-      encuesta: 'Encuesta y sugerencias de PharmaTech — Opinión y Mejora Continua',
-      perfil: 'Mi Perfil y Logros Internos — PharmaTech Pro',
-      comunidad: 'Comunidad Oficial, Redes Sociales y Reels TENS — PharmaTech Pro',
+      inicio: 'Inicio — PharmaTech Pro Chile · Formación Complementaria en Farmacia',
+      casos: 'Simuladores Clínicos TENS — PharmaTech Pro Chile',
+      lecciones: 'Academia · Lecciones BPD Farmacia — PharmaTech Pro Chile',
+      estudiantes: 'Academia · Zona Estudiantes TENS — PharmaTech Pro Chile',
+      evaluaciones: 'Academia · Evaluaciones Formativas — PharmaTech Pro',
+      biblioteca: 'Biblioteca · Fichas educativas de medicamentos — PharmaTech Pro',
+      herramientas: 'Herramientas Clínicas & Cálculos Farmacéuticos — PharmaTech Pro',
+      encuesta: 'Encuesta y Sugerencias — PharmaTech Pro',
+      perfil: 'Mi Perfil y Progreso — PharmaTech Pro',
+      comunidad: 'Comunidad Oficial y Cápsulas — PharmaTech Pro',
     };
     document.title = titles[activeTab] || 'PharmaTech Pro — Plataforma Web TENS Farmacia Chile';
   }, [activeTab]);
@@ -102,6 +102,7 @@ function AppContent() {
       lecciones: 'Lecciones & BPD',
       estudiantes: 'Zona Estudiantes TENS',
       evaluaciones: 'Evaluaciones & Test',
+      biblioteca: 'Biblioteca Fichas Educativas',
       herramientas: 'Herramientas Clínicas & ISP',
       encuesta: 'Encuesta y Sugerencias',
       perfil: 'Mi Perfil TENS',
@@ -110,7 +111,7 @@ function AppContent() {
     recordVisit(sectionNames[activeTab] || 'Portada Principal Web');
   }, [activeTab]);
 
-  // Desktop Web Keyboard Shortcuts: Esc to close modals, Alt+1 to Alt+8 to change sections
+  // Desktop Web Keyboard Shortcuts: Esc to close modals, Alt+1 to Alt+9 to change sections
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -121,6 +122,7 @@ function AppContent() {
         setIsChileanStandardsOpen(false);
         setIsInstallModalOpen(false);
         setIsVisitsCounterOpen(false);
+        setIsDataProtectionOpen(false);
         closeLoginModal();
         closeSubscriptionModal();
       }
@@ -128,13 +130,14 @@ function AppContent() {
         const num = Number(e.key);
         const tabMap: Record<number, TabType> = {
           1: 'inicio',
-          2: 'casos',
-          3: 'lecciones',
-          4: 'estudiantes',
-          5: 'evaluaciones',
-          6: 'herramientas',
-          7: 'encuesta',
-          8: 'perfil',
+          2: 'estudiantes',
+          3: 'biblioteca',
+          4: 'herramientas',
+          5: 'casos',
+          6: 'comunidad',
+          7: 'perfil',
+          8: 'lecciones',
+          9: 'evaluaciones',
         };
         if (tabMap[num]) {
           e.preventDefault();
@@ -342,15 +345,16 @@ function AppContent() {
     }
   };
 
+  const isAcademiaActive =
+    activeTab === 'estudiantes' || activeTab === 'lecciones' || activeTab === 'evaluaciones';
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 w-full max-w-full">
-      <div className="w-full bg-slate-100 border-b border-slate-200 py-1.5 px-4 text-center text-[11px] text-slate-600 font-medium">
-        PharmaTech es un proyecto gratuito y en constante mejora. Gracias por tu paciencia mientras formalizamos nuestra plataforma.
-      </div>
-      {/* Strict Header with Portada, 6 sections, Google Login, and direct legal modals */}
+      {/* Header Principal */}
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        portadaMode={activeTab === 'inicio'}
         onOpenPreceptor={() => setIsPreceptorOpen(true)}
         onOpenInteractions={() => setIsInteractionsOpen(true)}
         onOpenPrescriptionAuditor={() => setIsPrescriptionAuditorOpen(true)}
@@ -363,38 +367,91 @@ function AppContent() {
         onOpenDataProtection={() => setIsDataProtectionOpen(true)}
       />
 
-      {/* Desktop Web Quick Navigation & Shortcuts Strip (Hidden on print) */}
-      <div className="no-print bg-slate-100/70 border-b border-slate-200/80 py-1.5 px-4 text-[11px] text-slate-500 hidden sm:block w-full">
+      {/* Desktop Breadcrumb & Shortcut Strip (only on secondary views so portada matches computador-1.png) */}
+      {activeTab !== 'inicio' && (
+        <div className="no-print bg-slate-100/80 border-b border-slate-200/80 py-1.5 px-4 text-[11px] text-slate-600 hidden sm:block w-full">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 min-w-0">
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <span className="text-slate-400 shrink-0 hidden md:inline">Página Web:</span>
             <span className="font-mono text-teal-800 bg-white px-2 py-0.5 rounded border border-slate-200 font-semibold shrink-0">
               #{activeTab}
             </span>
             <span className="text-slate-300 shrink-0">|</span>
             <span className="text-slate-700 font-medium truncate">
-              {activeTab === 'inicio' && 'Portada Principal: Panorama General y Módulos de PharmaTech Pro'}
-              {activeTab === 'casos' && 'Simulador de Dispensación y Casos Clínicos TENS'}
-              {activeTab === 'lecciones' && 'Módulos BPD y Legislación Farmacéutica Chilena'}
-              {activeTab === 'estudiantes' && 'Zona Estudiantes TENS (100% Gratuito y Libre)'}
-              {activeTab === 'evaluaciones' && 'Simulacros y Evaluaciones Formativas'}
-              {activeTab === 'herramientas' && 'Glosario D.S. 466, Fichas Técnicas ISP y Cálculos'}
+              {activeTab === 'estudiantes' && 'Academia · Zona Estudiantes TENS (Asignaturas vigentes)'}
+              {activeTab === 'lecciones' && 'Academia · Lecciones BPD y Legislación Farmacéutica Chilena'}
+              {activeTab === 'evaluaciones' && 'Academia · Simulacros y Evaluaciones Formativas'}
+              {activeTab === 'biblioteca' && 'Biblioteca · Fichas educativas de medicamentos (ISP & PDF)'}
+              {activeTab === 'herramientas' && 'Herramientas Clínicas, Calculadora, Glosario y Normativa'}
+              {activeTab === 'casos' && 'Simuladores · Práctica educativa con datos ficticios'}
+              {activeTab === 'comunidad' && 'Comunidad Oficial, Cápsulas y Sugerencias'}
               {activeTab === 'encuesta' && 'Encuesta y sugerencias de PharmaTech'}
-              {activeTab === 'perfil' && 'Perfil de Estudio, Logros Internos y Sesión'}
-              {activeTab === 'comunidad' && 'Comunidad Oficial: Redes Sociales y Reels Educativos TENS'}
+              {activeTab === 'perfil' && 'Mi Perfil de Estudio, QR y Logros Internos'}
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5 text-slate-400 font-mono text-[10px] shrink-0">
-            <span className="hidden lg:inline">Atajos: <kbd className="bg-white px-1 py-0.5 rounded border border-slate-300 text-slate-600 font-sans">Alt+1..8</kbd></span>
-            <span className="lg:hidden"><kbd className="bg-white px-1 py-0.5 rounded border border-slate-300 text-slate-600 font-sans">Alt+1..8</kbd></span>
-            <span><kbd className="bg-white px-1 py-0.5 rounded border border-slate-300 text-slate-600 font-sans">Esc</kbd></span>
+          <div className="flex items-center gap-2 text-slate-500 font-mono text-[10px] shrink-0">
+            <span className="hidden lg:inline">
+              Atajos: <kbd className="bg-white px-1.5 py-0.5 rounded border border-slate-300 text-slate-700 font-sans">Alt+1..9</kbd>
+            </span>
+            <span>
+              <kbd className="bg-white px-1.5 py-0.5 rounded border border-slate-300 text-slate-700 font-sans">Esc</kbd>
+            </span>
           </div>
         </div>
-      </div>
+        </div>
+      )}
+
+      {/* Subnavegación unificada dentro de Academia: Asignaturas TENS, Lecciones BPD y Evaluaciones */}
+      {isAcademiaActive && (
+        <div className="no-print bg-[#0b1b32] border-b border-teal-900/60 text-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-teal-300 font-semibold hidden sm:inline">
+              Secciones de Academia
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setActiveTab('estudiantes')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'estudiantes'
+                    ? 'bg-teal-400 text-slate-950 font-bold shadow-2xs'
+                    : 'bg-white/10 text-slate-200 hover:bg-white/15'
+                }`}
+              >
+                <GraduationCap className="w-3.5 h-3.5 shrink-0" />
+                <span>Asignaturas TENS</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('lecciones')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'lecciones'
+                    ? 'bg-teal-400 text-slate-950 font-bold shadow-2xs'
+                    : 'bg-white/10 text-slate-200 hover:bg-white/15'
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <span>Lecciones BPD</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('evaluaciones')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'evaluaciones'
+                    ? 'bg-teal-400 text-slate-950 font-bold shadow-2xs'
+                    : 'bg-white/10 text-slate-200 hover:bg-white/15'
+                }`}
+              >
+                <Award className="w-3.5 h-3.5 shrink-0" />
+                <span>Evaluaciones</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <main className="flex-1">
-        {/* 1. Portada Principal para la Web */}
+        {/* 1. Portada Principal */}
         {activeTab === 'inicio' && (
           <MainWebCover
             onNavigateTab={setActiveTab}
@@ -409,7 +466,21 @@ function AppContent() {
           />
         )}
 
-        {/* 2. Sección: Simulador Clínico con su propia Portada de Sección */}
+        {/* 2. Biblioteca (#biblioteca): Fichas educativas de medicamentos */}
+        {activeTab === 'biblioteca' && (
+          <div>
+            <SectionHeroCover
+              section="biblioteca"
+              onOpenAIPrecautions={() => setIsAIPrecautionsOpen(true)}
+              onOpenChileanStandards={() => setIsChileanStandardsOpen(true)}
+            />
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+              <ISPDrugSheetsLibrary onAskPreceptor={(_drugName) => setIsPreceptorOpen(true)} />
+            </div>
+          </div>
+        )}
+
+        {/* 3. Simuladores (#casos) */}
         {activeTab === 'casos' && (
           <div>
             <SectionHeroCover
@@ -428,7 +499,7 @@ function AppContent() {
           </div>
         )}
 
-        {/* 3. Sección: Lecciones BPD con su propia Portada de Sección */}
+        {/* 4. Academia · Lecciones BPD (#lecciones) */}
         {activeTab === 'lecciones' && (
           <div>
             <SectionHeroCover
@@ -443,7 +514,7 @@ function AppContent() {
           </div>
         )}
 
-        {/* 4. Sección: Zona Estudiantes con su propia Portada de Sección */}
+        {/* 5. Academia · Zona Estudiantes (#estudiantes) */}
         {activeTab === 'estudiantes' && (
           <div>
             <SectionHeroCover
@@ -460,7 +531,7 @@ function AppContent() {
           </div>
         )}
 
-        {/* 5. Sección: Evaluaciones con su propia Portada de Sección */}
+        {/* 6. Academia · Evaluaciones (#evaluaciones) */}
         {activeTab === 'evaluaciones' && (
           <div>
             <SectionHeroCover
@@ -476,7 +547,7 @@ function AppContent() {
           </div>
         )}
 
-        {/* 6. Sección: Herramientas Clínicas con su propia Portada de Sección */}
+        {/* 7. Herramientas Clínicas (#herramientas) */}
         {activeTab === 'herramientas' && (
           <div>
             <SectionHeroCover
@@ -494,14 +565,27 @@ function AppContent() {
           </div>
         )}
 
-        {/* 7. Sección: Encuesta y Sugerencias de PharmaTech */}
+        {/* 8. Encuesta y Sugerencias (#encuesta) */}
         {activeTab === 'encuesta' && (
           <div>
+            <div className="bg-[#0b1b32] border-b border-teal-900/60 text-white">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('comunidad')}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-300 hover:text-teal-200 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Volver a Comunidad</span>
+                </button>
+                <span className="text-[11px] font-mono text-slate-300">Encuesta Anónima</span>
+              </div>
+            </div>
             <SurveySuggestionsSection />
           </div>
         )}
 
-        {/* 8. Sección: Mi Perfil con su propia Portada de Sección */}
+        {/* 9. Perfil (#perfil) */}
         {activeTab === 'perfil' && (
           <div>
             <SectionHeroCover
@@ -520,6 +604,7 @@ function AppContent() {
               onNavigateToCases={() => setActiveTab('casos')}
               onNavigateToLessons={() => setActiveTab('lecciones')}
               onNavigateToStudents={() => setActiveTab('estudiantes')}
+              onNavigateToTab={setActiveTab}
               onOpenInstallModal={() => setIsInstallModalOpen(true)}
               onOpenVisitsCounter={() => setIsVisitsCounterOpen(true)}
               onOpenDataProtection={() => setIsDataProtectionOpen(true)}
@@ -527,10 +612,13 @@ function AppContent() {
           </div>
         )}
 
-        {/* 9. Sección: Comunidad Oficial, Redes Sociales y Reels Educativos */}
+        {/* 10. Comunidad Oficial (#comunidad) */}
         {activeTab === 'comunidad' && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <SocialCommunitySection onOpenInstallModal={() => setIsInstallModalOpen(true)} />
+            <SocialCommunitySection
+              onOpenInstallModal={() => setIsInstallModalOpen(true)}
+              onNavigateToSurvey={() => setActiveTab('encuesta')}
+            />
           </div>
         )}
       </main>
@@ -589,8 +677,10 @@ function AppContent() {
         onClose={() => setIsInstallModalOpen(false)}
       />
 
-      {/* Non-intrusive Install Prompt Floating Banner */}
-      <InstallBanner onOpenModal={() => setIsInstallModalOpen(true)} />
+      {/* Non-intrusive Install Prompt Floating Banner (hidden on portada Inicio so mobile/desktop compositions stay clean) */}
+      {activeTab !== 'inicio' && (
+        <InstallBanner onOpenModal={() => setIsInstallModalOpen(true)} />
+      )}
 
       {/* Monthly Subscription & Billing Modal */}
       <SubscriptionModal
@@ -605,53 +695,67 @@ function AppContent() {
         onClose={() => setIsDataProtectionOpen(false)}
       />
 
-      {/* Editorial Clean Footer */}
-      <footer className="border-t border-slate-200 bg-white py-8 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <span className="font-semibold text-slate-800">PharmaTech Pro Chile</span>
-            <span className="hidden sm:inline" aria-hidden="true">·</span>
-            <span>Herramienta educativa y práctica interactiva en Farmacia (no reemplaza formación oficial ni al Q.F.)</span>
-          </div>
+      {/* Unified Navy & Turquoise Footer with Legal Notices & Courtesy Text (secondary views) */}
+      {activeTab !== 'inicio' && (
+        <footer className="border-t border-slate-800 bg-[#071324] py-8 text-xs text-slate-300">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="font-semibold text-white">
+                PharmaTech Pro Chile · Formación complementaria en Farmacia
+              </div>
+              <p className="text-[11px] text-slate-400">
+                No otorga títulos ni certificados. Tampoco habilita para ejercer. Proyecto educativo gratuito y en constante mejora.
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <span>D.S. N° 466</span>
-            <span aria-hidden="true">·</span>
-            <span>D.S. 404 / 405</span>
-            <span aria-hidden="true">·</span>
-            <span>Bioequivalencia ISP</span>
-            <span aria-hidden="true">·</span>
-            <button
-              onClick={() => setActiveTab('comunidad')}
-              className="inline-flex items-center gap-1 text-slate-600 hover:text-teal-700 font-medium transition-colors cursor-pointer"
-              title="Instagram, Facebook y Reels Educativos TENS"
-            >
-              <Share2 className="w-3.5 h-3.5 text-teal-600" />
-              <span>Comunidad & Reels</span>
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              onClick={() => setIsDataProtectionOpen(true)}
-              className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 font-semibold underline cursor-pointer"
-              title="Información sobre almacenamiento local, Firestore y privacidad"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Privacidad y manejo de datos</span>
-            </button>
-            {isMasterAdmin && (
-              <>
-                <span aria-hidden="true">·</span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <button
+                type="button"
+                onClick={() => setIsDataProtectionOpen(true)}
+                className="inline-flex items-center gap-1 text-teal-300 hover:text-teal-200 font-semibold underline underline-offset-4 cursor-pointer"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-teal-400" />
+                <span>Privacidad y datos</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsChileanStandardsOpen(true)}
+                className="inline-flex items-center gap-1 text-slate-200 hover:text-teal-300 font-medium underline underline-offset-4 cursor-pointer"
+              >
+                <Scale className="w-3.5 h-3.5 text-teal-400" />
+                <span>Fuentes oficiales</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsAIPrecautionsOpen(true)}
+                className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 font-medium underline underline-offset-4 cursor-pointer"
+              >
+                <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+                <span>Precauciones IA</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('comunidad')}
+                className="inline-flex items-center gap-1 text-slate-200 hover:text-teal-300 font-medium transition-colors cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5 text-teal-400" />
+                <span>Comunidad</span>
+              </button>
+              {isMasterAdmin && (
                 <button
+                  type="button"
                   onClick={() => setIsInstallModalOpen(true)}
-                  className="text-amber-700 hover:text-amber-900 font-bold underline cursor-pointer"
+                  className="text-amber-300 hover:text-amber-200 font-bold underline cursor-pointer"
                 >
                   App Móvil / PWA (Fundador)
                 </button>
-              </>
-            )}
+              )}
+            </div>
           </div>
         </div>
-      </footer>
+        </footer>
+      )}
     </div>
   );
 }

@@ -308,12 +308,12 @@ export const AssessmentsHub: React.FC<AssessmentsHubProps> = ({
         >
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <div className="flex items-center gap-2">
-              <div className={`p-1.5 rounded-lg ${examType === 'legal' ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+              <div className={`p-1.5 rounded-lg ${examType === 'legal' ? 'bg-[#0b1b32] text-teal-300' : 'bg-slate-100 text-slate-600'}`}>
                 <Scale className="w-4 h-4" />
               </div>
               <span className="text-xs font-bold text-slate-900">Legislación ISP</span>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 font-mono">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0b1b32]/10 text-[#0b1b32] font-mono">
               15 Preguntas
             </span>
           </div>

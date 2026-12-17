@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+:root {
+  --pt-navy-950: #071324;
+  --pt-navy-900: #0b1b32;
+  --pt-navy-800: #132847;
+  --pt-turquoise-400: #2dd4bf;
+  --pt-turquoise-500: #14b8a6;
+  --pt-turquoise-600: #0d9488;
+  --pt-turquoise-700: #0f766e;
+  --pt-surface: #f8fafc;
+}
+
 @layer base {
   *, ::before, ::after {
     box-sizing: border-box;
@@ -8,12 +19,16 @@
     scroll-behavior: smooth;
     width: 100%;
     max-width: 100%;
+    overflow-x: clip;
   }
   body {
     width: 100%;
     max-width: 100%;
+    overflow-x: clip;
     margin: 0;
     padding: 0;
+    background-color: var(--pt-surface);
+    color: #0f172a;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -30,7 +45,20 @@
     font-family: 'IBM Plex Mono', monospace;
     font-variant-numeric: tabular-nums;
   }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #14b8a6;
+    outline-offset: 2px;
+  }
 }
+
+.bg-navy-hero {
+  background: linear-gradient(135deg, #071324 0%, #0d223d 55%, #0a3340 100%);
+}
+
 
 /* Print Optimization for Web Users (Fichas ISP, Credenciales, Certificados) */
 @media print {

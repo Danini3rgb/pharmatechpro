@@ -15,6 +15,7 @@ import {
   Building2,
   BookOpen,
   Info,
+  ExternalLink,
 } from 'lucide-react';
 import { generateDrugSheetPDF, printDrugSheetOfficial } from '../utils/ispDrugPdfGenerator';
 
@@ -106,7 +107,7 @@ Nota: Verificar registros sanitarios, marcas, condición de venta, cobertura GES
         aria-modal="true"
       >
         {/* Header Bar */}
-        <div className="bg-linear-to-r from-slate-900 via-teal-950 to-slate-900 px-6 py-4 sm:py-5 text-white flex items-start justify-between border-b border-teal-800/40">
+        <div className="bg-navy-hero px-6 py-4 sm:py-5 text-white flex items-start justify-between border-b border-teal-800/50">
           <div className="space-y-1.5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-400/40">
@@ -192,8 +193,17 @@ Nota: Verificar registros sanitarios, marcas, condición de venta, cobertura GES
           <div className="flex flex-wrap items-center gap-2 text-slate-600">
             <span className="font-medium text-slate-800">Trazabilidad Regulatoria:</span>
             <span className="italic">
-              {reg.isVerified ? `${reg.sourceLabel} · ${reg.verifiedAt}` : 'Por verificar (consultar ISP / MINSAL / BCN)'}
+              {reg.isVerified ? `${reg.sourceLabel} · ${reg.verifiedAt}` : 'Por verificar'}
             </span>
+            <a
+              href="https://www.ispch.cl"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-teal-800 hover:text-teal-950 underline"
+            >
+              <span>ISP Chile (ispch.cl)</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
 
           {sheet.storageConditions.isColdChain && (

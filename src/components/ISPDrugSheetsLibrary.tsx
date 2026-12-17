@@ -19,6 +19,7 @@ import {
   FileDown,
   Printer,
   PauseCircle,
+  ExternalLink,
 } from 'lucide-react';
 import { generateDrugSheetPDF, printDrugSheetOfficial } from '../utils/ispDrugPdfGenerator';
 import { useSubscription } from '../context/SubscriptionContext';
@@ -155,37 +156,41 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
   return (
     <div className="space-y-8 animate-fade-in">
       {/* Editorial Header */}
-      <div className="bg-linear-to-r from-slate-900 via-teal-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl border border-teal-900/50 relative overflow-hidden">
+      <div className="bg-navy-hero rounded-2xl p-6 sm:p-8 text-white shadow-xl border border-teal-800/50 relative overflow-hidden">
         <div className="relative z-10 max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/40">
-            <Info className="w-4 h-4 text-amber-300" />
+            <Info className="w-4 h-4 text-amber-300 shrink-0" />
             <span>Material educativo independiente · No oficial</span>
           </div>
 
           <h2 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-white">
-            Fichas Técnicas Educativas de Medicamentos
+            Fichas educativas de medicamentos
           </h2>
 
           <p className="text-sm text-slate-300 leading-relaxed">
-            Catálogo docente de referencia para formación TENS en farmacia. No constituye un catálogo oficial ni exhaustivo del ISP:
+            Catálogo docente de referencia para formación en farmacia. No constituye un catálogo oficial ni exhaustivo del ISP:
             los registros sanitarios, marcas comerciales, condiciones de venta, cobertura GES y bioequivalencia se presentan con fines formativos
-            y requieren verificación por producto en las fuentes oficiales vigentes (ISP, MINSAL y BCN).
+            y requieren verificación por producto en fuentes oficiales vigentes.
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center gap-2 sm:gap-4 text-xs font-mono text-teal-200">
+          <div className="pt-2 flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs font-mono text-teal-200">
             <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-teal-400" /> {allSheets.length} Fichas Educativas Referenciales
+              <CheckCircle2 className="w-3.5 h-3.5 text-teal-400 shrink-0" /> {allSheets.length} Fichas Educativas
             </span>
             <span>·</span>
-            <span>Reglamento de Farmacias (D.S. 466)</span>
-            <span>·</span>
-            <span>Controlados (D.S. 404 / D.S. 405)</span>
-            <span>·</span>
-            <span>Cadena de Frío (NT 147)</span>
+            <span>D.S. 466 · D.S. 404/405 · NT 147</span>
+            <a
+              href="https://www.ispch.cl"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-sans font-bold text-xs transition-colors"
+            >
+              <span>Fuente Oficial: ISP Chile (ispch.cl)</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+            </a>
           </div>
         </div>
 
-        {/* Decorative background element */}
         <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 w-80 h-80 rounded-full bg-teal-500/10 blur-3xl pointer-events-none" />
       </div>
 
@@ -260,7 +265,17 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
         <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-950 text-xs flex items-start gap-2">
           <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <span>
-            Puedes explorar las {allSheets.length} fichas educativas del catálogo inferior y validar cualquier dato regulatorio o de bioequivalencia directamente en el portal oficial del ISP (<strong>ispch.cl</strong>).
+            Puedes explorar las {allSheets.length} fichas educativas del catálogo inferior y validar cualquier dato regulatorio o de bioequivalencia directamente en el portal oficial del{' '}
+            <a
+              href="https://www.ispch.cl"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold underline text-teal-900 hover:text-teal-700 inline-flex items-center gap-1"
+            >
+              <span>Instituto de Salud Pública (ispch.cl)</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            .
           </span>
         </div>
 
@@ -415,7 +430,7 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
       </div>
 
       {/* Quick PDF Export Banner */}
-      <div className="bg-linear-to-r from-teal-900 via-teal-950 to-slate-900 rounded-2xl p-4 sm:p-5 text-white shadow-sm border border-teal-800/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-navy-hero rounded-2xl p-4 sm:p-5 text-white shadow-sm border border-teal-800/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center text-teal-300 shrink-0 shadow-inner">
             <FileDown className="w-6 h-6" />

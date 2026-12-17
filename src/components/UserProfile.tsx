@@ -61,6 +61,9 @@ import { MedalDetailModal } from './profile/MedalDetailModal';
 import { MedalMedallionBadge } from './profile/MedalMedallionBadge';
 import { SuggestionsSurveyModal } from './SuggestionsSurveyModal';
 import { WeeklyPerformanceSummary } from './WeeklyPerformanceSummary';
+import { QRCodeViewer } from './QRCodeViewer';
+import { getBrowserStudyResumeTarget } from '../services/studyResumeHelper';
+import type { TabType } from '../types/navigation';
 import { useSubscription, MASTER_ADMIN_EMAIL } from '../context/SubscriptionContext';
 import {
   TrafficStats,
@@ -78,6 +81,7 @@ interface UserProfileProps {
   onNavigateToCases: () => void;
   onNavigateToLessons: () => void;
   onNavigateToStudents?: () => void;
+  onNavigateToTab?: (tab: TabType) => void;
   onOpenInstallModal?: () => void;
   onOpenVisitsCounter?: () => void;
   onOpenDataProtection?: () => void;
@@ -93,6 +97,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
   onNavigateToCases,
   onNavigateToLessons,
   onNavigateToStudents,
+  onNavigateToTab,
   onOpenInstallModal,
   onOpenVisitsCounter,
   onOpenDataProtection,
@@ -336,11 +341,29 @@ export const UserProfile: React.FC<UserProfileProps> = ({
     }
   };
 
+  const studyResumeTarget = getBrowserStudyResumeTarget(
+    completedCases,
+    completedLessons,
+    completedStudentLessons
+  );
+
+  const handleResumeStudy = () => {
+    if (!studyResumeTarget) return;
+    if (onNavigateToTab) {
+      onNavigateToTab(studyResumeTarget.tab);
+      return;
+    }
+    if (studyResumeTarget.tab === 'casos') onNavigateToCases();
+    else if (studyResumeTarget.tab === 'lecciones') onNavigateToLessons();
+    else if (studyResumeTarget.tab === 'estudiantes' && onNavigateToStudents) onNavigateToStudents();
+  };
+
   const handleResetStats = () => {
     if (window.confirm('¿Deseas reiniciar tus estadísticas de estudio y progreso local?')) {
       localStorage.removeItem('pharmatech_completed_cases');
       localStorage.removeItem('pharmatech_completed_lessons');
       localStorage.removeItem('pharmatech_study_minutes');
+      localStorage.removeItem('pharmatech_last_study_checkpoint');
       window.location.reload();
     }
   };
@@ -561,9 +584,34 @@ export const UserProfile: React.FC<UserProfileProps> = ({
           <span aria-hidden="true">·</span>
           <span>Uso formativo complementario</span>
           <span aria-hidden="true">·</span>
-          <span>No constituye credencial ni habilitación oficial</span>
+          <span>No otorga títulos ni certificados. Tampoco habilita para ejercer.</span>
         </div>
       </div>
+
+      {/* Continuar estudiando (solo si existe progreso o punto válido de estudio previo) */}
+      {studyResumeTarget && (
+        <div className="p-5 rounded-2xl bg-navy-hero text-white border border-teal-800/60 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-teal-300 font-semibold block">
+              {studyResumeTarget.sectionLabel}
+            </span>
+            <h3 className="text-base sm:text-lg font-bold font-display text-white">
+              Retoma donde lo dejaste
+            </h3>
+            <p className="text-xs text-slate-300">
+              {studyResumeTarget.detailText}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleResumeStudy}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs sm:text-sm font-bold transition-colors cursor-pointer shrink-0 shadow-xs"
+          >
+            <span>{studyResumeTarget.buttonLabel}</span>
+            <ChevronRight className="w-4 h-4 shrink-0" />
+          </button>
+        </div>
+      )}
 
       {/* 4 Essential Quantitative KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -826,35 +874,60 @@ export const UserProfile: React.FC<UserProfileProps> = ({
         </div>
       )}
 
-      {/* Student Academic Progress Strip */}
+      {/* Student Academic Progress Strip + QR Code Profile Sharing */}
       <SuggestionsSurveyModal isOpen={isSuggestionsOpen} onClose={() => setIsSuggestionsOpen(false)} />
-      <div className="p-4 rounded-xl bg-gradient-to-r from-blue-900 to-indigo-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+      <div className="p-5 rounded-2xl bg-navy-hero text-white border border-teal-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-blue-500/30 border border-blue-400/40 flex items-center justify-center text-blue-200 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center text-teal-300 shrink-0">
             <GraduationCap className="w-6 h-6" />
           </div>
           <div>
             <h4 className="text-sm font-bold font-display text-white">
               Trayectoria de Estudio y Simulacro de Examen de Grado
             </h4>
-            <p className="text-xs text-blue-200">
+            <p className="text-xs text-slate-300">
               {studentExamScore > 0
-                ? `Simulacro de Examen de Grado rendido con Nota ${studentExamScore.toFixed(1)} ${studentExamScore >= 4.0 ? '(Simulacro aprobado)' : '(Simulacro por reforzar)'}`
-                : 'Módulos de estudio, farmacocinética LADME y simulacro de examen de grado disponibles.'}
+                ? `Simulacro rendido con Nota ${studentExamScore.toFixed(1)} ${studentExamScore >= 4.0 ? '(Simulacro aprobado)' : '(Simulacro por reforzar)'}`
+                : 'Módulos de estudio, farmacocinética LADME y simulacro formativo disponibles.'}
               {' · '}
-              {completedStudentLessons.length} lecciones estudiantiles completadas
+              {completedStudentLessons.length} asignaturas completadas
             </p>
           </div>
         </div>
 
         {onNavigateToStudents && (
           <button
+            type="button"
             onClick={onNavigateToStudents}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shrink-0 cursor-pointer transition-colors shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs font-bold shrink-0 cursor-pointer transition-colors shadow-xs"
           >
-            Ir a Zona Estudiantes <ChevronRight className="w-3.5 h-3.5" />
+            <span>Explorar Academia</span>
+            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         )}
+      </div>
+
+      {/* Código QR para Compartir Perfil / Plataforma */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-6 space-y-3">
+            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-teal-700 block">
+              Enlace y Código QR
+            </span>
+            <h3 className="text-lg font-bold text-[#0b1b32] font-display">
+              Compartir enlace de PharmaTech Pro desde tu Perfil
+            </h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Escanea o descarga este código QR para abrir la plataforma de estudio en otro dispositivo o compartirla con compañeros.
+            </p>
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+              <strong>Alcance formativo:</strong> Los logros, vitrinas y este código QR son internos para seguimiento personal de estudio. No verifican identidad ni otorgan certificados, títulos o habilitación profesional.
+            </div>
+          </div>
+          <div className="lg:col-span-6">
+            <QRCodeViewer className="max-w-md mx-auto" showModes={isMasterAdmin} />
+          </div>
+        </div>
       </div>
 
       {/* Resumen de Rendimiento Semanal con Recharts */}
@@ -1059,7 +1132,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             </div>
 
             {/* Professional Rank & Progress Banner */}
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-950 via-teal-950 to-slate-900 text-white shadow-sm mb-5 border border-teal-900/60 relative overflow-hidden">
+            <div className="p-4 rounded-2xl bg-navy-hero text-white shadow-sm mb-5 border border-teal-800/60 relative overflow-hidden">
               <div className="relative z-10 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
