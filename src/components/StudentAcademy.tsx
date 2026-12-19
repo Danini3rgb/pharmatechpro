@@ -41,6 +41,7 @@ import { AcademicReinforcementPanel } from './trophies/AcademicReinforcementPane
 import type { ReviewDestinationId } from '../services/trophyShowcaseClient';
 import { saveStudyCheckpoint } from '../services/studyResumeHelper';
 import { CurriculumStudy } from './CurriculumStudy';
+import { AdvancedStudyModules } from './AdvancedStudyModules';
 import { STUDY_COURSES } from '../data/curriculum';
 
 interface StudentAcademyProps {
@@ -49,33 +50,6 @@ interface StudentAcademyProps {
   onRecordStudentExamScore: (grade: number) => void;
   onOpenInstallModal?: () => void;
 }
-
-const FUTURE_ROADMAP_MODULES = [
-  {
-    code: 'ONC-402',
-    title: 'Farmacoterapia Oncológica & Manejo de Residuos Citotóxicos',
-    subject: 'Farmacología / Bioseguridad',
-    status: 'Fase Futura de Desarrollo',
-    semester: '4to Semestre',
-    desc: 'Protocolos de bioseguridad en cabinas de flujo laminar vertical, equipos de infusión de citostáticos y manejo de derrames según D.S. 6.',
-  },
-  {
-    code: 'FTE-301',
-    title: 'Central de Mezclas Intravenosas & Nutrición Parenteral',
-    subject: 'Farmacotecnia Asistencial',
-    status: 'Fase Futura de Desarrollo',
-    semester: '3er Semestre',
-    desc: 'Cálculo de osmolaridad central vs periférica, compatibilidad de sales de calcio y fosfato, y técnicas asépticas hospitalarias.',
-  },
-  {
-    code: 'HOS-403',
-    title: 'Gases Medicinales, Oxigenoterapia & Seguridad en Pabellón',
-    subject: 'Seguridad / Hospitalaria',
-    status: 'Fase Futura de Desarrollo',
-    semester: '4to Semestre',
-    desc: 'Código de colores de cilindros (NCh 1025), almacenamiento seguro de oxígeno médico, óxido nitroso y central de vacío clínico.',
-  },
-];
 
 export const StudentAcademy: React.FC<StudentAcademyProps> = ({
   completedStudentLessons,
@@ -384,6 +358,7 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
 
       <div hidden={activeSubTab !== 'ruta'}>
         <CurriculumStudy />
+        <AdvancedStudyModules />
       </div>
 
       {/* SUB-TAB 1: LECCIONES CRUCIALES */}
@@ -476,36 +451,7 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
               })}
             </div>
 
-            {/* Módulos en Desarrollo / Fases Futuras */}
-            <div className="pt-3 border-t border-slate-200 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 font-mono">
-                  Módulos en Desarrollo (Fases Futuras)
-                </span>
-                <span className="text-[9px] font-mono font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.2 rounded">
-                  Próximamente
-                </span>
-              </div>
-              <div className="space-y-2">
-                {FUTURE_ROADMAP_MODULES.map((fMod) => (
-                  <div
-                    key={fMod.code}
-                    className="p-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 text-slate-600 space-y-1"
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-slate-200 text-slate-700">
-                        {fMod.code}
-                      </span>
-                      <span className="text-[9px] font-mono text-amber-700 font-semibold">
-                        {fMod.status}
-                      </span>
-                    </div>
-                    <h5 className="text-[11px] font-bold text-slate-800">{fMod.title}</h5>
-                    <p className="text-[10px] text-slate-500 leading-snug">{fMod.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <button type="button" onClick={() => { setActiveSubTab('ruta'); requestAnimationFrame(() => document.getElementById('modulos-avanzados')?.scrollIntoView({block:'start'})); }} className="w-full rounded-xl border border-teal-300 bg-teal-50 p-3 text-left text-sm font-semibold text-teal-900">Ver los tres módulos de estudio avanzado</button>
 
             {/* Achievement encouragement */}
             <div className="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 space-y-1.5">
