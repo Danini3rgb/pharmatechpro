@@ -5,36 +5,43 @@ export const ASSESSMENT_CASES: Record<string, [string, string, string, string, s
     ['Un amortiguador recibe una cantidad de ácido que supera su capacidad. ¿Qué ocurre?', 'El pH puede cambiar considerablemente', 'El pH permanece fijo siempre', 'Desaparece todo el soluto', 'La capacidad de amortiguación es limitada.'],
   ],
   matematica: [
-    ['Una preparación ficticia contiene 3 g en 150 g. ¿Qué porcentaje m/m representa?', '2 %', '20 %', '0,2 %', '3/150 × 100 = 2 %.'],
-    ['Dos grupos tienen igual media. Uno presenta valores muy dispersos. ¿Qué comparación falta?', 'Una medida de dispersión', 'Solo el número de la página', 'La unidad de masa siempre', 'La media no describe la variabilidad.'],
+    ['Hay 8 frascos de 15 mL de un colorante a 5 mg/mL. ¿Qué masa de colorante hay en total?', '0,6 g', '6 g', '0,075 g', 'Ocho frascos suman 120 mL. Por 5 mg/mL se obtienen 600 mg, equivalentes a 0,6 g.'],
+    ['Las esperas fueron 12, 3, 4, 5 y 36 minutos. ¿Qué mediana y rango corresponden?', '5 y 33 minutos', '12 y 33 minutos', '4 y 24 minutos', 'Ordena 3, 4, 5, 12, 36. El centro es 5 y los extremos distan 33 minutos. La media de 12 responde a otra pregunta.'],
   ],
   anatomia: [
-    ['Una señal viaja desde ventrículo derecho hacia pulmones. ¿Qué circuito describe?', 'Pulmonar', 'Sistémico arterial', 'Digestivo', 'El circuito pulmonar conecta corazón y pulmones.'],
-    ['Una hormona aumenta y reduce la señal que estimula su liberación. ¿Qué mecanismo ilustra?', 'Retroalimentación negativa', 'Retroalimentación positiva', 'Ausencia de regulación', 'La respuesta reduce el estímulo inicial.'],
+    ['Al subir la temperatura interna aumenta la sudoración. ¿Qué estructura ejecuta la secreción en este circuito?', 'Glándula sudorípara', 'Receptor térmico cutáneo', 'Centro integrador del hipotálamo', 'La glándula es el efector. El receptor detecta cambios y el hipotálamo coordina respuestas.'],
+    ['Hay flujo sanguíneo en los capilares de una región pulmonar y poca entrada de aire en sus alvéolos. ¿Qué proceso está directamente reducido según los datos?', 'Ventilación regional', 'Retorno venoso sistémico', 'Perfusión de todos los pulmones', 'La entrada de aire describe ventilación. El caso solo informa del flujo capilar en esa región.'],
   ],
   fisiopatologia: [
     ['Un síntoma aparece en varias enfermedades. ¿Qué conclusión permite por sí solo?', 'Requiere evaluación de contexto', 'Confirma una causa única', 'Define una pauta', 'Los síntomas aislados tienen especificidad limitada.'],
     ['Un alvéolo recibe aire y muy poca sangre. ¿Qué proceso limita el intercambio?', 'Perfusión insuficiente', 'Falta de ventilación exclusivamente', 'Secreción renal', 'El intercambio depende de ventilación y perfusión.'],
   ],
   salud: [
-    ['Un hospital envía indicaciones al centro de atención primaria. ¿Qué facilita?', 'Continuidad mediante contrarreferencia', 'Eliminación del seguimiento', 'Acreditación automática', 'La contrarreferencia comunica información al nivel que continúa la atención.'],
-    ['Una garantía GES se consulta para un caso. ¿Qué se verifica?', 'Condiciones y normativa oficial vigentes', 'Solo un listado antiguo', 'La marca del medicamento', 'La garantía depende de condiciones definidas.'],
+    ["Una persona presenta una solicitud de especialidad sin fecha de atención y quiere saber cuándo acudir. ¿Qué falta verificar?","La programación de la cita","El día de emisión de la solicitud como fecha de atención","El precio del producto","La solicitud y la hora asignada corresponden a pasos diferentes del recorrido."],
+    ["Una ficha GES fija un tiempo máximo para una prestación. ¿Qué garantía se está consultando?","Oportunidad","Calidad","Protección financiera","La oportunidad se refiere al plazo definido para una prestación a partir de un evento específico."],
+    ["En una fila se pregunta si un vecino pasó a retirar un producto. ¿Qué corresponde hacer?","Explicar el canal formal sin confirmar datos de terceros","Decir solo si vino","Confirmar el horario de su visita","Incluso un sí o un no puede revelar asistencia. Primero se comprueba la autorización y su alcance."],
   ],
   comunicacion: [
-    ['El receptor repite una concentración distinta a la comunicada. ¿Qué corresponde?', 'Aclarar y confirmar el dato', 'Dar el mensaje por entendido', 'Omitir la unidad', 'La confirmación permite detectar discrepancias.'],
-    ['Un equipo discrepa sobre un registro. ¿Qué facilita resolverlo?', 'Separar hechos de hipótesis', 'Atribuir culpa sin evidencia', 'Eliminar el registro', 'La evidencia compartida permite revisar las versiones.'],
+    ["Una usuaria dice «ya está listo». ¿Qué pregunta aclara su necesidad sin anticipar la respuesta?","¿Qué trámite espera completar hoy?","¿Entonces ya tiene su hora?","¿Viene a retirar lo mismo de ayer?","La pregunta abierta evita atribuir a la frase un significado que todavía se desconoce."],
+    ["Un colega devuelve «quince unidades» tras escuchar «quince cajas». ¿Cómo cierras el circuito?","Corriges la unidad y compruebas la nueva lectura","Confirmas porque el número coincide","Cambias el registro a unidades sin revisar","El número y su unidad forman un dato inseparable. La corrección se comprueba con otra lectura."],
+    ["Un traspaso indica «revisar mañana» sin más datos. ¿Qué acuerdo falta?","Tarea concreta, responsable y momento de revisión","Un promedio estimado de los dos recuentos","La opinión del turno sobre el proveedor","Asignar quién hará qué y cuándo facilita comprobar que la tarea se completó."],
   ],
   ingles: [
-    ['¿Qué significa keep refrigerated?', 'Mantener refrigerado', 'Congelar siempre', 'Desechar inmediatamente', 'Refrigerated indica conservación refrigerada.'],
-    ['¿Qué significa the batch number is missing?', 'Falta el número de lote', 'El producto está vencido', 'La dosis es incorrecta', 'Batch number identifica el lote.'],
+    ["En la caja «Each bottle contains 30 mL · LOT 003X», ¿qué pondrías en la columna de lote?","003X como texto","30 mL","3X sin ceros iniciales","El lote identifica una partida. Los ceros iniciales forman parte del código."],
+    ["«Do not discard the carton until the check is complete». ¿Cuándo termina la restricción expresada?","Al terminar el control","Al abrir el envase","Al recibir la caja","Until marca el límite temporal de la prohibición de desechar."],
+    ["Un registro dice «D 4 mg delayed-release capsules». ¿Qué característica debe conservar la traducción?","Liberación diferida","Liberación inmediata","Ausencia de recubrimiento","Delayed-release aporta información sobre el inicio de la liberación."],
+    ["Oyes «sixteen packs» por un teléfono con interferencia. ¿Qué frase comprueba número y unidad?","Sixteen packs, one six, correct?","Six zero, right?","Sixteen bottles, right?","La primera opción repite 16 y conserva packs. Las otras cambian la cifra o la unidad."],
   ],
   etica: [
-    ['Un tercero solicita información clínica sin autorización. ¿Qué corresponde?', 'Verificar autorización antes de compartir', 'Compartir si conoce el nombre', 'Publicar el registro', 'La confidencialidad limita la divulgación.'],
-    ['Una comisión personal influye en una compra. ¿Qué riesgo se reconoce?', 'Conflicto de interés', 'Calidad garantizada', 'Equivalencia terapéutica', 'El interés personal puede interferir con el juicio.'],
+    ["Un profesor necesita enseñar a ordenar atenciones por hora. ¿Qué material permite hacerlo con menor exposición?","Una agenda simulada creada para la actividad","Una agenda real con los nombres en iniciales","Una captura real enviada a un chat cerrado","La secuencia horaria puede enseñarse con datos inventados. Las otras opciones mantienen información de personas reales."],
+    ["Una empresa ofrece puntos al local que más venda de su línea. ¿Qué hecho amerita revisión antes de participar?","El beneficio depende de favorecer sus ventas","El premio tiene un nombre comercial","La propuesta está en formato digital","Vincular una ventaja a privilegiar productos puede sesgar decisiones aunque se premie al grupo."],
+    ["Una persona autorizada para retirar un documento de mayo recibe un archivo anual antes de salir del establecimiento. ¿Qué discrepancia existe?","El contenido excede el alcance comprobado","La fecha anual da mayor validez","La identidad debe ser siempre falsa","El documento preparado no coincide con el período incluido en la solicitud. Corresponde activar la revisión prevista."],
+    ["Se necesitan 950 unidades en paquetes indivisibles de 200. ¿Qué cantidad se debe cotizar para cubrirlas?","Cinco paquetes","Cuatro paquetes","4,75 paquetes físicos","Cuatro aportan 800. Con cinco se cubre la necesidad y quedan 50 unidades."],
   ],
   tic: [
-    ['Una planilla suma 20 entradas y resta 7 salidas desde saldo 30. ¿Saldo?', '43', '57', '37', '30 + 20 - 7 = 43.'],
-    ['Un archivo incluye datos sensibles y llega al destinatario equivocado. ¿Qué procede?', 'Activar el canal institucional de incidentes', 'Difundirlo para preguntar', 'Borrar el historial de cambios', 'El incidente debe comunicarse por el canal autorizado.'],
+    ["Una guía incluye dos partidas del mismo artículo. ¿Qué diseño permite rastrear ambas sin perder el documento común?","Una fila por partida con referencia a la guía","Una fila con el promedio de los lotes","Dos filas sin referencia al documento","La partida permanece identificable y la referencia conserva el vínculo con la recepción."],
+    ["Un saldo inicial de 16 recibe 8 cajas y registra una salida de 5. Si se cuentan 20, ¿cuál es la diferencia físico menos registro?","+1","−1","+4","El cálculo da 19 y la diferencia es 20 menos 19."],
+    ["El sistema vuelve a abrir tras una interrupción. ¿Qué dato ayuda a verificar la integridad del inventario?","La última operación validada y los movimientos pendientes","El color de la pantalla inicial","La cantidad de accesos directos","La comparación permite comprobar que no se perdieron ni duplicaron movimientos."],
   ],
   calidad: [
     ['Hay 5 incidentes en 250 entregas. ¿Qué tasa representan?', '2 %', '5 %', '20 %', '5/250 × 100 = 2 %.'],
@@ -92,42 +99,23 @@ export const ASSESSMENT_CASES: Record<string, [string, string, string, string, s
 
 const extraCases: typeof ASSESSMENT_CASES = {
   quimica: [
-    ['Un átomo pierde dos electrones y era neutro. ¿Qué carga adquiere?', '+2', '-2', '0', 'Pierde dos cargas negativas.'],
-    ['Una solución pasa de pH 6 a 4. ¿Cuánto aumenta la actividad de protones?', '100 veces', '2 veces', '10 veces', 'Dos unidades representan un factor 10².'],
-    ['100 mL a 0,5 mol/L se diluyen a 250 mL. ¿Concentración final ideal?', '0,2 mol/L', '1,25 mol/L', '0,5 mol/L', 'Se conservan 0,05 mol en 0,25 L.'],
+    ['Un sólido iónico conduce muy poco en estado sólido y mucho al disolverse. ¿Qué explica el cambio?', 'Los iones disueltos pueden desplazarse', 'Los núcleos pierden protones', 'El agua convierte los iones en átomos neutros', 'En el cristal los iones están en posiciones fijas. Al disolverse pueden transportar carga a través del líquido.'],
+    ['Dos muestras contienen 4 mg de una enzima. Una genera la mitad de producto por minuto en el mismo ensayo. ¿Qué se puede afirmar?', 'Tiene menor actividad por miligramo', 'Ha perdido la mitad de su masa', 'Ha cambiado necesariamente su secuencia', 'Con igual masa, producir la mitad por minuto equivale a la mitad de actividad por mg. El ensayo no identifica la causa.'],
+    ['Para A ⇌ B, K = 3. Se miden 0,10 mol/L de A y 0,60 mol/L de B. ¿Qué cambio neto se espera?', 'Aumenta A y disminuye B', 'Aumenta B y disminuye A', 'No cambia la composición', 'Q = 0,60/0,10 = 6 supera a K. El proceso inverso reduce la razón hasta llegar a 3.'],
   ],
   matematica: [
-    ['Los datos 1, 3, 7 y 9 tienen mediana', '5', '7', '20', 'Se promedian los dos valores centrales.'],
-    ['Hay 6 registros completos de 24. ¿Qué porcentaje representan?', '25 %', '6 %', '40 %', '6/24 × 100 = 25 %.'],
-    ['Un registro indica 0,12 g. ¿Cuántos mg son?', '120 mg', '12 mg', '1200 mg', 'Un gramo equivale a 1000 mg.'],
+    ['Se detectan diferencias en 5 de 25 pedidos y en 4 de otros 75. ¿Qué porcentaje del conjunto está afectado?', '9 %', '12,67 %', '20 %', 'En total son 9 de 100 pedidos. Promediar los dos porcentajes sin ponderar da demasiado peso al primer grupo.'],
+    ['Una mezcla al 4 % m/m tiene densidad de 1,2 g/mL. ¿Qué masa de soluto contienen 50 mL?', '2,4 g', '2 g', '4,8 g', 'Los 50 mL de mezcla pesan 60 g. El 4 % de 60 g es 2,4 g.'],
+    ['Un intervalo simétrico va de 14 % a 22 %. ¿Cómo se expresa su estimación y margen?', '18 % con margen de 4 puntos', '18 % con margen de 8 puntos', '14 % con margen de 4 puntos', 'El centro es (14 + 22) / 2 = 18. La amplitud es 8 puntos y el margen es la mitad.'],
   ],
   anatomia: [
-    ['Una sustancia pasa del túbulo renal a sangre. ¿Qué proceso describe?', 'Reabsorción', 'Secreción', 'Ventilación', 'La reabsorción devuelve sustancias a la sangre.'],
-    ['Un gas cruza la barrera alveolar. ¿Qué impulsa su difusión?', 'El gradiente de presión parcial', 'Solo la frecuencia cardiaca', 'La gravedad exclusivamente', 'El intercambio sigue gradientes de presión parcial.'],
+    ['En una hora se filtran 80 unidades de X, se reabsorben 55 y se secretan 7. Sin transformación de X, ¿cuántas se excretan?', '32', '18', '25', 'Filtración menos reabsorción más secreción da 80 − 55 + 7 = 32 unidades en esa hora.'],
+    ['El impulso llega al extremo de un axón. ¿Qué paso vincula esa llegada con la fusión de vesículas en una sinapsis química típica?', 'Entrada de calcio en la terminal', 'Salida de sodio de las dendritas', 'Entrada de neurotransmisor a la mielina', 'La despolarización abre canales de calcio en la terminal. El calcio que entra favorece la fusión de vesículas.'],
+    ['En un eje tiroideo intacto disminuye la señal de retorno de T3 y T4. Si lo demás se mantiene constante, ¿qué tendencia se espera en la hipófisis?', 'Mayor liberación de TSH', 'Menor liberación de TSH', 'Liberación de glucagón', 'Al disminuir la inhibición por retroalimentación, la hipófisis tiende a liberar más TSH. El glucagón procede del páncreas.'],
   ],
   fisiopatologia: [
     ['La creatinina cambia rápidamente. ¿Qué supuesto puede fallar en una estimación renal?', 'La estabilidad de creatinina', 'La existencia de unidades', 'La presencia de plasma', 'Algunas estimaciones suponen estabilidad.'],
     ['Una persona tiene rubor. ¿Qué permite afirmar ese dato aislado?', 'Es una observación con varias causas posibles', 'Confirma una infección', 'Determina un tratamiento', 'El rubor tiene especificidad limitada.'],
-  ],
-  salud: [
-    ['Un centro deriva a una persona a otro nivel. ¿Qué documento facilita continuidad?', 'Referencia con información pertinente', 'Una lista sin motivo', 'Un registro sin destino', 'La referencia comunica la solicitud y contexto.'],
-    ['Una atención requiere seguimiento. ¿Qué dato debe comunicarse al equipo receptor?', 'Plan y responsable de continuidad', 'Solo el nombre del edificio', 'Una hipótesis no identificada', 'La continuidad requiere información accionable.'],
-  ],
-  comunicacion: [
-    ['Una persona explica con sus palabras una indicación. ¿Qué permite observar?', 'Su comprensión', 'Su diagnóstico completo', 'Su capacidad económica', 'La explicación permite detectar confusiones.'],
-    ['Un mensaje contiene una unidad ambigua. ¿Qué corresponde?', 'Solicitar aclaración y confirmar', 'Adivinar por contexto', 'Omitir la unidad', 'La confirmación reduce errores de comunicación.'],
-  ],
-  ingles: [
-    ['¿Qué significa strength en una etiqueta de medicamento?', 'Potencia o concentración declarada', 'Fecha de vencimiento', 'Número de lote', 'Strength identifica la potencia declarada.'],
-    ['¿Qué significa do not freeze?', 'No congelar', 'Mantener congelado', 'Agitar siempre', 'La instrucción prohíbe congelar.'],
-  ],
-  etica: [
-    ['Un registro contiene un error. ¿Cómo se corrige de forma trazable?', 'Conservar constancia y motivo', 'Borrarlo sin rastro', 'Inventar un dato', 'La trazabilidad permite revisar la corrección.'],
-    ['Un usuario pregunta por datos clínicos ajenos. ¿Qué se verifica?', 'Autorización y finalidad', 'Solo curiosidad', 'Solo cercanía física', 'La confidencialidad limita la divulgación.'],
-  ],
-  tic: [
-    ['Una cuenta compartida dificulta identificar quién modificó un registro. ¿Qué control ayuda?', 'Cuentas individuales', 'Una clave pública', 'Eliminar auditoría', 'Las cuentas individuales mejoran atribución.'],
-    ['Una fórmula omite la última fila. ¿Cómo se detecta?', 'Conciliar una muestra con documentos', 'Cambiar el color de la celda', 'Aceptar el total sin revisar', 'La conciliación comprueba el rango y los datos.'],
   ],
   calidad: [
     ['Hay 4 incidentes en 200 entregas. ¿Tasa?', '2 %', '4 %', '50 %', '4/200 × 100 = 2 %.'],

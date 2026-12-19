@@ -72,5 +72,14 @@ export function extendCourse(course: Course): Course {
   const rows = extra[course.id];
   if (!rows) return course;
   const extension = buildCourse(course.id, course.title, course.semester, course.sources, rows);
-  return { ...course, chapters: [...course.chapters, ...extension.chapters] };
+  const chapters = [...course.chapters, ...extension.chapters];
+  if (course.id === 'auxilios') {
+    const last = chapters[chapters.length - 1];
+    if (last.title === 'Entrega de información') chapters[chapters.length - 1] = { ...last, title: 'Traspaso y confirmación de información' };
+  }
+  if (course.id === 'etica') {
+    const names = ['Acceso y entrega de antecedentes', 'Decisiones de compra y transparencia'];
+    names.forEach((title, i) => { const index = course.chapters.length + i; if (chapters[index]) chapters[index] = { ...chapters[index], title }; });
+  }
+  return { ...course, chapters };
 }
