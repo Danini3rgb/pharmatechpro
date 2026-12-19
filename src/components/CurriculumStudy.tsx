@@ -15,6 +15,9 @@ import { getCourseAssessment } from '../data/curriculum/assessment';
 import { COURSE_NOTES } from '../data/curriculum/courseNotes';
 import { PHARMACOLOGY_NOTES } from '../data/curriculum/pharmacologyNotes';
 import { PHARMACOLOGY_APPLICATIONS } from '../data/curriculum/pharmacologyApplications';
+import { LESSONS } from '../data/curriculum/lessons';
+import { STUDY_SUPPLEMENTS } from '../data/curriculum/studySupplements';
+import { StudyLesson, StudyExtras } from './StudyLesson';
 
 type MobileStep = 'courses' | 'index' | 'reading' | 'exam';
 
@@ -668,15 +671,26 @@ function ChapterReadingView({
   onNext,
   onBackToIndex,
 }: ChapterReadingViewProps) {
+  const lesson = LESSONS[course.id]?.[chapter.title];
+  const chapterKey = course.id + ':' + chapterIndex;
+  const prefix = React.useId();
+  const start = React.useRef<HTMLHeadingElement>(null);
+  React.useEffect(() => {
+    if (start.current?.getClientRects().length) {
+      start.current.focus({ preventScroll: true });
+      start.current.scrollIntoView({ block: 'start' });
+    }
+  }, [chapterKey]);
+  const sources = lesson ? lesson.sources.map(([title, url]) => ({title, url})) : course.sources;
   return (
-    <div className="space-y-5">
+    <div key={chapterKey} className="space-y-5 min-w-0 break-words">
       {/* Pale-blue chapter header card matching celular-2.png phone 2 */}
       <div className="rounded-2xl bg-[#eef6fa] border border-[#cde6ea] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#0e9aa7] block">
             Unidad {unitNumber} · Capítulo {chapterIndex + 1}
           </span>
-          <h4 className="text-lg sm:text-xl font-bold font-display text-[#08203e] mt-0.5 leading-snug">
+          <h4 ref={start} tabIndex={-1} className="scroll-mt-40 text-lg sm:text-xl font-bold font-display text-[#08203e] mt-0.5 leading-snug">
             {chapter.title}
           </h4>
         </div>
@@ -690,6 +704,7 @@ function ChapterReadingView({
         </button>
       </div>
 
+      {lesson ? <StudyLesson lesson={lesson} prefix={prefix}/> : <>
       {/* Objectives */}
       <div className="space-y-1.5">
         <h5 className="text-xs font-bold uppercase tracking-wider text-[#0e9aa7]">
@@ -762,6 +777,8 @@ function ChapterReadingView({
         <p className="text-sm text-[#08203e] leading-relaxed">{chapter.workedExample}</p>
       </div>
 
+      </>}
+      <StudyExtras extras={STUDY_SUPPLEMENTS[chapterKey] ?? []}/>
       {/* Interactive Practice */}
       <div className="rounded-2xl border border-[#cde6ea] bg-[#f8fafc] p-4 space-y-2.5">
         <h5 className="text-xs font-bold uppercase tracking-wider text-[#08203e]">
@@ -790,19 +807,23 @@ function ChapterReadingView({
         {answer !== null && (
           <p role="status" className="text-xs sm:text-sm font-medium text-[#08203e] pt-1">
             {answer === choices.correct
-              ? `Correcto. ${chapter.exercise.feedback}`
+              ? `Correcto. ${lesson?.feedback ?? chapter.exercise.feedback}`
               : 'Revisa el ejemplo e inténtalo de nuevo.'}
           </p>
         )}
       </div>
 
+      {lesson && <section className="border-l-4 border-teal-600 pl-4">
+        <h5 id={prefix + 'clase-repaso'} tabIndex={-1} className="scroll-mt-24 font-bold">Repaso sin apuntes</h5>
+        <p>{lesson.takeaway}</p>
+      </section>}
       {/* Bibliografía / Fuentes de consulta */}
       <div className="rounded-2xl bg-[#f8fafc] border border-[#cde6ea] p-4 space-y-2">
         <h5 className="text-xs font-bold uppercase tracking-wider text-[#08203e]">
           Bibliografía y fuentes de consulta
         </h5>
         <div className="space-y-1.5">
-          {course.sources.map(source => (
+          {sources.map(source => (
             <a
               key={source.url}
               href={source.url}
@@ -811,13 +832,14 @@ function ChapterReadingView({
               className="flex items-center gap-1.5 text-xs sm:text-sm text-[#0e9aa7] hover:text-[#08203e] underline underline-offset-2"
             >
               <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-              <span>{source.title}</span>
+              <span>{lesson && new URL(source.url).hostname.replace(/^www\./, '') + ' · '}{source.title}</span>
             </a>
           ))}
         </div>
       </div>
 
       {/* Navigation & Mark Studied */}
+      {lesson && <button type="button" className="text-sm font-semibold text-teal-800 underline" onClick={() => start.current?.scrollIntoView({block: 'start'})}>Volver al inicio de la clase</button>}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#cde6ea]/80">
         <button
           type="button"
