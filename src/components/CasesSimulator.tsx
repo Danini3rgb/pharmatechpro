@@ -472,53 +472,53 @@ export const CasesSimulator: React.FC<CasesSimulatorProps> = ({
         </div>
       </div>
 
-      {/* Top Header & Mode Switcher */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#0b1b32] text-teal-300 text-[11px] font-bold uppercase tracking-wider">
-              Simuladores Clínicos
-            </span>
-            <span className="text-xs text-slate-500 font-medium">Normativa Chilena D.S. 466 & Ley de Fármacos</span>
+      {/* Top Header & Mode Switcher (computador-3.png — Card 03 Simuladores) */}
+      <div className="bg-white rounded-3xl border-2 border-[#7cd0db] p-5 sm:p-6 shadow-2xs mb-6 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#0e9aa7] text-white font-display font-bold text-sm shrink-0">
+                03
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#08203e] font-display">
+                Simuladores · Casos simulados de dispensación
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#355070]">
+              Entrenamiento progresivo en criterio clínico, seguridad del paciente y normativa chilena (D.S. 466 & Ley de Fármacos).
+            </p>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#0b1b32] font-display">
-            Simulador Clínico Crítico Avanzado
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-            Entrenamiento progresivo en criterio clínico, seguridad del paciente y toma de decisiones técnicas en farmacia.
-          </p>
-        </div>
 
-        {/* Global Controls & Mode Switch */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Mode Pill Toggle */}
-          <div className="flex items-center p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs">
-            <button
-              type="button"
-              onClick={() => setSimulatorMode('progressive')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
-                simulatorMode === 'progressive'
-                  ? 'bg-[#0b1b32] text-teal-300 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Trophy className="w-3.5 h-3.5 text-teal-400" />
-              <span>Modo Carrera (50 Preguntas)</span>
-            </button>
+          {/* Global Controls & Mode Switch */}
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {/* Mode Pill Toggle */}
+            <div className="flex items-center p-1 bg-[#f1f6f8] rounded-xl border border-[#cde6ea] text-xs">
+              <button
+                type="button"
+                onClick={() => setSimulatorMode('progressive')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
+                  simulatorMode === 'progressive'
+                    ? 'bg-[#081b33] text-white shadow-2xs'
+                    : 'text-[#355070] hover:text-[#08203e]'
+                }`}
+              >
+                <Trophy className={`w-3.5 h-3.5 ${simulatorMode === 'progressive' ? 'text-[#22b8cf]' : 'text-[#0e9aa7]'}`} />
+                <span>Modo Carrera (50)</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setSimulatorMode('explorer')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
-                simulatorMode === 'explorer'
-                  ? 'bg-[#0b1b32] text-teal-300 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5 text-teal-500" />
-              <span>Casos Libres</span>
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => setSimulatorMode('explorer')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
+                  simulatorMode === 'explorer'
+                    ? 'bg-[#081b33] text-white shadow-2xs'
+                    : 'text-[#355070] hover:text-[#08203e]'
+                }`}
+              >
+                <Layers className={`w-3.5 h-3.5 ${simulatorMode === 'explorer' ? 'text-[#22b8cf]' : 'text-[#0e9aa7]'}`} />
+                <span>Casos Libres</span>
+              </button>
+            </div>
 
           {isMasterAdmin ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold shadow-2xs">
@@ -538,6 +538,56 @@ export const CasesSimulator: React.FC<CasesSimulatorProps> = ({
               <span>Mejorar a Pro</span>
             </button>
           )}
+        </div>
+        </div>
+
+        {/* Horizontal Step Bar matching computador-3.png Card 03 (Caso / Datos / Decisiones / Resultados) */}
+        <div className="border-t border-[#cde6ea] pt-2 grid grid-cols-4 gap-1 text-center text-xs sm:text-sm font-bold">
+          {[
+            {
+              key: 'caso',
+              label: 'Caso',
+              active:
+                simulatorMode === 'progressive'
+                  ? !isQuestionFullyResolved && !selectedOptionId
+                  : !isExplorerCompleted && !stageSubmitted && !selectedExplorerOptionId,
+            },
+            {
+              key: 'datos',
+              label: 'Datos',
+              active:
+                simulatorMode === 'progressive'
+                  ? showAdditionalInfo && !isQuestionFullyResolved
+                  : false,
+            },
+            {
+              key: 'decisiones',
+              label: 'Decisiones',
+              active:
+                simulatorMode === 'progressive'
+                  ? Boolean(selectedOptionId) && !isQuestionFullyResolved
+                  : Boolean(selectedExplorerOptionId) && !stageSubmitted && !isExplorerCompleted,
+            },
+            {
+              key: 'resultados',
+              label: 'Resultados',
+              active:
+                simulatorMode === 'progressive'
+                  ? isQuestionFullyResolved
+                  : stageSubmitted || isExplorerCompleted,
+            },
+          ].map((step) => (
+            <div
+              key={step.key}
+              className={`pb-2 border-b-2 transition-colors ${
+                step.active
+                  ? 'border-[#18a8bc] text-[#08203e]'
+                  : 'border-transparent text-[#64748b]'
+              }`}
+            >
+              {step.label}
+            </div>
+          ))}
         </div>
       </div>
 

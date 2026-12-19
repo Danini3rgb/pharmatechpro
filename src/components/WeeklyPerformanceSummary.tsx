@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { SHOW_PRECEPTOR_IA } from '../config/featureFlags';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -705,7 +706,7 @@ export const WeeklyPerformanceSummary: React.FC<WeeklyPerformanceSummaryProps> =
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold font-display text-white">
-                Diagnóstico del Preceptor Clínico IA
+                {SHOW_PRECEPTOR_IA ? 'Diagnóstico del Preceptor Clínico IA' : 'Orientación Formativa de Estudio'}
               </span>
               <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-teal-500/30 text-teal-200 border border-teal-400/30">
                 Chile BPD

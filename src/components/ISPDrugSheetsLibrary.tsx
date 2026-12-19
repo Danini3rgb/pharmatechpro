@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   ISPDrugSheet,
   getDrugSheetRegulatoryDisplay,
@@ -20,9 +20,12 @@ import {
   Printer,
   PauseCircle,
   ExternalLink,
+  ChevronRight,
+  FileText,
 } from 'lucide-react';
 import { generateDrugSheetPDF, printDrugSheetOfficial } from '../utils/ispDrugPdfGenerator';
 import { useSubscription } from '../context/SubscriptionContext';
+import { SHOW_PRECEPTOR_IA } from '../config/featureFlags';
 
 interface ISPDrugSheetsLibraryProps {
   onAskPreceptor?: (drugName: string) => void;
@@ -66,6 +69,8 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
 
   // PDF download feedback state
   const [generatingPdfId, setGeneratingPdfId] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const catalogListRef = useRef<HTMLDivElement | null>(null);
 
   const handleDownloadCardPdf = (sheet: ISPDrugSheet) => {
     setGeneratingPdfId(sheet.id);
@@ -154,44 +159,114 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
   };
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      {/* Editorial Header */}
-      <div className="bg-navy-hero rounded-2xl p-6 sm:p-8 text-white shadow-xl border border-teal-800/50 relative overflow-hidden">
-        <div className="relative z-10 max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/40">
-            <Info className="w-4 h-4 text-amber-300 shrink-0" />
-            <span>Material educativo independiente · No oficial</span>
+    <div className="space-y-6 animate-fade-in">
+      {/* Mobile 2-Card Entry (celular-3.png — Teléfono 1: Biblioteca) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:hidden">
+        <button
+          type="button"
+          onClick={() => catalogListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          className="bg-white rounded-2xl border border-[#cde6ea] p-4 flex items-center gap-3.5 text-left hover:border-[#7cd0db] transition-colors cursor-pointer shadow-2xs"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-[#eef6fa] border border-[#cde6ea] flex items-center justify-center shrink-0">
+            <FileText className="w-6 h-6 text-[#08203e]" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="block text-base font-bold text-[#08203e] font-display">Fichas ISP</span>
+            <span className="block text-xs text-[#355070]">{allSheets.length} fichas educativas de referencia</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#0e9aa7] shrink-0" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            searchInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => searchInputRef.current?.focus(), 200);
+          }}
+          className="bg-white rounded-2xl border border-[#cde6ea] p-4 flex items-center gap-3.5 text-left hover:border-[#7cd0db] transition-colors cursor-pointer shadow-2xs"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-[#eef6fa] border border-[#cde6ea] flex items-center justify-center shrink-0">
+            <Search className="w-6 h-6 text-[#08203e]" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="block text-base font-bold text-[#08203e] font-display">Buscar una ficha</span>
+            <span className="block text-xs text-[#355070]">Por DCI, código ATC o familia</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#0e9aa7] shrink-0" />
+        </button>
+      </div>
+
+      {/* Canva Card 01 Header (computador-3.png) */}
+      <div className="bg-white rounded-3xl p-5 sm:p-7 border border-[#cde6ea] shadow-2xs space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div className="space-y-2 max-w-3xl">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#071e46] text-white font-display font-bold text-sm shrink-0">
+                01
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-[#08203e]">
+                Biblioteca · Fichas de medicamentos
+              </h2>
+            </div>
+
+            <p className="text-xs sm:text-sm text-[#355070] leading-relaxed">
+              Catálogo docente de referencia para formación en farmacia. No constituye un catálogo oficial ni exhaustivo del ISP:
+              los registros sanitarios, marcas comerciales, condiciones de venta, cobertura GES y bioequivalencia se presentan con fines formativos
+              y requieren verificación por producto en fuentes oficiales vigentes.
+            </p>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-white">
-            Fichas educativas de medicamentos
-          </h2>
-
-          <p className="text-sm text-slate-300 leading-relaxed">
-            Catálogo docente de referencia para formación en farmacia. No constituye un catálogo oficial ni exhaustivo del ISP:
-            los registros sanitarios, marcas comerciales, condiciones de venta, cobertura GES y bioequivalencia se presentan con fines formativos
-            y requieren verificación por producto en fuentes oficiales vigentes.
-          </p>
-
-          <div className="pt-2 flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs font-mono text-teal-200">
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-teal-400 shrink-0" /> {allSheets.length} Fichas Educativas
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200">
+              <Info className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+              <span>Material educativo · No oficial</span>
             </span>
-            <span>·</span>
-            <span>D.S. 466 · D.S. 404/405 · NT 147</span>
             <a
               href="https://www.ispch.cl"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-teal-400 hover:bg-teal-300 text-slate-950 font-sans font-bold text-xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0e9aa7] hover:bg-[#0b8591] text-white font-bold text-xs transition-colors"
             >
-              <span>Fuente Oficial: ISP Chile (ispch.cl)</span>
+              <span>ISP Chile (ispch.cl)</span>
               <ExternalLink className="w-3.5 h-3.5 shrink-0" />
             </a>
           </div>
         </div>
 
-        <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 w-80 h-80 rounded-full bg-teal-500/10 blur-3xl pointer-events-none" />
+        {/* Dark-Navy Search Bar matching computador-3.png Card 01 */}
+        <div className="relative">
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Buscar una ficha ISP (DCI, código ATC, familia o indicación)..."
+            aria-label="Buscar una ficha ISP"
+            className="w-full pl-5 pr-12 py-3.5 text-sm rounded-2xl bg-[#071e46] text-white placeholder:text-slate-300 border border-[#071e46] focus:outline-hidden focus:ring-2 focus:ring-[#22b8cf] transition-all"
+          />
+          {searchTerm ? (
+            <button
+              type="button"
+              onClick={() => setSearchTerm('')}
+              aria-label="Limpiar búsqueda"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 hover:text-white text-sm font-bold cursor-pointer"
+            >
+              ✕
+            </button>
+          ) : (
+            <Search className="w-5 h-5 text-[#22b8cf] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#355070]">
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#0e9aa7] shrink-0" />
+            <span>{allSheets.length} fichas educativas · D.S. 466 · D.S. 404/405 · NT 147</span>
+          </span>
+          <span className="font-medium text-[#08203e]">
+            Consulta siempre el folleto oficial del medicamento.
+          </span>
+        </div>
       </div>
 
       {/* AI Sheet Generator Section (Paused) */}
@@ -303,33 +378,13 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
         )}
       </div>
 
-      {/* Search and Filters Bar */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          {/* Search box */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Buscar por DCI, código ATC, familia o indicación..."
-              className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-teal-500/30 focus:border-teal-600 transition-all bg-white"
-            />
-            {searchTerm && (
-              <button
-                onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
-              >
-                ✕
-              </button>
-            )}
-          </div>
-
-          {/* Quick Counter */}
-          <div className="text-xs text-slate-500 flex items-center gap-1.5 self-end sm:self-center font-medium">
-            <span>Mostrando {filteredSheets.length} de {allSheets.length} medicamentos</span>
-          </div>
+      {/* Filters & Counter Bar */}
+      <div ref={catalogListRef} className="space-y-3 scroll-mt-20">
+        <div className="flex items-center justify-between gap-2 text-xs text-[#355070] font-medium">
+          <span>Filtros de referencia educativa</span>
+          <span className="font-mono text-[#08203e]">
+            Mostrando {filteredSheets.length} de {allSheets.length} medicamentos
+          </span>
         </div>
 
         {/* Filter Pills */}
@@ -429,23 +484,23 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
         </div>
       </div>
 
-      {/* Quick PDF Export Banner */}
-      <div className="bg-navy-hero rounded-2xl p-4 sm:p-5 text-white shadow-sm border border-teal-800/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Quick PDF Export Banner (light Canva turquoise card) */}
+      <div className="bg-[#eef9fb] rounded-2xl p-4 sm:p-5 text-[#08203e] border border-[#7cd0db] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center text-teal-300 shrink-0 shadow-inner">
-            <FileDown className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-white border border-[#cde6ea] flex items-center justify-center text-[#0e9aa7] shrink-0">
+            <FileDown className="w-5 h-5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold text-sm sm:text-base text-white font-display">
+              <span className="font-bold text-sm sm:text-base text-[#08203e] font-display">
                 Fichas Educativas en Formato PDF Listas para Imprimir
               </span>
-              <span className="px-2 py-0.5 rounded-full text-3xs font-extrabold bg-amber-400 text-slate-950 shadow-2xs">
+              <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-950 border border-amber-200">
                 Material educativo independiente · No oficial
               </span>
             </div>
-            <p className="text-2xs sm:text-xs text-teal-200/90 mt-1 max-w-2xl leading-relaxed">
-              Descarga o imprime la ficha educativa en formato A4 con orientación sanitaria referencial (D.S. 466, D.S. 405, Norma Técnica 147 y farmacovigilancia). Los datos regulatorios, registros y bioequivalencia requieren verificación en la fuente oficial vigente del ISP.
+            <p className="text-xs text-[#355070] mt-1 max-w-2xl leading-relaxed">
+              Descarga o imprime la ficha educativa en formato A4 con orientación sanitaria referencial (D.S. 466, D.S. 405, Norma Técnica 147 y farmacovigilancia). Los datos regulatorios requieren verificación en la fuente oficial vigente del ISP.
             </p>
           </div>
         </div>
@@ -455,10 +510,10 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
             <button
               onClick={() => handleDownloadCardPdf(filteredSheets[0])}
               disabled={generatingPdfId === filteredSheets[0].id}
-              className="px-4 py-2 rounded-xl bg-teal-400 hover:bg-teal-300 active:bg-teal-500 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-[#0e9aa7] hover:bg-[#0b8591] text-white font-bold text-xs flex items-center gap-2 shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
               title={`Generar y descargar PDF educativo de ${filteredSheets[0].dci}`}
             >
-              <FileDown className="w-4 h-4 text-slate-950" />
+              <FileDown className="w-4 h-4 text-white" />
               <span>
                 {generatingPdfId === filteredSheets[0].id ? 'Generando PDF...' : `PDF Educativo: ${filteredSheets[0].dci.split(' ')[0]}`}
               </span>
@@ -626,7 +681,7 @@ export const ISPDrugSheetsLibrary: React.FC<ISPDrugSheetsLibraryProps> = ({
                   <Printer className="w-3.5 h-3.5 text-slate-500" />
                 </button>
 
-                {onAskPreceptor && (
+                {SHOW_PRECEPTOR_IA && onAskPreceptor && (
                   <button
                     onClick={() => onAskPreceptor(sheet.dci)}
                     className="p-1.5 rounded-lg bg-white hover:bg-teal-50 text-slate-600 hover:text-teal-700 border border-slate-200 transition-colors cursor-pointer"

@@ -189,33 +189,33 @@ export const AssessmentsHub: React.FC<AssessmentsHubProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header Info */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-200">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-[#cde6ea]">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800 uppercase tracking-wider font-mono">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#eef9fb] text-[#0e9aa7] border border-[#cde6ea] uppercase tracking-wider font-mono">
               Centro de Simulacros Formativos · 80 Preguntas
             </span>
-            <span className="text-xs text-slate-400 font-mono">D.S. 466 / D.S. 404 / D.S. 405</span>
+            <span className="text-xs text-[#355070] font-mono">D.S. 466 / D.S. 404 / D.S. 405</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-display">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#08203e] font-display">
             Evaluaciones Formativas y Simulacros de Estudio
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
+          <p className="text-xs sm:text-sm text-[#355070] mt-1 max-w-2xl">
             Practica tus conocimientos en farmacología, buenas prácticas de dispensación, fármacos de alto riesgo y normativa farmacéutica mediante simulacros de uso educativo interno.
           </p>
         </div>
 
         {/* Global summary badge */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-left">
-            <div className="text-[10px] uppercase font-bold text-slate-500 font-mono">Banco Activo</div>
-            <div className="text-sm font-extrabold text-slate-900 font-mono">
+          <div className="px-3.5 py-2 rounded-xl bg-white border border-[#cde6ea] text-left">
+            <div className="text-[10px] uppercase font-bold text-[#355070] font-mono">Banco Activo</div>
+            <div className="text-sm font-extrabold text-[#08203e] font-mono">
               {ALL_ASSESSMENTS_METRICS.totalQuestions} Preguntas Técnicas
             </div>
           </div>
-          <div className="px-3.5 py-2 rounded-xl bg-teal-50 border border-teal-200 text-left">
-            <div className="text-[10px] uppercase font-bold text-teal-700 font-mono">Aprobación</div>
-            <div className="text-sm font-extrabold text-teal-900 font-mono">≥ 75% Exigencia</div>
+          <div className="px-3.5 py-2 rounded-xl bg-[#eef9fb] border border-[#7cd0db] text-left">
+            <div className="text-[10px] uppercase font-bold text-[#0e9aa7] font-mono">Aprobación</div>
+            <div className="text-sm font-extrabold text-[#08203e] font-mono">≥ 75% Exigencia</div>
           </div>
         </div>
       </div>
@@ -225,10 +225,10 @@ export const AssessmentsHub: React.FC<AssessmentsHubProps> = ({
         {/* Module 1: Check de Turno */}
         <button
           onClick={() => handleRestartExam('shift')}
-          className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+          className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
             examType === 'shift'
-              ? 'bg-teal-50 border-teal-400 ring-2 ring-teal-500/20 shadow-xs'
-              : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+              ? 'bg-[#eef9fb] border-2 border-[#7cd0db] shadow-2xs'
+              : 'bg-white border-[#cde6ea] hover:border-[#7cd0db] hover:bg-[#f8fafc]'
           }`}
         >
           <div className="flex items-center justify-between gap-2 mb-1.5">

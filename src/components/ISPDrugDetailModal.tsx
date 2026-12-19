@@ -18,6 +18,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { generateDrugSheetPDF, printDrugSheetOfficial } from '../utils/ispDrugPdfGenerator';
+import { SHOW_PRECEPTOR_IA } from '../config/featureFlags';
 
 interface ISPDrugDetailModalProps {
   sheet: ISPDrugSheet | null;
@@ -819,7 +820,7 @@ Nota: Verificar registros sanitarios, marcas, condición de venta, cobertura GES
               <span>Imprimir Ficha (A4)</span>
             </button>
 
-            {onAskPreceptor && (
+            {SHOW_PRECEPTOR_IA && onAskPreceptor && (
               <button
                 onClick={() => {
                   onClose();

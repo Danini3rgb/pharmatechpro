@@ -54,6 +54,7 @@ interface ClinicalToolkitProps {
   onAskPreceptor?: (drugName: string) => void;
   onOpenAIPrecautions?: () => void;
   onOpenChileanStandards?: () => void;
+  onNavigateToCases?: () => void;
 }
 
 export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
@@ -62,6 +63,7 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
   onAskPreceptor,
   onOpenAIPrecautions,
   onOpenChileanStandards,
+  onNavigateToCases,
 }) => {
   const [activeTab, setActiveTab] = useState<'calc' | 'vademecum' | 'glosario' | 'lasa' | 'normativa-chile' | 'fichas-isp'>('calc');
   const [normativaSubTab, setNormativaSubTab] = useState<'flashcards' | 'validador' | 'faq'>('flashcards');
@@ -293,27 +295,77 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Header Info */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-display">
-            Herramientas Clínicas de Mostrador y Hospital
-          </h2>
-          <p className="text-sm text-slate-600 mt-0.5">
-            Calculadora farmacéutica de dosimetría, vademécum rápido, entrenador LASA y validador de normativa chilena (ISP / D.S. 466).
-          </p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      {/* Mobile 2-Card Entry (celular-3.png — Teléfono 2: Herramientas y simuladores) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:hidden">
+        <button
+          type="button"
+          onClick={() => setActiveTab('calc')}
+          className={`bg-white rounded-2xl border p-4 flex items-center gap-3.5 text-left transition-colors cursor-pointer shadow-2xs ${
+            activeTab === 'calc' ? 'border-2 border-[#7cd0db]' : 'border-[#cde6ea]'
+          }`}
+        >
+          <div className="w-12 h-12 rounded-2xl bg-[#eef6fa] border border-[#cde6ea] flex items-center justify-center shrink-0">
+            <Calculator className="w-6 h-6 text-[#08203e]" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-[#08203e] font-display">
+              Calculadora farmacéutica
+            </span>
+            <span className="block text-xs text-[#355070]">
+              Cálculos educativos. No constituyen prescripción.
+            </span>
+          </div>
+        </button>
+
+        {onNavigateToCases && (
+          <button
+            type="button"
+            onClick={onNavigateToCases}
+            className="bg-white rounded-2xl border border-[#cde6ea] hover:border-[#7cd0db] p-4 flex items-center gap-3.5 text-left transition-colors cursor-pointer shadow-2xs"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-[#eef6fa] border border-[#cde6ea] flex items-center justify-center shrink-0">
+              <FileText className="w-6 h-6 text-[#08203e]" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-sm font-bold text-[#08203e] font-display">
+                Casos simulados
+              </span>
+              <span className="block text-xs text-[#355070]">
+                Practica con datos ficticios.
+              </span>
+            </div>
+          </button>
+        )}
+      </div>
+
+      {/* Header Info (computador-3.png — Card 02 Herramientas) */}
+      <div className="bg-white rounded-3xl border border-[#cde6ea] p-5 sm:p-6 shadow-2xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#0e9aa7] text-white font-display font-bold text-sm shrink-0">
+                02
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#08203e] font-display">
+                Herramientas Clínicas de Mostrador y Hospital
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#355070]">
+              Calculadora farmacéutica de dosimetría, vademécum rápido, entrenador LASA y validador de normativa chilena (ISP / D.S. 466).
+            </p>
+          </div>
         </div>
 
         {/* Tab Controls */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 rounded-xl border border-slate-200">
+        <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-[#cde6ea]/80">
           <button
             type="button"
             onClick={() => setActiveTab('calc')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer border ${
               activeTab === 'calc'
-                ? 'bg-[#0b1b32] text-teal-300 shadow-xs'
-                : 'text-slate-700 hover:bg-white'
+                ? 'bg-[#0e9aa7] border-[#0e9aa7] text-white shadow-2xs font-bold'
+                : 'bg-white border-[#cde6ea] text-[#08203e] hover:bg-[#eef9fb]'
             }`}
           >
             Calculadora Farmacéutica
@@ -450,9 +502,9 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           {/* Pediatric Dosing Sandbox */}
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-5">
+          <div className="bg-white rounded-3xl border-2 border-[#7cd0db] p-6 shadow-2xs space-y-5">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
               <div className="flex items-start gap-2.5">
                 <Calculator className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
@@ -837,7 +889,7 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
           </div>
 
           {/* Infusion Rate Calculator */}
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-5">
+          <div className="bg-white rounded-3xl border-2 border-[#7cd0db] p-6 shadow-2xs space-y-5">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
               <div className="flex items-start gap-2.5">
                 <Layers className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
@@ -1055,7 +1107,7 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
           </div>
 
           {/* Calculadora Renal Cockcroft-Gault */}
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-5">
+          <div className="bg-white rounded-3xl border-2 border-[#7cd0db] p-6 shadow-2xs space-y-5">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
               <div className="flex items-start gap-2.5">
                 <Scale className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
@@ -2174,6 +2226,26 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
         isOpen={isLocalAuditorOpen}
         onClose={() => setIsLocalAuditorOpen(false)}
       />
+
+      {/* Bottom Legal & Educational Strip (computador-3.png) */}
+      <div className="rounded-2xl bg-[#f1f6f8] border border-[#cde6ea] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#355070]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-semibold text-[#08203e]">Marco sanitario: DFL 725 y D.S. 466</span>
+          <span aria-hidden="true">·</span>
+          {onOpenAIPrecautions ? (
+            <button
+              type="button"
+              onClick={onOpenAIPrecautions}
+              className="text-[#0e9aa7] hover:text-[#08203e] font-semibold underline underline-offset-2 cursor-pointer"
+            >
+              Precauciones de uso de IA
+            </button>
+          ) : (
+            <span>Precauciones de uso de IA</span>
+          )}
+        </div>
+        <span>Cálculos educativos, sin prescripción · Usa datos ficticios en los casos.</span>
+      </div>
 
       {/* Vademecum ISP Drug Sheet Modal */}
       <ISPDrugDetailModal

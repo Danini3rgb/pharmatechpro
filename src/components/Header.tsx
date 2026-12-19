@@ -27,6 +27,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { GoogleIcon } from './GoogleLoginModal';
 import { TOP_NAV_ITEMS, isTopNavItemActive, type TabType } from '../types/navigation';
+import { SHOW_PRECEPTOR_IA } from '../config/featureFlags';
 
 interface HeaderProps {
   activeTab: TabType;
@@ -150,7 +151,7 @@ export const Header: React.FC<HeaderProps> = ({
             {!portadaMode && (
               <nav
                 aria-label="Navegación principal"
-                className="hidden md:flex items-center gap-1 lg:gap-1.5 xl:gap-2.5 text-xs xl:text-sm font-medium min-w-0"
+                className="hidden lg:flex items-center gap-1.5 xl:gap-2.5 text-xs xl:text-sm font-medium min-w-0"
               >
                 {TOP_NAV_ITEMS.map((item) => {
                   const active = isTopNavItemActive(item, activeTab);
@@ -594,86 +595,48 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={onOpenPreceptor}
-              className={`${
-                portadaMode ? 'hidden md:flex' : 'flex'
-              } px-2.5 py-1.5 sm:px-3 text-xs font-bold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs items-center gap-1.5 ${
-                portadaMode
-                  ? 'bg-[#0e9aa7] hover:bg-[#0b8591] text-white md:py-1'
-                  : 'text-slate-950 bg-teal-400 hover:bg-teal-300'
-              }`}
-              title="Consultar Preceptor Clínico Farmacéutico IA"
-            >
-              <Sparkles className={`w-3.5 h-3.5 shrink-0 ${portadaMode ? 'text-white' : 'text-slate-950'}`} />
-              <span className="hidden sm:inline">Preceptor IA</span>
-            </button>
-
-            {portadaMode && (
+            {SHOW_PRECEPTOR_IA && (
               <button
                 type="button"
-                onClick={() => setIsPortadaMenuOpen(true)}
-                aria-expanded={isPortadaMenuOpen}
-                aria-controls="mobile-portada-menu-drawer"
-                aria-label="Abrir menú de navegación"
-                className="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-white text-xs font-semibold cursor-pointer"
+                onClick={onOpenPreceptor}
+                className={`${
+                  portadaMode ? 'hidden md:flex' : 'flex'
+                } px-2.5 py-1.5 sm:px-3 text-xs font-bold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs items-center gap-1.5 ${
+                  portadaMode
+                    ? 'bg-[#0e9aa7] hover:bg-[#0b8591] text-white md:py-1'
+                    : 'text-slate-950 bg-teal-400 hover:bg-teal-300'
+                }`}
+                title="Consultar Preceptor Clínico Farmacéutico IA"
               >
-                <Menu className="w-4 h-4 text-teal-300 shrink-0" />
-                <span>Menú</span>
+                <Sparkles className={`w-3.5 h-3.5 shrink-0 ${portadaMode ? 'text-white' : 'text-slate-950'}`} />
+                <span className="hidden sm:inline">Preceptor IA</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => setIsPortadaMenuOpen(true)}
+              aria-expanded={isPortadaMenuOpen}
+              aria-controls="mobile-portada-menu-drawer"
+              aria-label="Abrir menú de navegación"
+              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-white text-xs font-semibold cursor-pointer"
+            >
+              <Menu className="w-4 h-4 text-teal-300 shrink-0" />
+              <span>Menú</span>
+            </button>
           </div>
         </div>
       </div>
-
-      {/* Mobile 7-item Horizontal Navigation Strip (< md) on secondary views */}
-      {!portadaMode && (
-        <nav
-          aria-label="Navegación móvil"
-          className="md:hidden flex items-center border-t border-slate-800 py-1.5 px-2 bg-[#0b1b32] text-xs font-medium overflow-x-auto gap-1 w-full max-w-full"
-        >
-          {TOP_NAV_ITEMS.map((item) => {
-            const active = isTopNavItemActive(item, activeTab);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.targetTab)}
-                aria-current={active ? 'page' : undefined}
-                className={`py-1 px-2.5 rounded-lg shrink-0 whitespace-nowrap transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-teal-500 text-slate-950 font-bold shadow-2xs'
-                    : 'text-slate-300 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-          {isMasterAdmin && onOpenInstallModal && (
-            <button
-              type="button"
-              onClick={onOpenInstallModal}
-              className="py-1 px-2.5 rounded-lg shrink-0 whitespace-nowrap bg-amber-500/20 text-amber-200 font-bold flex items-center gap-1 border border-amber-400/40 cursor-pointer"
-              title="Opciones WebAPK / PWA y plantilla Android (.zip)"
-            >
-              <Smartphone className="w-3 h-3 text-amber-300" />
-              <span>PWA</span>
-            </button>
-          )}
-        </nav>
-      )}
     </header>
 
-    {/* Full-Screen Mobile Portada Menu Overlay (celular-1.png — 2° teléfono) */}
-    {portadaMode && isPortadaMenuOpen && (
+    {/* Full-Screen Mobile Menu Overlay (celular-1.png — 2° teléfono, coherente en todas las secciones) */}
+    {isPortadaMenuOpen && (
       <div
         id="mobile-portada-menu-drawer"
         role="dialog"
         aria-modal="true"
         aria-label="Menú principal"
-        className="md:hidden fixed inset-0 z-50 bg-[#f9fbfc] text-[#08203e] flex flex-col justify-between overflow-y-auto overflow-x-hidden"
+        className="lg:hidden fixed inset-0 z-50 bg-[#f9fbfc] text-[#08203e] flex flex-col justify-between overflow-y-auto overflow-x-hidden"
       >
         {/* Dark-Navy Top Bar */}
         <div className="bg-[#081b33] text-white px-5 h-14 flex items-center justify-between shrink-0">
@@ -763,17 +726,19 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Utility Controls in Mobile Menu */}
             <div className="pt-2 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsPortadaMenuOpen(false);
-                  onOpenPreceptor();
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0e9aa7] text-white text-xs font-bold cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Preceptor IA</span>
-              </button>
+              {SHOW_PRECEPTOR_IA && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsPortadaMenuOpen(false);
+                    onOpenPreceptor();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0e9aa7] text-white text-xs font-bold cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Preceptor IA</span>
+                </button>
+              )}
 
               {onOpenInstallModal && (
                 <button

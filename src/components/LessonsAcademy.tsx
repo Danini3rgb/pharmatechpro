@@ -102,22 +102,22 @@ export const LessonsAcademy: React.FC<LessonsAcademyProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header Info */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[#cde6ea]">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-100 text-teal-800 border border-teal-200">
-              <Globe className="w-3 h-3 text-teal-600" />
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef9fb] text-[#0e9aa7] border border-[#cde6ea]">
+              <Globe className="w-3 h-3 text-[#0e9aa7]" />
               Directrices OMS / FIP de Buenas Prácticas de Farmacia
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800 border border-blue-200">
-              <Scale className="w-3 h-3 text-blue-600" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#f1f6f8] text-[#08203e] border border-[#cde6ea]">
+              <Scale className="w-3 h-3 text-[#0e9aa7]" />
               Marco Legal Sanitario Chile · D.S. 466 & ISP
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-display">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#08203e] font-display">
             Academia de Buenas Prácticas de Dispensación (BPD) & Legislación Sanitaria
           </h2>
-          <p className="text-sm text-slate-600 mt-0.5">
+          <p className="text-sm text-[#355070] mt-0.5">
             Módulos teóricos interactivos, farmacología aplicada, dosimetría y normativa chilena armonizada con estándares OMS.
           </p>
         </div>
@@ -125,15 +125,15 @@ export const LessonsAcademy: React.FC<LessonsAcademyProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => setIsQuickGuideOpen(!isQuickGuideOpen)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-[#0e9aa7] hover:bg-[#0b8591] rounded-xl transition-colors cursor-pointer"
           >
-            <BookOpen className="w-3.5 h-3.5 text-teal-600" />
+            <BookOpen className="w-3.5 h-3.5 text-white" />
             <span>Guía Rápida BPD (OMS & Chile)</span>
             {isQuickGuideOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
 
-          <div className="flex items-center gap-2 text-xs text-slate-500 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs">
-            <Award className="w-4 h-4 text-teal-600" />
+          <div className="flex items-center gap-2 text-xs text-[#355070] bg-white px-3 py-1.5 rounded-xl border border-[#cde6ea]">
+            <Award className="w-4 h-4 text-[#0e9aa7]" />
             <span>{completedLessons.length} de {LESSON_MODULES.length} módulos completados</span>
           </div>
         </div>
@@ -141,15 +141,15 @@ export const LessonsAcademy: React.FC<LessonsAcademyProps> = ({
 
       {/* Collapsible BPD Quick Reference Guide Drawer */}
       {isQuickGuideOpen && (
-        <div className="mb-8 bg-white border border-teal-200 rounded-2xl shadow-xs overflow-hidden">
-          <div className="bg-navy-hero p-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="mb-8 bg-white border-2 border-[#7cd0db] rounded-2xl shadow-2xs overflow-hidden">
+          <div className="bg-[#081b33] p-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-teal-300" />
+              <ShieldCheck className="w-5 h-5 text-[#22b8cf]" />
               <div>
                 <h3 className="text-sm font-bold tracking-tight">
                   Matriz Rápida de Cumplimiento Sanitario: OMS & Requisitos Legales en Chile
                 </h3>
-                <p className="text-xs text-teal-200">
+                <p className="text-xs text-[#b7e4ea]">
                   Resumen operativo de consulta rápida para el Técnico en Farmacia en el mostrador.
                 </p>
               </div>

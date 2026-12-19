@@ -269,30 +269,25 @@ export const SurveySuggestionsSection: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* 1. Header & Welcome Presentation */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-teal-950 to-slate-900 border border-teal-800/60 p-6 sm:p-8 text-white shadow-xl">
-        <div className="relative z-10 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold font-mono bg-teal-500/20 text-teal-300 border border-teal-400/30">
-              <MessageSquareHeart className="w-3.5 h-3.5 text-teal-400" />
-              <span>Voz de la Comunidad TENS</span>
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
-              <ShieldCheck className="w-3 h-3 text-emerald-400" />
-              <span>100% Anónimo · Sin datos personales</span>
-            </span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-white">
-            Encuesta y sugerencias de PharmaTech
-          </h1>
-
-          <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-            ¡Bienvenido/a! Tu experiencia, criterio y sugerencias son fundamentales para que PharmaTech Pro continúe perfeccionándose como el recurso de referencia para Técnicos en Farmacia (TENS), estudiantes y profesionales del equipo de salud en Chile. Esta encuesta es breve (toma menos de 3 minutos) y nos ayuda a priorizar los próximos desarrollos.
-          </p>
+      <div className="rounded-3xl bg-white border-2 border-[#7cd0db] p-6 sm:p-8 text-[#08203e] shadow-2xs space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-[#eef9fb] text-[#0e9aa7] border border-[#cde6ea]">
+            <MessageSquareHeart className="w-3.5 h-3.5 text-[#0e9aa7]" />
+            <span>Voz de la Comunidad TENS</span>
+          </span>
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <ShieldCheck className="w-3 h-3 text-emerald-600" />
+            <span>100% Anónimo · Sin datos personales</span>
+          </span>
         </div>
 
-        {/* Decorative corner glow */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-[#08203e]">
+          Encuesta y sugerencias de PharmaTech
+        </h1>
+
+        <p className="text-sm sm:text-base text-[#355070] max-w-3xl leading-relaxed">
+          ¡Bienvenido/a! Tu experiencia, criterio y sugerencias son fundamentales para que PharmaTech Pro continúe perfeccionándose como el recurso de referencia para Técnicos en Farmacia (TENS), estudiantes y profesionales del equipo de salud en Chile. Esta encuesta es breve (toma menos de 3 minutos) y nos ayuda a priorizar los próximos desarrollos.
+        </p>
       </div>
 
       {/* Admin Switcher (Exclusively for Founder) */}

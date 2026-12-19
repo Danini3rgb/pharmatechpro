@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   Share2,
   ExternalLink,
@@ -17,7 +17,10 @@ import {
   ShieldCheck,
   Video,
   MessageSquareHeart,
+  MessageSquare,
+  Lightbulb,
   ArrowRight,
+  ChevronRight,
 } from 'lucide-react';
 import {
   OFFICIAL_SOCIAL_NETWORKS,
@@ -54,6 +57,10 @@ export const SocialCommunitySection: React.FC<SocialCommunitySectionProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeEmbedReel, setActiveEmbedReel] = useState<EducationalReel | null>(null);
   const [isSuggestionsModalOpen, setIsSuggestionsModalOpen] = useState<boolean>(false);
+  const [communityTab, setCommunityTab] = useState<'recientes' | 'sugerencias'>('recientes');
+  const reelsRef = useRef<HTMLDivElement | null>(null);
+  const networksRef = useRef<HTMLDivElement | null>(null);
+  const suggestionVideosRef = useRef<HTMLDivElement | null>(null);
 
   const instagram = OFFICIAL_SOCIAL_NETWORKS.instagram;
   const facebook = OFFICIAL_SOCIAL_NETWORKS.facebook;
@@ -69,67 +76,202 @@ export const SocialCommunitySection: React.FC<SocialCommunitySectionProps> = ({
 
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
-      {/* 1. Header Hero de Comunidad */}
-      <div className="bg-navy-hero text-white rounded-2xl p-6 sm:p-8 border border-teal-800/50 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="max-w-2xl space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-teal-300">
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Redes Sociales Oficiales y Cápsulas</span>
-              </span>
-              <span className="text-[11px] font-mono text-slate-400">
-                · PharmaTech Pro Chile
-              </span>
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl font-bold font-display text-white tracking-tight">
-              Comunidad Oficial & Cápsulas Educativas
-            </h2>
-
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Accede a contenido audiovisual breve, publicaciones nacidas de la comunidad, canales oficiales y envía tus ideas de mejora directamente.
-            </p>
-
-            <div className="pt-1 flex flex-wrap items-center gap-4 text-xs text-slate-300">
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-teal-400 shrink-0" />
-                <span>Canales verificados sin publicidad externa</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Smartphone className="w-4 h-4 text-teal-400 shrink-0" />
-                <span>Compatible con PWA y navegación móvil</span>
-              </div>
-            </div>
+      {/* Mobile Vertical Icon Rows (celular-4.png — Teléfono 1: Comunidad) */}
+      <div className="md:hidden bg-white rounded-3xl border border-[#cde6ea] p-4 shadow-2xs divide-y divide-[#cde6ea]/80">
+        <button
+          type="button"
+          onClick={() => reelsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          className="w-full py-3.5 px-2 flex items-center gap-4 text-left hover:bg-[#eef9fb] rounded-xl transition-colors cursor-pointer"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-[#eef6fa] border border-[#cde6ea] flex items-center justify-center shrink-0">
+            <MessageSquare className="w-6 h-6 text-[#08203e]" />
           </div>
+          <div className="min-w-0 flex-1">
+            <span className="block text-base font-bold text-[#08203e] font-display">Publicaciones</span>
+            <span className="block text-xs text-[#355070]">Cápsulas educativas y redes oficiales</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#0e9aa7] shrink-0" />
+        </button>
 
-          {/* Botones directos: Sugerencias (Modal) y Encuesta completa */}
-          <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => setIsSuggestionsModalOpen(true)}
+          className="w-full py-3.5 px-2 flex items-center gap-4 text-left hover:bg-[#eef9fb] rounded-xl transition-colors cursor-pointer"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-[#eef6fa] border border-[#cde6ea] flex items-center justify-center shrink-0">
+            <Lightbulb className="w-6 h-6 text-[#08203e]" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="block text-base font-bold text-[#08203e] font-display">Sugerencias</span>
+            <span className="block text-xs text-[#355070]">Propón un tema para la próxima cápsula</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#0e9aa7] shrink-0" />
+        </button>
+      </div>
+
+      {/* Canva Desktop & Tablet Comunidad Panel (computador-4.png) */}
+      <div className="bg-white rounded-3xl border border-[#cde6ea] p-5 sm:p-7 shadow-2xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#08203e] tracking-tight">
+              Comunidad
+            </h2>
+            <p className="text-xs sm:text-sm text-[#355070]">
+              Explora publicaciones y cápsulas educativas, propón un tema en Sugerencias y revisa los canales oficiales.
+            </p>
+          </div>
+          {onNavigateToSurvey && (
             <button
               type="button"
-              onClick={() => setIsSuggestionsModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs sm:text-sm font-bold transition-colors cursor-pointer shadow-sm"
+              onClick={onNavigateToSurvey}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#081b33] hover:bg-[#122e52] text-white text-xs font-bold transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
             >
-              <MessageSquareHeart className="w-4 h-4 shrink-0" />
-              <span>Sugerencias</span>
+              <span>Ir a Encuesta completa</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#22b8cf]" />
             </button>
-            {onNavigateToSurvey && (
+          )}
+        </div>
+
+        {/* Horizontal Tabs matching computador-4.png */}
+        <div className="border-b border-[#cde6ea] flex items-center gap-6 text-xs sm:text-sm font-bold">
+          <button
+            type="button"
+            onClick={() => setCommunityTab('recientes')}
+            className={`pb-2.5 border-b-2 transition-colors cursor-pointer ${
+              communityTab === 'recientes'
+                ? 'border-[#18a8bc] text-[#0e9aa7]'
+                : 'border-transparent text-[#64748b] hover:text-[#08203e]'
+            }`}
+          >
+            Publicaciones recientes
+          </button>
+          <button
+            type="button"
+            onClick={() => setCommunityTab('sugerencias')}
+            className={`pb-2.5 border-b-2 transition-colors cursor-pointer ${
+              communityTab === 'sugerencias'
+                ? 'border-[#18a8bc] text-[#0e9aa7]'
+                : 'border-transparent text-[#64748b] hover:text-[#08203e]'
+            }`}
+          >
+            Sugerencias para ti
+          </button>
+        </div>
+
+        {/* 4 Stacked Rounded Subcards matching computador-4.png */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {communityTab === 'recientes' ? (
+            <>
+              <div className="rounded-2xl border border-[#cde6ea] bg-[#f8fbfc] p-4 flex items-start gap-3.5 hover:border-[#7cd0db] transition-colors">
+                <div className="w-11 h-11 rounded-full bg-[#d5eff4] flex items-center justify-center shrink-0">
+                  <Film className="w-5 h-5 text-[#0e9aa7]" />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <h3 className="text-sm font-bold text-[#08203e]">Cápsulas educativas</h3>
+                  <p className="text-xs text-[#355070] leading-relaxed">
+                    Explora los recursos publicados por PharmaTech Pro.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => reelsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    className="text-xs font-bold text-[#0e9aa7] hover:text-[#08203e] underline underline-offset-2 cursor-pointer"
+                  >
+                    Ver cápsulas
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[#cde6ea] bg-[#f8fbfc] p-4 flex items-start gap-3.5 hover:border-[#7cd0db] transition-colors">
+                <div className="w-11 h-11 rounded-full bg-[#d5eff4] flex items-center justify-center shrink-0">
+                  <Share2 className="w-5 h-5 text-[#0e9aa7]" />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <h3 className="text-sm font-bold text-[#08203e]">Redes oficiales</h3>
+                  <p className="text-xs text-[#355070] leading-relaxed">
+                    Consulta las publicaciones de Instagram y Facebook.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => networksRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    className="text-xs font-bold text-[#0e9aa7] hover:text-[#08203e] underline underline-offset-2 cursor-pointer"
+                  >
+                    Ver redes
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[#cde6ea] bg-[#f8fbfc] p-4 flex items-start gap-3.5 hover:border-[#7cd0db] transition-colors">
+                <div className="w-11 h-11 rounded-full bg-[#d5eff4] flex items-center justify-center shrink-0">
+                  <Lightbulb className="w-5 h-5 text-[#0e9aa7]" />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <h3 className="text-sm font-bold text-[#08203e]">Sugerencias</h3>
+                  <p className="text-xs text-[#355070] leading-relaxed">
+                    Propón un tema para una próxima cápsula.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsSuggestionsModalOpen(true)}
+                    className="text-xs font-bold text-[#0e9aa7] hover:text-[#08203e] underline underline-offset-2 cursor-pointer"
+                  >
+                    Enviar sugerencia
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[#cde6ea] bg-[#f8fbfc] p-4 flex items-start gap-3.5 hover:border-[#7cd0db] transition-colors">
+                <div className="w-11 h-11 rounded-full bg-[#d5eff4] flex items-center justify-center shrink-0">
+                  <Video className="w-5 h-5 text-[#0e9aa7]" />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <h3 className="text-sm font-bold text-[#08203e]">Videos de la comunidad</h3>
+                  <p className="text-xs text-[#355070] leading-relaxed">
+                    Explora las cápsulas nacidas de tus sugerencias.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => suggestionVideosRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    className="text-xs font-bold text-[#0e9aa7] hover:text-[#08203e] underline underline-offset-2 cursor-pointer"
+                  >
+                    Ver videos
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="md:col-span-2 rounded-2xl border border-[#7cd0db] bg-[#eef9fb] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h3 className="text-base font-bold text-[#08203e] flex items-center gap-2">
+                  <MessageSquareHeart className="w-5 h-5 text-[#0e9aa7]" />
+                  <span>¿Qué tema farmacéutico te gustaría repasar?</span>
+                </h3>
+                <p className="text-xs sm:text-sm text-[#355070] max-w-xl">
+                  Envía tu propuesta para futuras cápsulas de farmacología, D.S. 466, cadena de frío o atención en mostrador. No ingreses datos de pacientes reales.
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={onNavigateToSurvey}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/20 text-xs font-semibold transition-colors cursor-pointer"
+                onClick={() => setIsSuggestionsModalOpen(true)}
+                className="px-5 py-2.5 rounded-xl bg-[#0e9aa7] hover:bg-[#0b8591] text-white text-xs font-bold cursor-pointer shrink-0"
               >
-                <span>Ir a Encuesta completa</span>
-                <ArrowRight className="w-3.5 h-3.5 text-teal-300" />
+                Abrir Sugerencias
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
+
+        {/* Full-width pale-turquoise CTA matching computador-4.png */}
+        <button
+          type="button"
+          onClick={() => reelsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          className="w-full py-3 rounded-2xl bg-[#e6f6f9] hover:bg-[#d5eff4] text-[#08203e] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+        >
+          Ver más publicaciones
+        </button>
       </div>
 
       {/* 2. Tarjetas de Canales Oficiales: Instagram y Facebook */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div ref={networksRef} className="grid grid-cols-1 md:grid-cols-2 gap-5 scroll-mt-20">
         {/* Card Instagram */}
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow">
           <div className="space-y-3">
@@ -242,10 +384,12 @@ export const SocialCommunitySection: React.FC<SocialCommunitySectionProps> = ({
       </div>
 
       {/* 2.5. Nueva Sección: Videos nacidos de tus sugerencias (Comunidad Co-creativa) */}
-      <SuggestionVideosSection />
+      <div ref={suggestionVideosRef} className="scroll-mt-20">
+        <SuggestionVideosSection />
+      </div>
 
       {/* 3. Panel de Reels Educativos */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-6">
+      <div ref={reelsRef} className="bg-white rounded-3xl border border-[#cde6ea] p-6 shadow-2xs space-y-6 scroll-mt-20">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
             <div className="flex items-center gap-2">

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { SHOW_PRECEPTOR_IA } from '../config/featureFlags';
 import {
   Search,
   BookMarked,
@@ -540,7 +541,7 @@ export const ClinicalGlossary: React.FC<ClinicalGlossaryProps> = ({ onAskPrecept
                     ))}
                   </div>
 
-                  {onAskPreceptor && (
+                  {SHOW_PRECEPTOR_IA && onAskPreceptor && (
                     <button
                       onClick={() => onAskPreceptor(item.term)}
                       className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 hover:text-teal-900 hover:bg-teal-50 px-2 py-1 rounded-md transition-colors cursor-pointer"

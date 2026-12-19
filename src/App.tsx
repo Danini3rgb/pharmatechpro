@@ -29,6 +29,7 @@ import { syncUserProfileToFirestore, saveEvaluationToFirestore } from './service
 import { recordVisit } from './services/visitTracker';
 import { getNamedAppUrl, getShareableTextWithTitle, APP_FULL_TITLE } from './utils/urlHelper';
 import { parseHashToTab, type TabType } from './types/navigation';
+import { SHOW_PRECEPTOR_IA } from './config/featureFlags';
 
 const parseHashTab = (): TabType => {
   try {
@@ -403,46 +404,46 @@ function AppContent() {
 
       {/* Subnavegación unificada dentro de Academia: Asignaturas TENS, Lecciones BPD y Evaluaciones */}
       {isAcademiaActive && (
-        <div className="no-print bg-[#0b1b32] border-b border-teal-900/60 text-white">
+        <div className="no-print bg-[#f8fafc] border-b border-[#cde6ea] text-[#08203e]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-teal-300 font-semibold hidden sm:inline">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0e9aa7] hidden sm:inline">
               Secciones de Academia
             </span>
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setActiveTab('estudiantes')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border ${
                   activeTab === 'estudiantes'
-                    ? 'bg-teal-400 text-slate-950 font-bold shadow-2xs'
-                    : 'bg-white/10 text-slate-200 hover:bg-white/15'
+                    ? 'bg-[#081b33] text-white border-[#081b33] shadow-2xs'
+                    : 'bg-white text-[#08203e] border-[#cde6ea] hover:bg-[#eef9fb]'
                 }`}
               >
-                <GraduationCap className="w-3.5 h-3.5 shrink-0" />
-                <span>Asignaturas TENS</span>
+                <GraduationCap className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'estudiantes' ? 'text-[#22b8cf]' : 'text-[#0e9aa7]'}`} />
+                <span>Asignaturas y ruta</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('lecciones')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border ${
                   activeTab === 'lecciones'
-                    ? 'bg-teal-400 text-slate-950 font-bold shadow-2xs'
-                    : 'bg-white/10 text-slate-200 hover:bg-white/15'
+                    ? 'bg-[#081b33] text-white border-[#081b33] shadow-2xs'
+                    : 'bg-white text-[#08203e] border-[#cde6ea] hover:bg-[#eef9fb]'
                 }`}
               >
-                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <BookOpen className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'lecciones' ? 'text-[#22b8cf]' : 'text-[#0e9aa7]'}`} />
                 <span>Lecciones BPD</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('evaluaciones')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border ${
                   activeTab === 'evaluaciones'
-                    ? 'bg-teal-400 text-slate-950 font-bold shadow-2xs'
-                    : 'bg-white/10 text-slate-200 hover:bg-white/15'
+                    ? 'bg-[#081b33] text-white border-[#081b33] shadow-2xs'
+                    : 'bg-white text-[#08203e] border-[#cde6ea] hover:bg-[#eef9fb]'
                 }`}
               >
-                <Award className="w-3.5 h-3.5 shrink-0" />
+                <Award className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'evaluaciones' ? 'text-[#22b8cf]' : 'text-[#0e9aa7]'}`} />
                 <span>Evaluaciones</span>
               </button>
             </div>
@@ -450,14 +451,14 @@ function AppContent() {
         </div>
       )}
 
-      <main className="flex-1">
+      <main className="flex-1 bg-[#f8fafc]">
         {/* 1. Portada Principal */}
         {activeTab === 'inicio' && (
           <MainWebCover
             onNavigateTab={setActiveTab}
             onOpenAIPrecautions={() => setIsAIPrecautionsOpen(true)}
             onOpenChileanStandards={() => setIsChileanStandardsOpen(true)}
-            onOpenPreceptor={() => setIsPreceptorOpen(true)}
+            onOpenPreceptor={SHOW_PRECEPTOR_IA ? () => setIsPreceptorOpen(true) : undefined}
             onOpenPrescriptionAuditor={() => setIsPrescriptionAuditorOpen(true)}
             onOpenInteractions={() => setIsInteractionsOpen(true)}
             onOpenDataProtection={() => setIsDataProtectionOpen(true)}
@@ -473,9 +474,10 @@ function AppContent() {
               section="biblioteca"
               onOpenAIPrecautions={() => setIsAIPrecautionsOpen(true)}
               onOpenChileanStandards={() => setIsChileanStandardsOpen(true)}
+              onOpenDataProtection={() => setIsDataProtectionOpen(true)}
             />
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-              <ISPDrugSheetsLibrary onAskPreceptor={(_drugName) => setIsPreceptorOpen(true)} />
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+              <ISPDrugSheetsLibrary onAskPreceptor={SHOW_PRECEPTOR_IA ? (_drugName) => setIsPreceptorOpen(true) : undefined} />
             </div>
           </div>
         )}
@@ -487,6 +489,7 @@ function AppContent() {
               section="casos"
               onOpenAIPrecautions={() => setIsAIPrecautionsOpen(true)}
               onOpenChileanStandards={() => setIsChileanStandardsOpen(true)}
+              onOpenDataProtection={() => setIsDataProtectionOpen(true)}
               completedCount={completedCases.length}
               totalCount={6}
             />
@@ -554,13 +557,15 @@ function AppContent() {
               section="herramientas"
               onOpenAIPrecautions={() => setIsAIPrecautionsOpen(true)}
               onOpenChileanStandards={() => setIsChileanStandardsOpen(true)}
+              onOpenDataProtection={() => setIsDataProtectionOpen(true)}
             />
             <ClinicalToolkit
               onOpenInteractions={() => setIsInteractionsOpen(true)}
               onOpenPrescriptionAuditor={() => setIsPrescriptionAuditorOpen(true)}
-              onAskPreceptor={(_drugName) => setIsPreceptorOpen(true)}
+              onAskPreceptor={SHOW_PRECEPTOR_IA ? (_drugName) => setIsPreceptorOpen(true) : undefined}
               onOpenAIPrecautions={() => setIsAIPrecautionsOpen(true)}
               onOpenChileanStandards={() => setIsChileanStandardsOpen(true)}
+              onNavigateToCases={() => setActiveTab('casos')}
             />
           </div>
         )}
@@ -568,17 +573,17 @@ function AppContent() {
         {/* 8. Encuesta y Sugerencias (#encuesta) */}
         {activeTab === 'encuesta' && (
           <div>
-            <div className="bg-[#0b1b32] border-b border-teal-900/60 text-white">
+            <div className="bg-[#f8fafc] border-b border-[#cde6ea] text-[#08203e]">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => setActiveTab('comunidad')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-300 hover:text-teal-200 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0e9aa7] hover:text-[#08203e] cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Volver a Comunidad</span>
                 </button>
-                <span className="text-[11px] font-mono text-slate-300">Encuesta Anónima</span>
+                <span className="text-[11px] font-mono text-[#355070]">Encuesta Anónima</span>
               </div>
             </div>
             <SurveySuggestionsSection />
@@ -592,6 +597,7 @@ function AppContent() {
               section="perfil"
               onOpenAIPrecautions={() => setIsAIPrecautionsOpen(true)}
               onOpenChileanStandards={() => setIsChileanStandardsOpen(true)}
+              onOpenDataProtection={() => setIsDataProtectionOpen(true)}
               onOpenVisitsCounter={() => setIsVisitsCounterOpen(true)}
             />
             <UserProfile
@@ -614,11 +620,19 @@ function AppContent() {
 
         {/* 10. Comunidad Oficial (#comunidad) */}
         {activeTab === 'comunidad' && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <SocialCommunitySection
-              onOpenInstallModal={() => setIsInstallModalOpen(true)}
-              onNavigateToSurvey={() => setActiveTab('encuesta')}
+          <div>
+            <SectionHeroCover
+              section="comunidad"
+              onOpenAIPrecautions={() => setIsAIPrecautionsOpen(true)}
+              onOpenChileanStandards={() => setIsChileanStandardsOpen(true)}
+              onOpenDataProtection={() => setIsDataProtectionOpen(true)}
             />
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+              <SocialCommunitySection
+                onOpenInstallModal={() => setIsInstallModalOpen(true)}
+                onNavigateToSurvey={() => setActiveTab('encuesta')}
+              />
+            </div>
           </div>
         )}
       </main>
@@ -650,12 +664,14 @@ function AppContent() {
         onClose={() => setIsChileanStandardsOpen(false)}
       />
 
-      {/* AI Preceptor Modal */}
-      <AIPreceptorModal
-        isOpen={isPreceptorOpen}
-        onClose={() => setIsPreceptorOpen(false)}
-        onOpenAIPrecautions={() => setIsAIPrecautionsOpen(true)}
-      />
+      {/* AI Preceptor Modal (reversibly hidden behind SHOW_PRECEPTOR_IA) */}
+      {SHOW_PRECEPTOR_IA && (
+        <AIPreceptorModal
+          isOpen={isPreceptorOpen}
+          onClose={() => setIsPreceptorOpen(false)}
+          onOpenAIPrecautions={() => setIsAIPrecautionsOpen(true)}
+        />
+      )}
 
       {/* AI Clinical Drug Interactions Modal */}
       <AIInteractionsModal
