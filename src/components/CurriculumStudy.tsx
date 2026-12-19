@@ -18,6 +18,7 @@ import { PHARMACOLOGY_APPLICATIONS } from '../data/curriculum/pharmacologyApplic
 import { LESSONS } from '../data/curriculum/lessons';
 import { STUDY_SUPPLEMENTS } from '../data/curriculum/studySupplements';
 import { StudyLesson, StudyExtras } from './StudyLesson';
+import { CourseStudyResources } from './CourseStudyResources';
 
 type MobileStep = 'courses' | 'index' | 'reading' | 'exam';
 
@@ -177,6 +178,8 @@ export function CurriculumStudy() {
           {completedInCourse} / {course.chapters.length} capítulos estudiados en este ramo
         </div>
       </div>
+
+      <CourseStudyResources courseId={course.id} title={course.title}/>
 
       {/* MOBILE FLOW (celular-2.png): Academia → Ramo → Ver índice → Unidad → Capítulo → Lectura */}
       <div className="lg:hidden space-y-4">
@@ -636,7 +639,7 @@ export function CurriculumStudy() {
 
       {/* Bottom Academic Disclaimer */}
       <p className="text-[11px] text-[#355070] pt-1">
-        Academia · Formación complementaria. Material educativo en desarrollo y sujeto a revisión profesional; los resultados son internos y no reemplazan evaluaciones oficiales ni habilitan para ejercer.
+        Academia · Formación complementaria. Material educativo sujeto a revisión profesional independiente. Los resultados son internos y no reemplazan evaluaciones oficiales ni habilitan para ejercer.
       </p>
     </section>
   );
