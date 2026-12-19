@@ -1,4 +1,5 @@
 import type { Lesson } from './lessons';
+import { deepenAdvanced } from './advancedDepth';
 
 type Module = {code:string; title:string; scope:string; sources:[string,string][]; lessons:Lesson[]};
 const oncSources: [string,string][] = [
@@ -20,7 +21,7 @@ function lesson(title:string, goal:string, opening:string, sections:Lesson['sect
   return {goal: title + ' · ' + goal, opening, sections, examples, practice, takeaway, feedback:takeaway, sources};
 }
 
-export const ADVANCED_MODULES: Module[] = [
+const BASE_MODULES: Module[] = [
   {code:'ONC-402',title:'Farmacoterapia oncológica y residuos citotóxicos',scope:'Seguridad, trazabilidad y coordinación del equipo',sources:oncSources,lessons:[
     lesson('1 · Medicamentos peligrosos','Distinguir actividad terapéutica, peligro y exposición.',
       'En una recepción aparecen dos medicamentos oncológicos y una etiqueta advierte peligro. El nombre del tratamiento por sí solo no describe todas las vías de exposición.',[
@@ -154,3 +155,7 @@ export const ADVANCED_MODULES: Module[] = [
       'La conciliación conserva trazabilidad y permite resolver diferencias con evidencia.',gasSources),
   ]},
 ];
+
+export const ADVANCED_MODULES: Module[] = BASE_MODULES.map(module => ({
+  ...module, lessons: module.lessons.map((lesson, index) => deepenAdvanced(module.code, index, lesson)),
+}));
