@@ -8,6 +8,7 @@ import { CHEMISTRY_LESSONS } from './chemistryLessons';
 import { MATH_LESSONS } from './mathLessons';
 import { ANATOMY_LESSONS } from './anatomyLessons';
 import { REMAINING_LESSONS } from './remainingLessons';
+import { deepenLesson } from './deepStudy';
 
 export type Lesson = {
   curve?: import('./studyCurves').CurveKey;
@@ -22,7 +23,7 @@ export type Lesson = {
   sources: [title: string, url: string][];
 };
 
-export const LESSONS: Partial<Record<string, Record<string, Lesson>>> = {
+const BASE_LESSONS: Partial<Record<string, Record<string, Lesson>>> = {
   ...REMAINING_LESSONS,
   quimica: CHEMISTRY_LESSONS,
   matematica: MATH_LESSONS,
@@ -34,3 +35,10 @@ export const LESSONS: Partial<Record<string, Record<string, Lesson>>> = {
   tic: TIC_LESSONS,
   'farmacologia-basica': FARMACOLOGIABASICA_LESSONS,
 };
+
+export const LESSONS: Partial<Record<string, Record<string, Lesson>>> = Object.fromEntries(
+  Object.entries(BASE_LESSONS).map(([id, chapters]) => [
+    id, Object.fromEntries(Object.entries(chapters ?? {}).map(([title, lesson], index) =>
+      [title, deepenLesson(id, index, lesson)])),
+  ]),
+);
