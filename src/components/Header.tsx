@@ -98,9 +98,9 @@ export const Header: React.FC<HeaderProps> = ({
             : 'bg-[#071324]/95 backdrop-blur-md border-b border-slate-800/90 text-white shadow-sm'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className={`mx-auto w-full ${portadaMode ? 'max-w-7xl px-4 sm:px-6 lg:px-8' : 'max-w-[1440px] px-3 sm:px-5 lg:px-6 xl:px-8'}`}>
           <div
-            className={`flex items-center justify-between gap-2 sm:gap-3 min-w-0 ${
+            className={`flex items-center justify-between gap-2 sm:gap-3 lg:gap-4 min-w-0 ${
               portadaMode ? 'h-14 md:h-12' : 'h-14 sm:h-16'
             }`}
           >
@@ -151,7 +151,7 @@ export const Header: React.FC<HeaderProps> = ({
             {!portadaMode && (
               <nav
                 aria-label="Navegación principal"
-                className="hidden lg:flex items-center gap-1.5 xl:gap-2.5 text-xs xl:text-sm font-medium min-w-0"
+                className="hidden xl:flex items-center gap-0.5 2xl:gap-1.5 text-xs 2xl:text-[13px] font-medium shrink-0"
               >
                 {TOP_NAV_ITEMS.map((item) => {
                   const active = isTopNavItemActive(item, activeTab);
@@ -164,7 +164,7 @@ export const Header: React.FC<HeaderProps> = ({
                         setActiveTab(item.targetTab);
                       }}
                       aria-current={active ? 'page' : undefined}
-                      className={`whitespace-nowrap px-2.5 xl:px-3 py-1.5 rounded-xl transition-all cursor-pointer border ${
+                      className={`whitespace-nowrap shrink-0 px-2 2xl:px-2.5 py-1.5 rounded-xl transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${
                         active
                           ? 'bg-teal-500/20 text-teal-300 border-teal-400/50 font-semibold shadow-2xs'
                           : 'border-transparent text-slate-300 hover:text-white hover:bg-white/10'
@@ -183,22 +183,23 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={onShareWeb}
+                  aria-label={copiedLink ? 'Enlace copiado' : 'Compartir plataforma'}
                   className={`${
                     portadaMode
-                      ? 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[#0a2342] text-xs font-medium transition-colors cursor-pointer'
-                      : 'hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-700 bg-[#0d213d] hover:bg-[#132c4f] text-slate-200 text-xs font-medium transition-colors cursor-pointer'
+                      ? 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[#0a2342] text-xs font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500'
+                      : 'hidden xl:inline-flex items-center gap-1.5 px-2 py-1.5 2xl:px-2.5 rounded-xl border border-slate-700 bg-[#0d213d] hover:bg-[#132c4f] text-slate-200 text-xs font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400'
                   }`}
                   title="Compartir o copiar enlace de la plataforma"
                 >
                   {copiedLink ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-teal-600" />
-                      <span className="text-teal-700 font-semibold">¡Copiado!</span>
+                      <Check className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+                      <span className={`${portadaMode ? 'text-teal-700' : 'text-teal-300'} font-semibold hidden 2xl:inline`}>¡Copiado!</span>
                     </>
                   ) : (
                     <>
-                      <Share2 className="w-3.5 h-3.5 text-teal-600" />
-                      <span>Compartir</span>
+                      <Share2 className={`w-3.5 h-3.5 shrink-0 ${portadaMode ? 'text-teal-600' : 'text-teal-400'}`} />
+                      <span className={portadaMode ? 'inline' : 'hidden 2xl:inline'}>Compartir</span>
                     </>
                   )}
                 </button>
@@ -228,8 +229,8 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={onOpenVisitsCounter}
                   className={`${
                     portadaMode
-                      ? 'hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-bold transition-all cursor-pointer'
-                      : 'inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition-all cursor-pointer'
+                      ? 'hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500'
+                      : 'inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400'
                   }`}
                   title="Mostrador Oficial de Visitas en Vivo (Exclusivo Fundador)"
                 >
@@ -278,7 +279,7 @@ export const Header: React.FC<HeaderProps> = ({
                     )}
                   </div>
 
-                  <div className="hidden xl:block text-left min-w-0 max-w-[110px]">
+                  <div className={`text-left min-w-0 max-w-[110px] ${portadaMode ? 'hidden xl:block' : 'hidden 2xl:block'}`}>
                     <div className={`text-xs font-bold truncate leading-tight ${portadaMode ? 'text-white md:text-[#08203e]' : 'text-white'}`}>
                       {user.name}
                     </div>
@@ -619,7 +620,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-expanded={isPortadaMenuOpen}
               aria-controls="mobile-portada-menu-drawer"
               aria-label="Abrir menú de navegación"
-              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-white text-xs font-semibold cursor-pointer"
+              className={`${portadaMode ? 'md:hidden' : 'xl:hidden'} inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 border border-teal-400/50 text-white text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400`}
             >
               <Menu className="w-4 h-4 text-teal-300 shrink-0" />
               <span>Menú</span>
@@ -636,7 +637,7 @@ export const Header: React.FC<HeaderProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Menú principal"
-        className="lg:hidden fixed inset-0 z-50 bg-[#f9fbfc] text-[#08203e] flex flex-col justify-between overflow-y-auto overflow-x-hidden"
+        className={`${portadaMode ? 'md:hidden' : 'xl:hidden'} fixed inset-0 z-50 bg-[#f9fbfc] text-[#08203e] flex flex-col justify-between overflow-y-auto overflow-x-hidden`}
       >
         {/* Dark-Navy Top Bar */}
         <div className="bg-[#081b33] text-white px-5 h-14 flex items-center justify-between shrink-0">

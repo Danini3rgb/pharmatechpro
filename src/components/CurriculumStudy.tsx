@@ -178,15 +178,15 @@ export function CurriculumStudy() {
       {/* MOBILE FLOW (celular-2.png): Academia → Ramo → Ver índice → Unidad → Capítulo → Lectura */}
       <div className="lg:hidden space-y-4">
         {mobileStep === 'courses' && (
-          <div className="bg-white rounded-2xl border border-[#cde6ea] p-4 space-y-4 shadow-2xs">
-            <div className="flex flex-wrap gap-1.5">
+          <div className="bg-white rounded-2xl border border-[#cde6ea] p-3.5 space-y-3 shadow-2xs">
+            <div className="grid grid-cols-4 gap-1.5">
               {SEMESTER_META.map(s => (
                 <button
                   key={s.num}
                   type="button"
                   aria-pressed={semester === s.num}
                   onClick={() => selectSemester(s.num)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                     semester === s.num
                       ? 'bg-[#081b33] text-white'
                       : 'bg-[#f1f6f8] text-[#08203e] border border-[#cde6ea]'
@@ -197,10 +197,28 @@ export function CurriculumStudy() {
               ))}
             </div>
 
+            <div className="rounded-xl bg-[#eef9fb] border border-[#7cd0db] p-3 flex flex-col gap-2">
+              <div className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#0e9aa7]">
+                  Ramo seleccionado · Semestre {semester}
+                </span>
+                <span className="block text-sm font-bold text-[#08203e] leading-snug mt-0.5">
+                  {course.title}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileStep('index')}
+                className="w-full py-2.5 rounded-xl bg-[#0e9aa7] hover:bg-[#0b8591] text-white text-sm font-bold transition-colors cursor-pointer shadow-2xs"
+              >
+                Ver índice
+              </button>
+            </div>
+
             <div className="divide-y divide-[#cde6ea]/80">
-              <div className="py-2.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#0e9aa7]">
-                  Formación TNS en Farmacia · Semestre {semester}
+              <div className="py-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#355070]">
+                  Otros ramos · Semestre {semester}
                 </p>
               </div>
               {courses.map(item => {
@@ -211,7 +229,7 @@ export function CurriculumStudy() {
                     key={item.id}
                     type="button"
                     onClick={() => selectCourse(item.id)}
-                    className={`w-full text-left py-3 px-2.5 transition-colors cursor-pointer rounded-xl ${
+                    className={`w-full text-left py-2.5 px-2.5 transition-colors cursor-pointer rounded-xl ${
                       isSelected ? 'bg-[#eef9fb]' : 'hover:bg-[#f8fafc]'
                     }`}
                   >
@@ -234,14 +252,6 @@ export function CurriculumStudy() {
                 );
               })}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setMobileStep('index')}
-              className="w-full py-3 rounded-xl bg-[#0e9aa7] hover:bg-[#0b8591] text-white text-sm font-bold transition-colors cursor-pointer shadow-2xs"
-            >
-              Ver índice
-            </button>
           </div>
         )}
 

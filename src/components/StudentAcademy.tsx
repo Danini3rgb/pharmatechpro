@@ -218,33 +218,47 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Aviso de Alcance Académico y Complementación Formativa */}
-      <div className="p-4 rounded-xl bg-amber-50/90 border border-amber-300 flex items-start gap-3.5 shadow-2xs">
-        <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-        <div className="text-xs space-y-1">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-4 sm:space-y-6">
+      {/* Compact Scope Summary + Collapsible Full Academic Disclaimer */}
+      <details className="group rounded-xl bg-amber-50/90 border border-amber-300 shadow-2xs overflow-hidden">
+        <summary className="list-none px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-start sm:items-center justify-between gap-3 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-xl">
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
+            <p className="text-xs text-amber-950 leading-snug">
+              <strong className="font-bold">Aviso académico formativo:</strong>{' '}
+              Herramienta complementaria de estudio; no otorga títulos ni habilita para ejercer.
+            </p>
+          </div>
+          <span className="text-[11px] font-bold text-amber-900 underline underline-offset-2 whitespace-nowrap shrink-0 group-open:hidden">
+            Ver aviso completo
+          </span>
+          <span className="text-[11px] font-bold text-amber-900 underline underline-offset-2 whitespace-nowrap shrink-0 hidden group-open:inline">
+            Ocultar aviso
+          </span>
+        </summary>
+        <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-1 border-t border-amber-200/80 text-xs space-y-1.5 text-amber-900 leading-relaxed">
           <p className="font-bold text-amber-950">
             Aviso académico formativo y alcance pedagógico
           </p>
-          <p className="text-amber-900 leading-relaxed">
+          <p>
             PharmaTech Pro es una plataforma educativa digital diseñada como herramienta complementaria de estudio, entrenamiento y actualización de conocimientos para estudiantes de Técnico de Nivel Superior (TENS) en Farmacia y profesionales del área farmacéutica.
           </p>
-          <p className="text-amber-900 leading-relaxed">
+          <p>
             Sus contenidos, simuladores y microevaluaciones tienen fines educativos y de perfeccionamiento formativo. No sustituyen la docencia formal, las clases presenciales, los laboratorios prácticos ni las actividades en campos clínicos impartidos por instituciones de educación superior.
           </p>
-          <p className="text-amber-900 leading-relaxed">
+          <p>
             PharmaTech Pro no otorga títulos técnicos, grados académicos ni habilitaciones profesionales. Sus contenidos no reemplazan la formación formal ni los requisitos legales aplicables al ejercicio profesional en Chile.
           </p>
         </div>
-      </div>
+      </details>
 
       {/* Clean Light Academic Summary Header (computador-2.png & celular-2.png) */}
-      <div className="rounded-2xl border border-[#cde6ea] bg-white p-5 sm:p-6 shadow-2xs space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
+      <div className="rounded-2xl border border-[#cde6ea] bg-white p-3.5 sm:p-5 lg:p-6 shadow-2xs space-y-3 sm:space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+          <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0e9aa7]">
-                <GraduationCap className="w-4 h-4 text-[#0e9aa7]" />
+                <GraduationCap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0e9aa7]" />
                 <span>Zona Estudiantes · Formación TENS en Farmacia</span>
               </span>
               {isMasterAdmin && onOpenInstallModal && (
@@ -258,15 +272,19 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
                 </button>
               )}
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold font-display text-[#08203e] tracking-tight">
+            <h2 className="text-lg sm:text-2xl font-bold font-display text-[#08203e] tracking-tight leading-snug">
               Ruta de estudio de Técnico en Farmacia
             </h2>
-            <p className="text-xs sm:text-sm text-[#355070] max-w-2xl leading-relaxed">
+            <p className="hidden sm:block text-xs sm:text-sm text-[#355070] max-w-2xl leading-relaxed">
               Explora los capítulos de cada semestre y evalúa lo aprendido en cada asignatura. También puedes repasar el material anterior, practicar con tarjetas y hacer el simulacro de grado.
+            </p>
+            {/* Compact 1-line metrics on mobile so courses & Ver índice sit near the fold */}
+            <p className="sm:hidden text-[11px] font-medium text-[#355070]">
+              {STUDY_COURSES.length} asignaturas · {STUDY_COURSES.reduce((sum, course) => sum + course.chapters.length, 0)} capítulos · {STUDENT_EXAM_QUESTIONS.length} simulacro · {FLASHCARDS_DATA.length} flashcards
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs shrink-0">
+          <div className="hidden sm:grid grid-cols-4 gap-2.5 text-xs shrink-0">
             <div className="px-3 py-2 rounded-xl bg-[#f8fafc] border border-[#cde6ea]">
               <span className="block font-mono font-bold text-base text-[#08203e]">{STUDY_COURSES.length}</span>
               <span className="text-[#355070] text-[11px]">Asignaturas</span>
@@ -286,13 +304,13 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
           </div>
         </div>
 
-        {/* Sub-tab Navigation */}
-        <div className="border-t border-[#cde6ea]/80 pt-3 flex flex-wrap items-center gap-1.5 sm:gap-2">
+        {/* Sub-tab Navigation (compact wrap on mobile, full pills on desktop) */}
+        <div className="border-t border-[#cde6ea]/80 pt-2.5 sm:pt-3 flex flex-wrap items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             aria-pressed={activeSubTab === 'ruta'}
             onClick={() => setActiveSubTab('ruta')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer border transition-colors ${
+            className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold rounded-xl cursor-pointer border transition-colors whitespace-nowrap ${
               activeSubTab === 'ruta'
                 ? 'bg-[#0e9aa7] border-[#0e9aa7] text-white font-bold shadow-2xs'
                 : 'bg-white border-[#cde6ea] text-[#08203e] hover:bg-[#eef9fb]'
@@ -301,52 +319,59 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
             Ruta de estudio
           </button>
           <button
+            type="button"
             onClick={() => setActiveSubTab('lecciones')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 border ${
+            className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold rounded-xl transition-colors cursor-pointer flex items-center gap-1 border whitespace-nowrap ${
               activeSubTab === 'lecciones'
                 ? 'bg-[#0e9aa7] border-[#0e9aa7] text-white font-bold shadow-2xs'
                 : 'bg-white border-[#cde6ea] text-[#08203e] hover:bg-[#eef9fb]'
             }`}
           >
             <span>Material anterior ({lessonsList.length})</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${activeSubTab === 'lecciones' ? 'bg-white/20 text-white' : 'bg-[#eef9fb] text-[#0e9aa7]'}`}>
+            <span className={`hidden sm:inline px-1.5 py-0.2 rounded-full text-[10px] ${activeSubTab === 'lecciones' ? 'bg-white/20 text-white' : 'bg-[#eef9fb] text-[#0e9aa7]'}`}>
               {totalSlidesInCurriculum} diapos
             </span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveSubTab('examen')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer border ${
+            className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold rounded-xl transition-colors cursor-pointer border whitespace-nowrap ${
               activeSubTab === 'examen'
                 ? 'bg-[#0e9aa7] border-[#0e9aa7] text-white font-bold shadow-2xs'
                 : 'bg-white border-[#cde6ea] text-[#08203e] hover:bg-[#eef9fb]'
             }`}
           >
-            Simulacro Grado (1.0 - 7.0)
+            <span className="sm:hidden">Simulacro (1-7)</span>
+            <span className="hidden sm:inline">Simulacro Grado (1.0 - 7.0)</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveSubTab('flashcards')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer border ${
+            className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold rounded-xl transition-colors cursor-pointer border whitespace-nowrap ${
               activeSubTab === 'flashcards'
                 ? 'bg-[#0e9aa7] border-[#0e9aa7] text-white font-bold shadow-2xs'
                 : 'bg-white border-[#cde6ea] text-[#08203e] hover:bg-[#eef9fb]'
             }`}
           >
-            Flashcards de Repaso
+            <span className="sm:hidden">Flashcards</span>
+            <span className="hidden sm:inline">Flashcards de Repaso</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveSubTab('glosario')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 border ${
+            className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold rounded-xl transition-colors cursor-pointer flex items-center gap-1 border whitespace-nowrap ${
               activeSubTab === 'glosario'
                 ? 'bg-[#0e9aa7] border-[#0e9aa7] text-white font-bold shadow-2xs'
                 : 'bg-white border-[#cde6ea] text-[#08203e] hover:bg-[#eef9fb]'
             }`}
           >
-            <BookMarked className="w-3.5 h-3.5" />
+            <BookMarked className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             <span>Glosario ({TECHNICAL_GLOSSARY.length})</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveSubTab('practica')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer border ${
+            className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold rounded-xl transition-colors cursor-pointer border whitespace-nowrap ${
               activeSubTab === 'practica'
                 ? 'bg-[#0e9aa7] border-[#0e9aa7] text-white font-bold shadow-2xs'
                 : 'bg-white border-[#cde6ea] text-[#08203e] hover:bg-[#eef9fb]'

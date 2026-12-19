@@ -430,7 +430,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
 
       {/* Canva Mi Perfil Card (computador-4.png) */}
       <div className="bg-white rounded-3xl border border-[#cde6ea] p-6 shadow-2xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-[#cde6ea]/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#cde6ea]/80">
           <div className="flex items-start sm:items-center gap-4">
             <div className="relative shrink-0">
               {user?.avatarUrl ? (
@@ -505,7 +505,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {isEditing ? (
               <button
                 onClick={handleSaveProfile}
@@ -534,115 +534,22 @@ export const UserProfile: React.FC<UserProfileProps> = ({
           </div>
         </div>
 
-        {/* Google / Local Account Status Card */}
-        <div className="my-4 p-3.5 rounded-xl border border-slate-200/90 bg-linear-to-r from-slate-50 via-teal-50/20 to-blue-50/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
-              {isGoogleSession ? (
-                <GoogleIcon className="w-5 h-5" />
-              ) : (
-                <User className="w-5 h-5 text-slate-600" />
-              )}
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-slate-900">
-                  {isGoogleSession
-                    ? 'Cuenta Google Verificada y Conectada'
-                    : user
-                    ? 'Perfil Local de Demostración (No es cuenta Google)'
-                    : 'Modo Local (Invitado sin sesión Google)'}
-                </span>
-                {isGoogleSession ? (
-                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 font-mono">
-                    Sincronizada con Firestore
-                  </span>
-                ) : (
-                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 font-mono">
-                    Solo Navegador · Sin Firestore
-                  </span>
-                )}
-              </div>
-              <div className="text-slate-600 font-mono text-[11px] mt-0.5">
-                {isGoogleSession
-                  ? user?.email
-                  : user
-                  ? `${user.email} — Perfil ficticio de práctica local (sin verificación Google ni respaldo en la nube).`
-                  : 'Tus avances se guardan solo en este navegador. Inicia sesión real con Google para sincronizar con Firestore.'}
-              </div>
-            </div>
+        {/* Unboxed metadata strip + quick anchor to account & privacy settings */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold text-teal-700">Registro de Estudio Interno</span>
+            <span aria-hidden="true">·</span>
+            <span>Uso formativo complementario</span>
+            <span aria-hidden="true">·</span>
+            <span>No otorga títulos ni certificados. Tampoco habilita para ejercer.</span>
           </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {user ? (
-              <>
-                <button
-                  onClick={switchAccount}
-                  className="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg font-medium text-slate-700 transition-colors cursor-pointer"
-                >
-                  {isGoogleSession ? 'Cambiar cuenta' : 'Conectar Google o cambiar'}
-                </button>
-                <button
-                  onClick={logout}
-                  className="px-2.5 py-1.5 text-red-600 hover:bg-red-50 rounded-lg font-medium transition-colors cursor-pointer"
-                >
-                  {isGoogleSession ? 'Cerrar sesión' : 'Salir de demo'}
-                </button>
-              </>
-            ) : (
-              <button
-                onClick={openLoginModal}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold transition-colors cursor-pointer shadow-xs"
-              >
-                <GoogleIcon className="w-3.5 h-3.5" />
-                <span>Acceder con Google</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Data Storage & Privacy Notice Card (Honest scope, no overclaims) */}
-        <div className="my-4 p-4 rounded-xl border border-slate-200 bg-slate-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-start sm:items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0 shadow-2xs">
-              <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-slate-900">
-                  Almacenamiento Local, Firestore y Uso Seguro de Datos
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-100 text-teal-800 border border-teal-200 font-mono">
-                  Local vs Cloud Firestore
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-900 border border-amber-200">
-                  Sin datos de pacientes
-                </span>
-              </div>
-              <p className="text-slate-600 text-[11px] mt-1 max-w-2xl leading-relaxed">
-                En modo local o demo los datos quedan en tu navegador (<code className="font-mono">localStorage</code>). Solo al iniciar sesión real con Google se sincronizan en Firestore bajo tu UID. <strong>No ingreses datos que identifiquen a pacientes reales.</strong>
-              </p>
-            </div>
-          </div>
-
-          {onOpenDataProtection && (
-            <button
-              onClick={onOpenDataProtection}
-              className="px-3.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 rounded-lg font-semibold transition-colors cursor-pointer shrink-0 shadow-2xs flex items-center gap-1.5 self-start sm:self-auto"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-teal-700" />
-              <span>Ver Información de Privacidad</span>
-            </button>
-          )}
-        </div>
-
-        {/* Unboxed metadata strip */}
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 pt-1">
-          <span className="font-semibold text-teal-700">Registro de Estudio Interno</span>
-          <span aria-hidden="true">·</span>
-          <span>Uso formativo complementario</span>
-          <span aria-hidden="true">·</span>
-          <span>No otorga títulos ni certificados. Tampoco habilita para ejercer.</span>
+          <button
+            type="button"
+            onClick={() => scrollToProfileSection('perfil-cuenta')}
+            className="text-xs font-semibold text-[#0e9aa7] hover:text-[#08203e] underline underline-offset-2 cursor-pointer"
+          >
+            Cuenta y privacidad
+          </button>
         </div>
       </div>
 
@@ -849,6 +756,118 @@ export const UserProfile: React.FC<UserProfileProps> = ({
           <div className="text-[11px] text-slate-500 mt-1">
             Basado en decisiones clínicas
           </div>
+        </div>
+      </div>
+
+      {/* Cuenta, sincronización y privacidad (movido bajo Resumen de avance y Mis logros según computador-4.png) */}
+      <div id="perfil-cuenta" className="scroll-mt-20 bg-white rounded-3xl border border-[#cde6ea] p-5 sm:p-6 shadow-2xs space-y-4">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#cde6ea]/70">
+          <h3 className="text-base font-bold text-[#08203e] font-display">
+            Cuenta, sincronización y privacidad
+          </h3>
+          <span className="text-[11px] font-medium text-[#355070]">Configuración y resguardo de datos</span>
+        </div>
+
+        {/* Google / Local Account Status Card */}
+        <div className="p-3.5 rounded-xl border border-slate-200/90 bg-linear-to-r from-slate-50 via-teal-50/20 to-blue-50/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0">
+              {isGoogleSession ? (
+                <GoogleIcon className="w-5 h-5" />
+              ) : (
+                <User className="w-5 h-5 text-slate-600" />
+              )}
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold text-slate-900">
+                  {isGoogleSession
+                    ? 'Cuenta Google Verificada y Conectada'
+                    : user
+                    ? 'Perfil Local de Demostración (No es cuenta Google)'
+                    : 'Modo Local (Invitado sin sesión Google)'}
+                </span>
+                {isGoogleSession ? (
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 font-mono">
+                    Sincronizada con Firestore
+                  </span>
+                ) : (
+                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 font-mono">
+                    Solo Navegador · Sin Firestore
+                  </span>
+                )}
+              </div>
+              <div className="text-slate-600 font-mono text-[11px] mt-0.5">
+                {isGoogleSession
+                  ? user?.email
+                  : user
+                  ? `${user.email} — Perfil ficticio de práctica local (sin verificación Google ni respaldo en la nube).`
+                  : 'Tus avances se guardan solo en este navegador. Inicia sesión real con Google para sincronizar con Firestore.'}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {user ? (
+              <>
+                <button
+                  onClick={switchAccount}
+                  className="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg font-medium text-slate-700 transition-colors cursor-pointer"
+                >
+                  {isGoogleSession ? 'Cambiar cuenta' : 'Conectar Google o cambiar'}
+                </button>
+                <button
+                  onClick={logout}
+                  className="px-2.5 py-1.5 text-red-600 hover:bg-red-50 rounded-lg font-medium transition-colors cursor-pointer"
+                >
+                  {isGoogleSession ? 'Cerrar sesión' : 'Salir de demo'}
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={openLoginModal}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold transition-colors cursor-pointer shadow-xs"
+              >
+                <GoogleIcon className="w-3.5 h-3.5" />
+                <span>Acceder con Google</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Data Storage & Privacy Notice Card (Honest scope, no overclaims) */}
+        <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold text-slate-900">
+                  Almacenamiento Local, Firestore y Uso Seguro de Datos
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-100 text-teal-800 border border-teal-200 font-mono">
+                  Local vs Cloud Firestore
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-900 border border-amber-200">
+                  Sin datos de pacientes
+                </span>
+              </div>
+              <p className="text-slate-600 text-[11px] mt-1 max-w-2xl leading-relaxed">
+                En modo local o demo los datos quedan en tu navegador (<code className="font-mono">localStorage</code>). Solo al iniciar sesión real con Google se sincronizan en Firestore bajo tu UID. <strong>No ingreses datos que identifiquen a pacientes reales.</strong>
+              </p>
+            </div>
+          </div>
+
+          {onOpenDataProtection && (
+            <button
+              onClick={onOpenDataProtection}
+              className="px-3.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 rounded-lg font-semibold transition-colors cursor-pointer shrink-0 shadow-2xs flex items-center gap-1.5 self-start sm:self-auto"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-teal-700" />
+              <span>Ver Información de Privacidad</span>
+            </button>
+          )}
         </div>
       </div>
 

@@ -502,7 +502,7 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div className="space-y-6">
           {/* Pediatric Dosing Sandbox */}
           <div className="bg-white rounded-3xl border-2 border-[#7cd0db] p-6 shadow-2xs space-y-5">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
@@ -528,6 +528,12 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
               </button>
             </div>
 
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Column: Parámetros */}
+              <div className="lg:col-span-7 space-y-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#0e9aa7]">
+                  Parámetros
+                </div>
             {/* Selector Explícito de Modalidad Posológica */}
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
               <span className="block text-slate-800 font-bold text-xs">
@@ -778,8 +784,14 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                   </span>
                 )}
               </div>
-            </div>
+              </div>
+              </div>
 
+              {/* Right Column: Resultado */}
+              <div className="lg:col-span-5 lg:border-l lg:border-[#cde6ea] lg:pl-6 space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#0e9aa7]">
+                  Resultado
+                </div>
             {/* Calculations Output Box */}
             {pediatricOutcome.status === 'invalid' ? (
               <div className="p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 space-y-2 shadow-xs">
@@ -886,6 +898,8 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                 </div>
               </div>
             )}
+              </div>
+            </div>
           </div>
 
           {/* Infusion Rate Calculator */}
@@ -921,6 +935,12 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
               </p>
             </div>
 
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Column: Parámetros */}
+              <div className="lg:col-span-7 space-y-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#0e9aa7]">
+                  Parámetros
+                </div>
             <div className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -1031,8 +1051,14 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                   </span>
                 )}
               </div>
-            </div>
+              </div>
+              </div>
 
+              {/* Right Column: Resultado */}
+              <div className="lg:col-span-5 lg:border-l lg:border-[#cde6ea] lg:pl-6 space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#0e9aa7]">
+                  Resultado
+                </div>
             {/* Infusion Output or Incomplete/Validation Box */}
             {infusionOutcome.status === 'invalid' ? (
               <div className="p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 space-y-2 shadow-xs">
@@ -1104,6 +1130,8 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                 </div>
               </div>
             )}
+              </div>
+            </div>
           </div>
 
           {/* Calculadora Renal Cockcroft-Gault */}
@@ -1129,6 +1157,12 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
               </button>
             </div>
 
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Column: Parámetros */}
+              <div className="lg:col-span-7 space-y-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#0e9aa7]">
+                  Parámetros
+                </div>
             <div className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -1259,8 +1293,14 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                   </span>
                 </div>
               </div>
-            </div>
+              </div>
+              </div>
 
+              {/* Right Column: Resultado */}
+              <div className="lg:col-span-5 lg:border-l lg:border-[#cde6ea] lg:pl-6 space-y-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#0e9aa7]">
+                  Resultado
+                </div>
             {/* Output Cockcroft */}
             {cockcroftOutcome.status === 'invalid' ? (
               <div className="p-4 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 space-y-2">
@@ -1317,6 +1357,8 @@ export const ClinicalToolkit: React.FC<ClinicalToolkitProps> = ({
                 </div>
               </div>
             )}
+              </div>
+            </div>
 
             {/* Limitaciones siempre visibles de Cockcroft-Gault */}
             <div className="pt-2 border-t border-slate-100 grid grid-cols-1 gap-2 text-[11px]">

@@ -373,7 +373,7 @@ export const LessonsAcademy: React.FC<LessonsAcademyProps> = ({
             <h3 className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
               Plan de Estudios Profesional
             </h3>
-            <span className="text-[11px] text-teal-700 font-medium">6 Módulos Acreditados</span>
+            <span className="text-[11px] text-teal-700 font-medium">6 módulos formativos</span>
           </div>
 
           <div className="space-y-2.5">

@@ -29,44 +29,48 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({ onOpenModal }) => 
   };
 
   return (
-    <div className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-40 bg-white/95 backdrop-blur-md border border-teal-200 rounded-xl shadow-xl p-3.5 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-300">
-      <div className="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 shrink-0 shadow-2xs">
-        <img
-          src={appIconImg}
-          alt="PharmaTech Pro"
-          className="w-full h-full object-cover"
-        />
-      </div>
-
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5">
-          <span className="text-xs font-bold text-slate-900 truncate">
-            PharmaTech Pro
-          </span>
-          <span className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 font-bold whitespace-nowrap shrink-0">
-            Web · PWA
-          </span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 w-full">
+      <div className="bg-white border border-[#cde6ea] rounded-2xl shadow-2xs p-3.5 flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg overflow-hidden border border-slate-200 shrink-0">
+          <img
+            src={appIconImg}
+            alt="PharmaTech Pro"
+            className="w-full h-full object-cover"
+          />
         </div>
-        <p className="text-[11px] text-slate-500 truncate mt-0.5">
-          Funciona 100% en navegador web y celular
-        </p>
-      </div>
 
-      <div className="flex items-center gap-1.5 shrink-0">
-        <button
-          onClick={onOpenModal}
-          className="px-3 py-1.5 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-lg shadow-2xs transition-colors flex items-center gap-1 cursor-pointer"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Acceso</span>
-        </button>
-        <button
-          onClick={handleDismiss}
-          className="p-1.5 text-slate-400 hover:text-slate-600 rounded-md transition-colors cursor-pointer"
-          aria-label="Descartar aviso"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-xs font-bold text-[#08203e]">
+              PharmaTech Pro
+            </span>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#eef9fb] border border-[#cde6ea] text-[#0e9aa7] font-bold whitespace-nowrap shrink-0">
+              Web · PWA
+            </span>
+          </div>
+          <p className="text-[11px] text-[#355070] leading-snug mt-0.5">
+            Acceso rápido desde navegador web o pantalla principal del celular.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenModal}
+            className="px-3 py-1.5 text-xs font-bold text-white bg-[#0e9aa7] hover:bg-[#0b8591] rounded-lg transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap"
+          >
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>Acceso PWA</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDismiss}
+            className="p-1.5 text-slate-400 hover:text-slate-700 rounded-md transition-colors cursor-pointer"
+            aria-label="Descartar aviso de acceso PWA"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   );
