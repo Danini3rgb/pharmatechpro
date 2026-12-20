@@ -2,6 +2,8 @@ import React from 'react';
 import type { Lesson } from '../data/curriculum/lessons';
 import type { Supplement } from '../data/curriculum/studySupplements';
 import { StudyCurve } from './StudyCurve';
+import { PhysicsInteractiveChart } from './PhysicsInteractiveChart';
+import { CellBiologyVisual } from './CellBiologyVisual';
 
 function SelfCheck({ prompt, solution }: {prompt: string; solution: string}) {
   return <div className="rounded-xl border border-slate-200 bg-white p-4">
@@ -20,7 +22,9 @@ export function StudyLesson({ lesson, prefix }: {lesson: Lesson; prefix: string}
     target?.scrollIntoView({block: 'start'});
   };
   const navItems: [string, string][] = [
-    ...(lesson.curve ? [['clase-grafico', 'Gráfico interactivo'] as [string, string]] : []),
+    ...(lesson.curve || lesson.physicsChart || lesson.cellVisual
+      ? [['clase-grafico', lesson.cellVisual ? 'Esquema interactivo' : 'Gráfico interactivo'] as [string, string]]
+      : []),
     ['clase-ejemplos', 'Ejemplos resueltos'],
     ...(lesson.applicationCase ? [['clase-caso', 'Caso aplicado'] as [string, string]] : []),
     ...(lesson.commonErrors?.length ? [['clase-errores', 'Errores frecuentes'] as [string, string]] : []),
@@ -43,6 +47,8 @@ export function StudyLesson({ lesson, prefix }: {lesson: Lesson; prefix: string}
         {paragraphs.map((text,i) => <p key={i} className="text-sm sm:text-base leading-7 text-[#1f3652]">{text}</p>)}
       </section>)}
     {lesson.curve && <div id={prefix + 'clase-grafico'} tabIndex={-1} className="scroll-mt-24"><StudyCurve key={lesson.curve} model={lesson.curve}/></div>}
+    {lesson.physicsChart && <div id={prefix + 'clase-grafico'} tabIndex={-1} className="scroll-mt-24"><PhysicsInteractiveChart key={lesson.physicsChart} model={lesson.physicsChart}/></div>}
+    {lesson.cellVisual && <div id={prefix + 'clase-grafico'} tabIndex={-1} className="scroll-mt-24"><CellBiologyVisual key={lesson.cellVisual} model={lesson.cellVisual}/></div>}
     {lesson.table && <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
       <table className="w-full min-w-[460px] border-collapse bg-white text-left text-xs sm:text-sm [overflow-wrap:anywhere]">
         <caption className="text-left font-bold text-sm sm:text-base px-3 pt-3 pb-2 text-[#08203e]">{lesson.table.caption}</caption>

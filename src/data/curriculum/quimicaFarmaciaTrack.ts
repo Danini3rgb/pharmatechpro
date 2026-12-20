@@ -5,6 +5,8 @@ import { QF103_UNITS, QF103_FINAL_EXAM, QF103_ALL_LESSONS } from './qf103Laborat
 import { QF104_UNITS, QF104_FINAL_EXAM, QF104_ALL_LESSONS } from './qf104OrientacionFarmaceutica';
 import { QF201_UNITS, QF201_FINAL_EXAM, QF201_ALL_LESSONS } from './qf201QuimicaGeneralII';
 import { QF202_UNITS, QF202_FINAL_EXAM, QF202_ALL_LESSONS } from './qf202CalculoDiferencialIntegral';
+import { QF203_UNITS, QF203_FINAL_EXAM, QF203_ALL_LESSONS } from './qf203FisicaGeneral';
+import { QF204_UNITS, QF204_FINAL_EXAM, QF204_ALL_LESSONS } from './qf204BiologiaCelular';
 
 export type UniversitySubjectStatus = 'desarrollado' | 'indice';
 
@@ -437,19 +439,57 @@ export const UNIVERSITY_SEMESTERS: UniversitySemester[] = [
         code: 'QF-203',
         title: 'Física General',
         area: 'Ciencias Básicas',
-        status: 'indice',
-        summary: 'Mecánica de fluidos, termodinámica, óptica y electromagnetismo aplicado a instrumentación.',
-        objectives: ['Relacionar presión, viscosidad y espectro electromagnético con operaciones farmacéuticas.'],
-        topics: ['Fluidos y viscosidad', 'Óptica y espectroscopia', 'Electricidad y sensores'],
+        status: 'desarrollado',
+        summary:
+          'Asignatura universitaria de 16 semanas organizada en cuatro unidades con cinco gráficos interactivos en unidades SI: mecánica clásica (conversión de unidades, cinemática, Newton, trabajo y energía), fluidos y transporte (hidrostática, Pascal, Arquímedes, continuidad, Bernoulli y Poiseuille), termodinámica física y ondas (calor, Fourier, enfriamiento de Newton, MAS y fotones), y electricidad y óptica instrumental (Coulomb, ley de Ohm, Snell y Beer–Lambert).',
+        objectives: [
+          'Convertir magnitudes al Sistema Internacional, validar ecuaciones mediante análisis dimensional y aplicar cinemática, leyes de Newton y conservación de la energía.',
+          'Calcular presión hidrostática, empuje, velocidad y caída de presión (continuidad y Bernoulli), y caudal laminar (Poiseuille) verificando el número de Reynolds.',
+          'Cuantificar calor sensible/latente, transferencia térmica (Fourier y Newton), parámetros ondulatorios y energía fotónica UV-Vis/IR.',
+          'Analizar fuerzas electrostáticas, potencial de membrana, circuitos CC (ley de Ohm y potencia), ley de Snell y espectrofotometría Beer–Lambert.',
+        ],
+        topics: [
+          'Unidades SI, análisis dimensional, vectores y MRUA',
+          'Leyes de Newton, fricción, trabajo, energía y potencia',
+          'Hidrostática, Pascal y principio de Arquímedes',
+          'Continuidad, Bernoulli, viscosidad y Poiseuille',
+          'Calor, leyes termodinámicas, Fourier y enfriamiento de Newton',
+          'Oscilaciones, ondas y energía del espectro electromagnético',
+          'Carga, campo y potencial eléctrico (bioelectricidad)',
+          'Ley de Ohm, circuitos CC, Snell y Beer–Lambert',
+        ],
+        units: QF203_UNITS,
+        finalExam: QF203_FINAL_EXAM,
+        lessons: QF203_ALL_LESSONS,
+        quiz: QF203_FINAL_EXAM,
       },
       {
         code: 'QF-204',
         title: 'Biología Celular',
         area: 'Bioquímica y Ciencias Biológicas',
-        status: 'indice',
-        summary: 'Estructura celular, membranas, transporte transmembrana, ciclo celular y señalización.',
-        objectives: ['Explicar mecanismos de transporte activo/pasivo y transducción de señales.'],
-        topics: ['Membrana plasmática', 'Tráfico vesicular', 'Expresión génica'],
+        status: 'desarrollado',
+        summary:
+          'Asignatura universitaria de 16 semanas organizada en cuatro unidades con cinco esquemas y modelos interactivos originales: organización celular y microscopía, membranas y transporte transmembrana (incluyendo ósmosis interactiva), información genética y señalización por receptores, y ciclo celular, apoptosis, diferenciación y fundamentos del cáncer.',
+        objectives: [
+          'Comparar células procariotas y eucariotas, relacionar compartimentación y citoesqueleto con función celular e interpretar imágenes de microscopía óptica y electrónica.',
+          'Explicar el modelo de mosaico fluido y los mecanismos de difusión, ósmosis, transporte facilitado, transporte activo y tráfico vesicular en absorción de fármacos.',
+          'Integrar el flujo ADN–ARN–proteína, la regulación génica y las cuatro familias de receptores con la señalización intracelular y la biotecnología farmacéutica.',
+          'Analizar fases y controles del ciclo celular, mitosis/meiosis, apoptosis frente a necrosis, homeostasis tisular y bases celulares del cáncer.',
+        ],
+        topics: [
+          'Teoría celular, procariotas vs. eucariotas y organelos',
+          'Citoesqueleto e interpretación de microscopía',
+          'Bicapa lipídica, mosaico fluido y proteínas de membrana',
+          'Difusión, ósmosis, transporte activo y tráfico vesicular',
+          'ADN, ARN, replicación, transcripción, traducción y destino proteico',
+          'Señalización celular, GPCR, ionotrópicos, RTK y nucleares',
+          'Ciclo celular (CDK/ciclinas), mitosis y meiosis',
+          'Apoptosis, diferenciación y fundamentos del cáncer',
+        ],
+        units: QF204_UNITS,
+        finalExam: QF204_FINAL_EXAM,
+        lessons: QF204_ALL_LESSONS,
+        quiz: QF204_FINAL_EXAM,
       },
     ],
   },

@@ -18,6 +18,8 @@ import { SEM4_APPLIED_ENRICHMENT } from './deepening/sem4Applied';
 
 export type Lesson = {
   curve?: import('./studyCurves').CurveKey;
+  physicsChart?: import('./physicsCharts').PhysicsChartKey;
+  cellVisual?: import('./cellBiologyVisuals').CellVisualKey;
   goal: string;
   opening: string;
   sections: [heading: string, ...paragraphs: string[]][];
