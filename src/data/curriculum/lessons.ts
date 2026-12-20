@@ -9,6 +9,12 @@ import { MATH_LESSONS } from './mathLessons';
 import { ANATOMY_LESSONS } from './anatomyLessons';
 import { REMAINING_LESSONS } from './remainingLessons';
 import { deepenLesson } from './deepStudy';
+import { applyEnrichment, type LessonEnrichment } from './deepening/types';
+import { SEM2_CLINICAL_ENRICHMENT } from './deepening/sem2Clinical';
+import { SEM2_NORMATIVE_ENRICHMENT } from './deepening/sem2Normative';
+import { SEM3_OPS_ENRICHMENT } from './deepening/sem3Ops';
+import { SEM3_PHARMACOLOGY_ENRICHMENT } from './deepening/sem3Pharmacology';
+import { SEM4_APPLIED_ENRICHMENT } from './deepening/sem4Applied';
 
 export type Lesson = {
   curve?: import('./studyCurves').CurveKey;
@@ -18,9 +24,25 @@ export type Lesson = {
   table?: {caption: string; rows: [string, string, string][]};
   examples: [title: string, steps: string[]][];
   practice: [prompt: string, solution: string][];
+  applicationCase?: {
+    title: string;
+    context: string;
+    analysis: string;
+    decision: string;
+  };
+  commonErrors?: [error: string, howToSpot: string][];
+  unitSummary?: string;
   takeaway: string;
   feedback: string;
   sources: [title: string, url: string][];
+};
+
+const ALL_ENRICHMENTS: Record<string, Record<string, LessonEnrichment>> = {
+  ...SEM2_CLINICAL_ENRICHMENT,
+  ...SEM2_NORMATIVE_ENRICHMENT,
+  ...SEM3_OPS_ENRICHMENT,
+  ...SEM3_PHARMACOLOGY_ENRICHMENT,
+  ...SEM4_APPLIED_ENRICHMENT,
 };
 
 const BASE_LESSONS: Partial<Record<string, Record<string, Lesson>>> = {
@@ -39,6 +61,6 @@ const BASE_LESSONS: Partial<Record<string, Record<string, Lesson>>> = {
 export const LESSONS: Partial<Record<string, Record<string, Lesson>>> = Object.fromEntries(
   Object.entries(BASE_LESSONS).map(([id, chapters]) => [
     id, Object.fromEntries(Object.entries(chapters ?? {}).map(([title, lesson], index) =>
-      [title, deepenLesson(id, index, lesson)])),
+      [title, applyEnrichment(deepenLesson(id, index, lesson), ALL_ENRICHMENTS[id]?.[title])])),
   ]),
 );

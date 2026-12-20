@@ -1,5 +1,7 @@
 import type { Lesson } from './lessons';
 import { deepenAdvanced } from './advancedDepth';
+import { applyEnrichment } from './deepening/types';
+import { ADVANCED_ENRICHMENT } from './deepening/advancedEnrichment';
 
 type Module = {code:string; title:string; scope:string; sources:[string,string][]; lessons:Lesson[]};
 const oncSources: [string,string][] = [
@@ -157,5 +159,8 @@ const BASE_MODULES: Module[] = [
 ];
 
 export const ADVANCED_MODULES: Module[] = BASE_MODULES.map(module => ({
-  ...module, lessons: module.lessons.map((lesson, index) => deepenAdvanced(module.code, index, lesson)),
+  ...module,
+  lessons: module.lessons.map((lesson, index) =>
+    applyEnrichment(deepenAdvanced(module.code, index, lesson), ADVANCED_ENRICHMENT[module.code]?.[index]),
+  ),
 }));

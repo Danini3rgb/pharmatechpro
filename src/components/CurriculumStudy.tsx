@@ -12,6 +12,12 @@ import {
 } from 'lucide-react';
 import { STUDY_COURSES, getChapterOptions } from '../data/curriculum';
 import { getCourseAssessment } from '../data/curriculum/assessment';
+import {
+  SEMESTER_EXAMS,
+  getUnitAssessment,
+  calculateChileanReferenceGrade,
+  type EvalQuestion,
+} from '../data/curriculum/unitSemesterAssessments';
 import { COURSE_NOTES } from '../data/curriculum/courseNotes';
 import { PHARMACOLOGY_NOTES } from '../data/curriculum/pharmacologyNotes';
 import { PHARMACOLOGY_APPLICATIONS } from '../data/curriculum/pharmacologyApplications';
@@ -20,7 +26,7 @@ import { STUDY_SUPPLEMENTS } from '../data/curriculum/studySupplements';
 import { StudyLesson, StudyExtras } from './StudyLesson';
 import { CourseStudyResources } from './CourseStudyResources';
 
-type MobileStep = 'courses' | 'index' | 'reading' | 'exam';
+type MobileStep = 'courses' | 'index' | 'reading' | 'exam' | 'unit-exam' | 'semester-exam';
 
 interface ChapterUnit {
   unitNumber: number;
@@ -78,6 +84,8 @@ export function CurriculumStudy() {
   const [mobileStep, setMobileStep] = useState<MobileStep>('courses');
   const [answer, setAnswer] = useState<number | null>(null);
   const [examMode, setExamMode] = useState(false);
+  const [unitExamMode, setUnitExamMode] = useState(false);
+  const [semesterExamMode, setSemesterExamMode] = useState(false);
   const [examAnswers, setExamAnswers] = useState<Record<number, number>>({});
   const [examFinished, setExamFinished] = useState(false);
   const [completed, setCompleted] = useState<string[]>(() => {
@@ -100,6 +108,11 @@ export function CurriculumStudy() {
   const selectedUnit = units.find(u => u.unitNumber === activeUnit) || units[0];
   const currentUnitForChapter =
     units.find(u => u.indices.includes(chapterIndex)) || units[0];
+  const unitExam = useMemo(
+    () => getUnitAssessment(course.id, selectedUnit.indices),
+    [course.id, selectedUnit.indices],
+  );
+  const semesterExam = SEMESTER_EXAMS[semester];
 
   const completedInCourse = course.chapters.filter((_, idx) =>
     completed.includes(`${course.id}:${idx}`)
@@ -111,6 +124,8 @@ export function CurriculumStudy() {
     setActiveUnit(1);
     setAnswer(null);
     setExamMode(false);
+    setUnitExamMode(false);
+    setSemesterExamMode(false);
     setExamAnswers({});
     setExamFinished(false);
     setDesktopReadingOpen(false);
@@ -129,6 +144,8 @@ export function CurriculumStudy() {
     if (unit) setActiveUnit(unit.unitNumber);
     setAnswer(null);
     setExamMode(false);
+    setUnitExamMode(false);
+    setSemesterExamMode(false);
     setDesktopReadingOpen(true);
     setMobileStep('reading');
   }
@@ -145,12 +162,38 @@ export function CurriculumStudy() {
 
   function handleOpenExam() {
     setExamMode(true);
+    setUnitExamMode(false);
+    setSemesterExamMode(false);
+    setExamAnswers({});
+    setExamFinished(false);
     setDesktopReadingOpen(false);
     setMobileStep('exam');
   }
 
+  function handleOpenUnitExam() {
+    setExamMode(false);
+    setUnitExamMode(true);
+    setSemesterExamMode(false);
+    setExamAnswers({});
+    setExamFinished(false);
+    setDesktopReadingOpen(false);
+    setMobileStep('unit-exam');
+  }
+
+  function handleOpenSemesterExam() {
+    setExamMode(false);
+    setUnitExamMode(false);
+    setSemesterExamMode(true);
+    setExamAnswers({});
+    setExamFinished(false);
+    setDesktopReadingOpen(false);
+    setMobileStep('semester-exam');
+  }
+
   function handleBackToIndex() {
     setExamMode(false);
+    setUnitExamMode(false);
+    setSemesterExamMode(false);
     setDesktopReadingOpen(false);
     setMobileStep('index');
   }
@@ -258,6 +301,17 @@ export function CurriculumStudy() {
                 );
               })}
             </div>
+
+            {semesterExam && (
+              <button
+                type="button"
+                onClick={handleOpenSemesterExam}
+                className="w-full py-2.5 rounded-xl bg-[#071e46] hover:bg-[#122e52] text-white text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Award className="w-4 h-4 text-[#22b8cf]" />
+                <span>Evaluación integradora Semestre {semester} ({semesterExam.questions.length})</span>
+              </button>
+            )}
           </div>
         )}
 
@@ -339,31 +393,45 @@ export function CurriculumStudy() {
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={handleOpenExam}
-              className="w-full py-2.5 rounded-xl bg-[#081b33] hover:bg-[#122e52] text-white text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Award className="w-4 h-4 text-[#22b8cf]" />
-              <span>Evaluación del ramo ({exam.length} preguntas)</span>
-            </button>
+            <div className="grid grid-cols-1 gap-2">
+              <button
+                type="button"
+                onClick={handleOpenUnitExam}
+                className="w-full py-2.5 rounded-xl bg-[#eef9fb] border border-[#18a8bc] text-[#08203e] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Award className="w-4 h-4 text-[#0e9aa7]" />
+                <span>Evaluación Unidad {selectedUnit.unitNumber} ({unitExam.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenExam}
+                className="w-full py-2.5 rounded-xl bg-[#081b33] hover:bg-[#122e52] text-white text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Award className="w-4 h-4 text-[#22b8cf]" />
+                <span>Evaluación del ramo ({exam.length} preguntas)</span>
+              </button>
+            </div>
           </div>
         )}
 
-        {(mobileStep === 'reading' || mobileStep === 'exam') && (
+        {(mobileStep === 'reading' || mobileStep === 'exam' || mobileStep === 'unit-exam' || mobileStep === 'semester-exam') && (
           <div className="bg-white rounded-2xl border border-[#cde6ea] p-4 space-y-4 shadow-2xs">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#cde6ea]/80">
               <button
                 type="button"
-                onClick={handleBackToIndex}
+                onClick={() => (mobileStep === 'semester-exam' ? setMobileStep('courses') : handleBackToIndex())}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0e9aa7] hover:text-[#08203e] cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Volver al índice</span>
+                <span>{mobileStep === 'semester-exam' ? 'Volver a semestres' : 'Volver al índice'}</span>
               </button>
               <span className="text-[11px] font-medium text-[#355070]">
                 {mobileStep === 'exam'
-                  ? 'Evaluación'
+                  ? 'Evaluación del ramo'
+                  : mobileStep === 'unit-exam'
+                  ? `Evaluación Unidad ${selectedUnit.unitNumber}`
+                  : mobileStep === 'semester-exam'
+                  ? `Evaluación Semestre ${semester}`
                   : `Unidad ${currentUnitForChapter.unitNumber} · Capítulo ${chapterIndex + 1}`}
               </span>
             </div>
@@ -382,6 +450,30 @@ export function CurriculumStudy() {
                   setExamAnswers({});
                   setExamFinished(false);
                 }}
+              />
+            ) : mobileStep === 'unit-exam' ? (
+              <StructuredEvalPanel
+                idPrefix={`unit-mob-${course.id}-${selectedUnit.unitNumber}`}
+                title={`Evaluación · Unidad ${selectedUnit.unitNumber} (${selectedUnit.label})`}
+                description={`Comprobación formativa de ${unitExam.length} preguntas centradas en los capítulos de esta unidad de ${course.title}.`}
+                questions={unitExam}
+                answers={examAnswers}
+                finished={examFinished}
+                setAnswers={setExamAnswers}
+                onFinish={() => setExamFinished(true)}
+                onRetry={() => { setExamAnswers({}); setExamFinished(false); }}
+              />
+            ) : mobileStep === 'semester-exam' && semesterExam ? (
+              <StructuredEvalPanel
+                idPrefix={`sem-mob-${semester}`}
+                title={semesterExam.title}
+                description={semesterExam.description}
+                questions={semesterExam.questions}
+                answers={examAnswers}
+                finished={examFinished}
+                setAnswers={setExamAnswers}
+                onFinish={() => setExamFinished(true)}
+                onRetry={() => { setExamAnswers({}); setExamFinished(false); }}
               />
             ) : (
               <ChapterReadingView
@@ -471,6 +563,24 @@ export function CurriculumStudy() {
               })}
             </div>
           </div>
+
+          {semesterExam && (
+            <button
+              type="button"
+              aria-pressed={semesterExamMode}
+              onClick={handleOpenSemesterExam}
+              className={`w-full rounded-2xl border px-4 py-3 text-left text-xs font-bold transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                semesterExamMode
+                  ? 'bg-[#071e46] border-[#071e46] text-white'
+                  : 'bg-[#eef9fb] border-[#7cd0db] text-[#08203e] hover:bg-[#d5eff4]'
+              }`}
+            >
+              <span>Evaluación integradora Semestre {semester}</span>
+              <span className={`font-mono shrink-0 ${semesterExamMode ? 'text-[#22b8cf]' : 'text-[#0e9aa7]'}`}>
+                {semesterExam.questions.length} preg.
+              </span>
+            </button>
+          )}
         </aside>
 
         {/* Right Column: Turquoise-bordered main card (computador-2.png) */}
@@ -479,10 +589,14 @@ export function CurriculumStudy() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <h3 className="text-2xl font-bold font-display text-[#08203e] leading-tight">
-                {course.title}
+                {semesterExamMode && semesterExam ? semesterExam.title : course.title}
               </h3>
               <p className="text-xs font-bold uppercase tracking-wider text-[#0e9aa7] mt-1">
-                {examMode
+                {semesterExamMode
+                  ? `Evaluación integradora · Semestre ${semester}`
+                  : unitExamMode
+                  ? `Evaluación formativa · Unidad ${selectedUnit.unitNumber}`
+                  : examMode
                   ? 'Evaluación formativa del ramo'
                   : desktopReadingOpen
                   ? `Unidad ${currentUnitForChapter.unitNumber} · Capítulo ${chapterIndex + 1}`
@@ -490,16 +604,18 @@ export function CurriculumStudy() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
-                aria-pressed={!examMode && !desktopReadingOpen}
+                aria-pressed={!examMode && !unitExamMode && !semesterExamMode && !desktopReadingOpen}
                 onClick={() => {
                   setExamMode(false);
+                  setUnitExamMode(false);
+                  setSemesterExamMode(false);
                   setDesktopReadingOpen(false);
                 }}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
-                  !examMode && !desktopReadingOpen
+                  !examMode && !unitExamMode && !semesterExamMode && !desktopReadingOpen
                     ? 'bg-[#0e9aa7] border-[#0e9aa7] text-white'
                     : 'bg-white border-[#cde6ea] text-[#08203e] hover:bg-[#eef9fb]'
                 }`}
@@ -508,13 +624,15 @@ export function CurriculumStudy() {
               </button>
               <button
                 type="button"
-                aria-pressed={!examMode && desktopReadingOpen}
+                aria-pressed={!examMode && !unitExamMode && !semesterExamMode && desktopReadingOpen}
                 onClick={() => {
                   setExamMode(false);
+                  setUnitExamMode(false);
+                  setSemesterExamMode(false);
                   setDesktopReadingOpen(true);
                 }}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
-                  !examMode && desktopReadingOpen
+                  !examMode && !unitExamMode && !semesterExamMode && desktopReadingOpen
                     ? 'bg-[#0e9aa7] border-[#0e9aa7] text-white'
                     : 'bg-white border-[#cde6ea] text-[#08203e] hover:bg-[#eef9fb]'
                 }`}
@@ -537,7 +655,31 @@ export function CurriculumStudy() {
           </div>
 
           {/* Card Body */}
-          {examMode ? (
+          {semesterExamMode && semesterExam ? (
+            <StructuredEvalPanel
+              idPrefix={`sem-desk-${semester}`}
+              title={semesterExam.title}
+              description={semesterExam.description}
+              questions={semesterExam.questions}
+              answers={examAnswers}
+              finished={examFinished}
+              setAnswers={setExamAnswers}
+              onFinish={() => setExamFinished(true)}
+              onRetry={() => { setExamAnswers({}); setExamFinished(false); }}
+            />
+          ) : unitExamMode ? (
+            <StructuredEvalPanel
+              idPrefix={`unit-desk-${course.id}-${selectedUnit.unitNumber}`}
+              title={`Evaluación · Unidad ${selectedUnit.unitNumber} (${selectedUnit.label})`}
+              description={`Comprobación formativa de ${unitExam.length} preguntas centradas en los capítulos de esta unidad de ${course.title}.`}
+              questions={unitExam}
+              answers={examAnswers}
+              finished={examFinished}
+              setAnswers={setExamAnswers}
+              onFinish={() => setExamFinished(true)}
+              onRetry={() => { setExamAnswers({}); setExamFinished(false); }}
+            />
+          ) : examMode ? (
             <ExamPanel
               courseId={course.id}
               courseTitle={course.title}
@@ -631,6 +773,16 @@ export function CurriculumStudy() {
                     </button>
                   );
                 })}
+                <div className="pt-3">
+                  <button
+                    type="button"
+                    onClick={handleOpenUnitExam}
+                    className="w-full py-2.5 px-3 rounded-xl bg-[#eef9fb] hover:bg-[#d5eff4] border border-[#7cd0db] text-[#08203e] text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Award className="w-4 h-4 text-[#0e9aa7]" />
+                    <span>Evaluación de la Unidad {selectedUnit.unitNumber} ({unitExam.length} preguntas)</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -980,6 +1132,123 @@ function ExamPanel({
         <div className="rounded-2xl bg-[#eef9fb] border border-[#7cd0db] p-4 flex flex-wrap items-center justify-between gap-3">
           <p role="status" className="text-base font-bold text-[#08203e]">
             Resultado: {examCorrectCount} de {exam.length}
+          </p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#081b33] text-white px-4 py-2 text-xs font-bold hover:bg-[#122e52] cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-[#22b8cf]" />
+            <span>Volver a intentar</span>
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+interface StructuredEvalPanelProps {
+  idPrefix: string;
+  title: string;
+  description: string;
+  questions: EvalQuestion[];
+  answers: Record<number, number>;
+  finished: boolean;
+  setAnswers: React.Dispatch<React.SetStateAction<Record<number, number>>>;
+  onFinish: () => void;
+  onRetry: () => void;
+}
+
+function StructuredEvalPanel({
+  idPrefix,
+  title,
+  description,
+  questions,
+  answers,
+  finished,
+  setAnswers,
+  onFinish,
+  onRetry,
+}: StructuredEvalPanelProps) {
+  const correctCount = questions.filter((q, idx) => answers[idx] === q.correct).length;
+  const grade = calculateChileanReferenceGrade(correctCount, questions.length);
+
+  return (
+    <section className="space-y-4">
+      <div className="rounded-2xl bg-[#eef6fa] border border-[#cde6ea] p-4 space-y-1">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#0e9aa7]">
+          {title}
+        </p>
+        <p className="text-xs sm:text-sm text-[#355070] leading-relaxed">
+          {description} Escala referencial 1.0 a 7.0 (60 % = 4.0). Uso interno educativo.
+        </p>
+      </div>
+
+      {questions.map((item, index) => (
+        <fieldset
+          key={item.id}
+          className="rounded-2xl border border-[#cde6ea] bg-[#f8fafc] p-4 space-y-2.5"
+        >
+          <legend className="text-xs sm:text-sm font-bold text-[#08203e] px-1">
+            <span className="text-[11px] font-mono text-[#0e9aa7] mr-1.5">[{item.domain}]</span>
+            {index + 1}. {item.question}
+          </legend>
+          <div className="space-y-1.5">
+            {item.options.map((option, optionIndex) => {
+              const checked = answers[index] === optionIndex;
+              return (
+                <label
+                  key={option}
+                  className={`flex gap-2.5 items-start p-2.5 rounded-xl border text-xs sm:text-sm cursor-pointer transition-colors ${
+                    checked
+                      ? 'border-[#18a8bc] bg-[#eef9fb] text-[#08203e] font-medium'
+                      : 'border-[#cde6ea] bg-white text-[#355070] hover:border-[#7cd0db]'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name={`${idPrefix}-${index}`}
+                    checked={checked}
+                    disabled={finished}
+                    onChange={() =>
+                      setAnswers(prev => ({ ...prev, [index]: optionIndex }))
+                    }
+                    className="mt-0.5 accent-[#0e9aa7]"
+                  />
+                  <span>{option}</span>
+                </label>
+              );
+            })}
+          </div>
+          {finished && (
+            <p
+              className={`text-xs font-medium rounded-lg px-3 py-2 ${
+                answers[index] === item.correct
+                  ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
+                  : 'bg-amber-50 text-amber-950 border border-amber-200'
+              }`}
+              role="status"
+            >
+              {answers[index] === item.correct ? 'Correcto. ' : 'Revisa esta respuesta. '}
+              {item.explanation}
+            </p>
+          )}
+        </fieldset>
+      ))}
+
+      {!finished ? (
+        <button
+          type="button"
+          disabled={Object.keys(answers).length !== questions.length}
+          onClick={onFinish}
+          className="rounded-xl bg-[#0e9aa7] hover:bg-[#0b8591] text-white px-5 py-2.5 text-sm font-bold disabled:opacity-40 cursor-pointer"
+        >
+          Finalizar y corregir
+        </button>
+      ) : (
+        <div className="rounded-2xl bg-[#eef9fb] border border-[#7cd0db] p-4 flex flex-wrap items-center justify-between gap-3">
+          <p role="status" className="text-base font-bold text-[#08203e]">
+            Resultado: {correctCount} de {questions.length} · Nota referencial: {grade.toFixed(1)}
           </p>
           <button
             type="button"

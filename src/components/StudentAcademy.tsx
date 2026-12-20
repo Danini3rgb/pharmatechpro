@@ -42,6 +42,7 @@ import type { ReviewDestinationId } from '../services/trophyShowcaseClient';
 import { saveStudyCheckpoint } from '../services/studyResumeHelper';
 import { CurriculumStudy } from './CurriculumStudy';
 import { AdvancedStudyModules } from './AdvancedStudyModules';
+import { UniversityPharmacyTrack } from './UniversityPharmacyTrack';
 import { STUDY_COURSES } from '../data/curriculum';
 
 interface StudentAcademyProps {
@@ -58,7 +59,7 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
   onOpenInstallModal,
 }) => {
   const { isMasterAdmin } = useSubscription();
-  const [activeSubTab, setActiveSubTab] = useState<'ruta' | 'lecciones' | 'examen' | 'flashcards' | 'glosario' | 'practica'>('ruta');
+  const [activeSubTab, setActiveSubTab] = useState<'ruta' | 'universitaria' | 'lecciones' | 'examen' | 'flashcards' | 'glosario' | 'practica'>('ruta');
 
   // Lessons State (dynamic list supporting pre-seeded + AI generated slides)
   const [lessonsList, setLessonsList] = useState<StudentLesson[]>(STUDENT_LESSONS);
@@ -290,7 +291,19 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
                 : 'bg-white border-[#cde6ea] text-[#08203e] hover:bg-[#eef9fb]'
             }`}
           >
-            Ruta de estudio
+            TENS en Farmacia (4 sem)
+          </button>
+          <button
+            type="button"
+            aria-pressed={activeSubTab === 'universitaria'}
+            onClick={() => setActiveSubTab('universitaria')}
+            className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold rounded-xl cursor-pointer border transition-colors whitespace-nowrap ${
+              activeSubTab === 'universitaria'
+                ? 'bg-[#071e46] border-[#071e46] text-white font-bold shadow-2xs'
+                : 'bg-white border-[#7cd0db] text-[#071e46] hover:bg-[#eef9fb]'
+            }`}
+          >
+            Química y Farmacia (Univ.)
           </button>
           <button
             type="button"
@@ -360,6 +373,8 @@ export const StudentAcademy: React.FC<StudentAcademyProps> = ({
         <CurriculumStudy />
         <AdvancedStudyModules />
       </div>
+
+      {activeSubTab === 'universitaria' && <UniversityPharmacyTrack />}
 
       {/* SUB-TAB 1: LECCIONES CRUCIALES */}
       {activeSubTab === 'lecciones' && (
