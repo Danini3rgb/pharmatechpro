@@ -3,6 +3,7 @@ import type { Lesson } from './lessons';
 import type { EvalQuestion } from './unitSemesterAssessments';
 import type { FarmacoquimicaVisualKey } from './farmacoquimicaVisuals';
 import { QF601_DEEPENING } from './qf601Profundizacion';
+import { QF601_READINGS } from './qf601Lecturas';
 
 // Material docente original. Los datos de ejemplos y casos son ficticios.
 const chapters = [
@@ -778,11 +779,13 @@ const sources: [string, string][] = [
   ['Fundamentos de diseño de fármacos', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9212230/'],
   ['EMBL-EBI — ChEMBL', 'https://www.ebi.ac.uk/chembl/'],
   ['Validación y dominio de modelos QSAR', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3317594/'],
+  ['DailyMed — Enalapril, ejemplo de profármaco', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=898b36d6-320f-4d6c-9734-0be8363dc3d7'],
+  ['Distribución de fármacos en el sistema nervioso central', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1201314/'],
 ];
 const visuals: Record<number, FarmacoquimicaVisualKey> = { 1: 'binding', 2: 'ionization', 3: 'binding', 4: 'stereochemistry', 5: 'partition', 6: 'qsar', 7: 'partition', 8: 'evidence' };
 const lessons: Lesson[] = chapters.map((c, i) => ({
   goal: c.goal, opening: c.opening,
-  sections: [...c.sections.map(s => [...s]), [...QF601_DEEPENING[i]]] as Lesson['sections'],
+  sections: [...c.sections.map(s => [...s]), [...QF601_DEEPENING[i]], ...QF601_READINGS[i]] as Lesson['sections'],
   table: { caption: 'Comparación · ' + c.title, rows: c.table.map(r => [...r]) as [string, string, string][] },
   examples: c.examples.map(([title, steps]) => [title, [...steps]]) as Lesson['examples'],
   applicationCase: { title: c.case[0], context: c.case[1], analysis: c.case[2], decision: c.case[3] },
