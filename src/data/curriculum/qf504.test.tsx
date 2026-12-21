@@ -20,7 +20,7 @@ import {
 import { StudyLesson } from '../../components/StudyLesson';
 import { UniversityPharmacyTrack } from '../../components/UniversityPharmacyTrack';
 
-test('QF-504 completa Semestre V (4/4) como la asignatura 21; las 20 previas se preservan y 20 siguen en índice', () => {
+test('QF-504 completa Semestre V y se preserva con las asignaturas desarrolladas posteriores', () => {
   const all = UNIVERSITY_SEMESTERS.flatMap(s => s.subjects);
   assert.equal(all.length, 41);
 
@@ -49,6 +49,7 @@ test('QF-504 completa Semestre V (4/4) como la asignatura 21; las 20 previas se 
     'QF-502',
     'QF-503',
     'QF-504',
+    'QF-601',
     'QF-801',
   ]);
 
@@ -57,7 +58,7 @@ test('QF-504 completa Semestre V (4/4) como la asignatura 21; las 20 previas se 
   assert.ok(sem5.every(s => s.status === 'desarrollado'), 'Semestre V debe estar completo 4/4');
 
   const indexOnly = all.filter(s => s.status === 'indice');
-  assert.equal(indexOnly.length, 20);
+  assert.equal(indexOnly.length, 19);
 });
 
 test('QF-504 cubre 16 semanas en 4 unidades, 8 capítulos completos, 6 recursos SVG interactivos y renderiza sin errores', () => {
@@ -219,7 +220,7 @@ test('las evaluaciones de unidad (20) y el examen semestral (12) están balancea
   assert.deepEqual(finalDist, [3, 3, 3, 3]);
 
   const trackHtml = renderToStaticMarkup(<UniversityPharmacyTrack />);
-  assert.ok(trackHtml.includes('21 asignaturas con clase profunda'));
-  assert.ok(trackHtml.includes('20 asignaturas en índice estructural'));
+  assert.ok(trackHtml.includes('22 asignaturas con clase profunda'));
+  assert.ok(trackHtml.includes('19 asignaturas en índice estructural'));
   assert.ok(trackHtml.includes('Sem 5'));
 });
