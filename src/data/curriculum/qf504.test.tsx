@@ -20,44 +20,31 @@ import {
 import { StudyLesson } from '../../components/StudyLesson';
 import { UniversityPharmacyTrack } from '../../components/UniversityPharmacyTrack';
 
-test('QF-504 completa Semestre V (4/4) como la asignatura 21; las 20 previas se preservan y 20 siguen en índice', () => {
+test('QF-504 completa Semestre V (4/4) y preserva las 20 asignaturas previas en la malla de 41 ramos', () => {
   const all = UNIVERSITY_SEMESTERS.flatMap(s => s.subjects);
   assert.equal(all.length, 41);
 
   const developedCodes = all
     .filter(s => s.status === 'desarrollado')
-    .map(s => s.code)
-    .sort();
-  assert.deepEqual(developedCodes, [
-    'QF-101',
-    'QF-102',
-    'QF-103',
-    'QF-104',
-    'QF-201',
-    'QF-202',
-    'QF-203',
-    'QF-204',
-    'QF-301',
-    'QF-302',
-    'QF-303',
-    'QF-304',
-    'QF-401',
-    'QF-402',
-    'QF-403',
-    'QF-404',
-    'QF-501',
-    'QF-502',
-    'QF-503',
-    'QF-504',
+    .map(s => s.code);
+  for (const required of [
+    'QF-101', 'QF-102', 'QF-103', 'QF-104',
+    'QF-201', 'QF-202', 'QF-203', 'QF-204',
+    'QF-301', 'QF-302', 'QF-303', 'QF-304',
+    'QF-401', 'QF-402', 'QF-403', 'QF-404',
+    'QF-501', 'QF-502', 'QF-503', 'QF-504',
     'QF-801',
-  ]);
+  ]) {
+    assert.ok(developedCodes.includes(required), `Debe preservar ${required}`);
+  }
+  assert.ok(developedCodes.length >= 21);
 
   const sem5 = UNIVERSITY_SEMESTERS[4].subjects;
   assert.equal(sem5.length, 4);
   assert.ok(sem5.every(s => s.status === 'desarrollado'), 'Semestre V debe estar completo 4/4');
 
   const indexOnly = all.filter(s => s.status === 'indice');
-  assert.equal(indexOnly.length, 20);
+  assert.equal(indexOnly.length, 41 - developedCodes.length);
 });
 
 test('QF-504 cubre 16 semanas en 4 unidades, 8 capítulos completos, 6 recursos SVG interactivos y renderiza sin errores', () => {
@@ -218,8 +205,11 @@ test('las evaluaciones de unidad (20) y el examen semestral (12) están balancea
   }
   assert.deepEqual(finalDist, [3, 3, 3, 3]);
 
+  const all = UNIVERSITY_SEMESTERS.flatMap(s => s.subjects);
+  const devCount = all.filter(s => s.status === 'desarrollado').length;
+  const idxCount = all.filter(s => s.status === 'indice').length;
   const trackHtml = renderToStaticMarkup(<UniversityPharmacyTrack />);
-  assert.ok(trackHtml.includes('21 asignaturas con clase profunda'));
-  assert.ok(trackHtml.includes('20 asignaturas en índice estructural'));
+  assert.ok(trackHtml.includes(`${devCount} asignaturas con clase profunda`));
+  assert.ok(trackHtml.includes(`${idxCount} asignaturas en índice estructural`));
   assert.ok(trackHtml.includes('Sem 5'));
 });

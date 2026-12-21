@@ -14,6 +14,7 @@ import { BiochemistryVisual } from './BiochemistryVisual';
 import { SpectroHeteroVisual } from './SpectroHeteroVisual';
 import { PharmacologyVisual } from './PharmacologyVisual';
 import { BotanyVisual } from './BotanyVisual';
+import { SystemsPharmVisual } from './SystemsPharmVisual';
 
 function SelfCheck({ prompt, solution }: {prompt: string; solution: string}) {
   return <div className="rounded-xl border border-slate-200 bg-white p-4">
@@ -32,8 +33,8 @@ export function StudyLesson({ lesson, prefix }: {lesson: Lesson; prefix: string}
     target?.scrollIntoView({block: 'start'});
   };
   const navItems: [string, string][] = [
-    ...(lesson.curve || lesson.physicsChart || lesson.cellVisual || lesson.statChart || lesson.physioVisual || lesson.organicVisual || lesson.analyticalVisual || lesson.physChemVisual || lesson.systemsPhysioVisual || lesson.biochemVisual || lesson.spectroVisual || lesson.pharmacologyVisual || lesson.botanyVisual
-      ? [['clase-grafico', lesson.cellVisual || lesson.physioVisual || lesson.organicVisual || lesson.systemsPhysioVisual || lesson.biochemVisual || lesson.spectroVisual || lesson.botanyVisual ? 'Esquema interactivo' : 'Gráfico interactivo'] as [string, string]]
+    ...(lesson.curve || lesson.physicsChart || lesson.cellVisual || lesson.statChart || lesson.physioVisual || lesson.organicVisual || lesson.analyticalVisual || lesson.physChemVisual || lesson.systemsPhysioVisual || lesson.biochemVisual || lesson.spectroVisual || lesson.pharmacologyVisual || lesson.botanyVisual || lesson.systemsPharmVisual
+      ? [['clase-grafico', lesson.cellVisual || lesson.physioVisual || lesson.organicVisual || lesson.systemsPhysioVisual || lesson.biochemVisual || lesson.spectroVisual || lesson.botanyVisual || (lesson.systemsPharmVisual && lesson.systemsPharmVisual !== 'conc_response_curves') ? 'Esquema interactivo' : 'Gráfico interactivo'] as [string, string]]
       : []),
     ['clase-ejemplos', 'Ejemplos resueltos'],
     ...(lesson.applicationCase ? [['clase-caso', 'Caso aplicado'] as [string, string]] : []),
@@ -69,6 +70,7 @@ export function StudyLesson({ lesson, prefix }: {lesson: Lesson; prefix: string}
     {lesson.spectroVisual && <div id={prefix + 'clase-grafico'} tabIndex={-1} className="scroll-mt-24"><SpectroHeteroVisual key={lesson.spectroVisual} model={lesson.spectroVisual}/></div>}
     {lesson.pharmacologyVisual && <div id={prefix + 'clase-grafico'} tabIndex={-1} className="scroll-mt-24"><PharmacologyVisual key={lesson.pharmacologyVisual} model={lesson.pharmacologyVisual}/></div>}
     {lesson.botanyVisual && <div id={prefix + 'clase-grafico'} tabIndex={-1} className="scroll-mt-24"><BotanyVisual key={lesson.botanyVisual} model={lesson.botanyVisual}/></div>}
+    {lesson.systemsPharmVisual && <div id={prefix + 'clase-grafico'} tabIndex={-1} className="scroll-mt-24"><SystemsPharmVisual key={lesson.systemsPharmVisual} model={lesson.systemsPharmVisual}/></div>}
     {lesson.table && <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
       <table className="w-full min-w-[460px] border-collapse bg-white text-left text-xs sm:text-sm [overflow-wrap:anywhere]">
         <caption className="text-left font-bold text-sm sm:text-base px-3 pt-3 pb-2 text-[#08203e]">{lesson.table.caption}</caption>

@@ -30,6 +30,7 @@ export type Lesson = {
   spectroVisual?: import('./spectroHeteroVisuals').SpectroHeteroVisualKey;
   pharmacologyVisual?: import('./pharmacologyVisuals').PharmacologyVisualKey;
   botanyVisual?: import('./botanyVisuals').BotanyVisualKey;
+  systemsPharmVisual?: import('./systemsPharmVisuals').SystemsPharmVisualKey;
   goal: string;
   opening: string;
   sections: [heading: string, ...paragraphs: string[]][];

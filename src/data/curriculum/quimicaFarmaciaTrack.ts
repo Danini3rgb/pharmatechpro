@@ -17,6 +17,7 @@ import { QF501_UNITS, QF501_FINAL_EXAM, QF501_ALL_LESSONS } from './qf501Bioquim
 import { QF502_UNITS, QF502_FINAL_EXAM, QF502_ALL_LESSONS } from './qf502EspectroscopiaHeterociclos';
 import { QF503_UNITS, QF503_FINAL_EXAM, QF503_ALL_LESSONS } from './qf503FarmacologiaGeneral';
 import { QF504_UNITS, QF504_FINAL_EXAM, QF504_ALL_LESSONS } from './qf504BotanicaFarmacognosia';
+import { QF602_UNITS, QF602_FINAL_EXAM, QF602_ALL_LESSONS } from './qf602FarmacologiaSistemasI';
 
 export type UniversitySubjectStatus = 'desarrollado' | 'indice';
 
@@ -806,7 +807,29 @@ export const UNIVERSITY_SEMESTERS: UniversitySemester[] = [
     cycle: 'Ciencias Preclínicas',
     subjects: [
       { code: 'QF-601', title: 'Farmacoquímica I', area: 'Química Orgánica', status: 'indice', summary: 'Relación estructura-actividad (SAR), diseño racional y optimización de moléculas líder.', objectives: ['Relacionar modificaciones químicas con afinidad, selectividad y metabolismo.'], topics: ['Bioisostería', 'Diseño de profármacos', 'Fármacos del SNC y SNA'] },
-      { code: 'QF-602', title: 'Farmacología de Sistemas I', area: 'Farmacología y Toxicología', status: 'indice', summary: 'Farmacología autonómica, cardiovascular, renal y del medio interno.', objectives: ['Explicar mecanismos, indicaciones y seguridad de terapias sistémicas.'], topics: ['SNA', 'Cardiovascular', 'Diuréticos y anticoagulación'] },
+      {
+        code: 'QF-602',
+        title: 'Farmacología de Sistemas I',
+        area: 'Farmacología y Toxicología',
+        status: 'desarrollado',
+        summary: 'Farmacología del sistema nervioso autónomo, cardiovascular (SRAA, hipertensión, IC, angina, arritmias), renal y del medio interno (diuréticos, K⁺ y ácido-base), hemostasia e interacciones multisistémicas.',
+        objectives: [
+          'Relacionar los receptores adrenérgicos y colinérgicos (GPCR y canales iónicos) con sus efectos orgánicos, curvas concentración-respuesta y seguridad.',
+          'Explicar los mecanismos, precauciones y sinergias hemodinámicas de antihipertensivos, fármacos del SRAA, antianginosos, terapias para IC y antiarrítmicos.',
+          'Ubicar las cinco familias de diuréticos en la nefrona, prediciendo cambios electrolíticos (Na⁺, K⁺, Ca²⁺, Mg²⁺) y alteraciones ácido-base.',
+          'Diferenciar antiagregantes, anticoagulantes y fibrinolíticos en la cascada de coagulación, e integrar interacciones PK/PD y farmacovigilancia en casos complejos.',
+        ],
+        topics: [
+          'Receptores autonómicos, señalización y curvas PD',
+          'SRAA, hipertensión, IC, antianginosos y antiarrítmicos',
+          'Diuréticos, transporte tubular, potasio y ácido-base',
+          'Hemostasia, antitrombóticos y seguridad cardiovascular',
+        ],
+        units: QF602_UNITS,
+        lessons: QF602_ALL_LESSONS,
+        quiz: QF602_FINAL_EXAM,
+        finalExam: QF602_FINAL_EXAM,
+      },
       { code: 'QF-603', title: 'Fisicoquímica Farmacéutica', area: 'Fisicoquímica', status: 'indice', summary: 'Fenómenos interfaciales, reología, solubilización, cinética de degradación y estabilidad.', objectives: ['Predecir estabilidad y vida útil de formulaciones farmacéuticas.'], topics: ['Ecuación de Arrhenius', 'Emulsiones y coloides', 'Reología'] },
       { code: 'QF-604', title: 'Microbiología y Legislación Farmacéutica', area: 'Salud Pública y Legislación', status: 'indice', summary: 'Bacteriología, virología, esterilidad y marco sanitario/regulatorio chileno.', objectives: ['Articular microbiología aplicada con control de calidad y normativa vigente.'], topics: ['Control microbiológico', 'Esterilización', 'Código Sanitario y D.S. 3 / 466'] },
     ],
