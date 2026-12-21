@@ -20,6 +20,16 @@ export type Lesson = {
   curve?: import('./studyCurves').CurveKey;
   physicsChart?: import('./physicsCharts').PhysicsChartKey;
   cellVisual?: import('./cellBiologyVisuals').CellVisualKey;
+  statChart?: import('./statisticsCharts').StatChartKey;
+  physioVisual?: import('./cellPhysiologyVisuals').PhysioVisualKey;
+  organicVisual?: import('./organicChemVisuals').OrganicVisualKey;
+  analyticalVisual?: import('./analyticalChemVisuals').AnalyticalVisualKey;
+  physChemVisual?: import('./physicalChemVisuals').PhysChemVisualKey;
+  systemsPhysioVisual?: import('./systemsPhysiologyVisuals').SystemsPhysioVisualKey;
+  biochemVisual?: import('./biochemistryVisuals').BiochemVisualKey;
+  spectroVisual?: import('./spectroHeteroVisuals').SpectroHeteroVisualKey;
+  pharmacologyVisual?: import('./pharmacologyVisuals').PharmacologyVisualKey;
+  botanyVisual?: import('./botanyVisuals').BotanyVisualKey;
   goal: string;
   opening: string;
   sections: [heading: string, ...paragraphs: string[]][];
